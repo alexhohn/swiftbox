@@ -32,6 +32,9 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: SwiftBox connects to your self-hosted Homebox server on your local network.
+        # Translated in SwiftBox/Resources/InfoPlist.xcstrings
+        INFOPLIST_KEY_NSCameraUsageDescription: SwiftBox uses the camera to take photos of your items.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: SwiftBox lets you add photos of your items from your library.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -44,3 +47,25 @@ targets:
         # Self-hosted servers often use plain HTTP on the LAN (.local, IPs).
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+  SwiftBoxTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - SwiftBoxTests
+    dependencies:
+      - target: SwiftBox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.swiftbox.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/SwiftBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftBox
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  SwiftBox:
+    build:
+      targets:
+        SwiftBox: all
+        SwiftBoxTests: [test]
+    test:
+      targets:
+        - SwiftBoxTests
