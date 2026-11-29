@@ -159,3 +159,16 @@ struct PrimitiveTests {
         #expect(base("http://h/api/v1") == "http://h/api")
     }
 }
+
+@Suite("Decoding attachments")
+struct AttachmentDecodingTests {
+    @Test func entityWithPhoto() throws {
+        let entity = try decode(Entity.self, "entity-with-photo")
+        let photo = try #require(entity.attachments.first)
+        #expect(photo.type == "photo")
+        #expect(photo.primary)
+        #expect(photo.mimeType == "image/png")
+        #expect(entity.imageId == photo.id)
+        #expect(entity.thumbnailId != nil)
+    }
+}
