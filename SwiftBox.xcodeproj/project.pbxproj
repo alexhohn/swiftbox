@@ -19,6 +19,7 @@
 		337C2E11C18F3E5D0B2CC022 /* WarrantyPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D44AD824B6011855BE748F /* WarrantyPurchaseTests.swift */; };
 		363886E7C5B2FAB6B5CB4F5D /* ItemEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B705B97F8F971673A9EE13F /* ItemEditorView.swift */; };
 		4000FDF611B112870FD3B706 /* SessionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2F098532B3E33C8A179173 /* SessionModel.swift */; };
+		4E991E2D7CDACF308BE88E43 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */; };
 		4F1A54D4E422B3F52483D705 /* InventoryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5009DC6C592694B7C0B5B029 /* InventoryAPI.swift */; };
 		4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */; };
 		526D9F6F463651433C7941D2 /* InventoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F00E29CD436F401BA39CFE /* InventoryStore.swift */; };
@@ -30,6 +31,7 @@
 		7B5FC4C39A49C094A08AA8F1 /* SwiftBoxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC29AEC57819C3FA8686B10 /* SwiftBoxApp.swift */; };
 		7B8E62337A0C4DBA4BDECE9F /* AttachmentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35E17BA1FDD5CCC748BFB044 /* AttachmentSupport.swift */; };
 		8B4F2E51D10D1234FD4F47E3 /* Connectivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47D0ACE79623439C17CD80E9 /* Connectivity.swift */; };
+		917C41E8C84A5DFA127444E0 /* AppStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF9E43385E63957D3BDB0F8 /* AppStoreTests.swift */; };
 		96BD31B5A649D4E7F23345DF /* AddSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E8BE586FCACF9A77361FE68 /* AddSheetTests.swift */; };
 		9F903C67F6643380237E0D04 /* AddSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 224451576AA5FDD99B363D47 /* AddSheet.swift */; };
 		9FB9882A95EA052368500930 /* OfflineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C04D61C3CE227C3951C28F /* OfflineTests.swift */; };
@@ -92,6 +94,7 @@
 		693B7C581A232816BF0BF255 /* ImageProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessing.swift; sourceTree = "<group>"; };
 		6C1A406E925AF8DC855ADF4A /* LocationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsView.swift; sourceTree = "<group>"; };
 		8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResolverTests.swift; sourceTree = "<group>"; };
+		848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8B09E4E6C21F0584C4D7CC54 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
 		8D3736FB03E87645A1BAA758 /* TagManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagManagerView.swift; sourceTree = "<group>"; };
 		95652AAE9B6631C757E7A4AF /* ConnectionTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTest.swift; sourceTree = "<group>"; };
@@ -100,6 +103,7 @@
 		A6C04D61C3CE227C3951C28F /* OfflineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineTests.swift; sourceTree = "<group>"; };
 		B20397C505722D34019F129B /* ItemListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListModel.swift; sourceTree = "<group>"; };
 		B428FEAFC6E0FD18305679B8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		BEF9E43385E63957D3BDB0F8 /* AppStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreTests.swift; sourceTree = "<group>"; };
 		BF7A7710AF50515E54A9A83C /* AttachmentEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentEditorTests.swift; sourceTree = "<group>"; };
 		C098D19FD9A518AA969D05EB /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		C3CFDAE430DB2F3C150D2F22 /* ItemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListView.swift; sourceTree = "<group>"; };
@@ -153,6 +157,7 @@
 				4A64D48280F28564C72D6038 /* Assets.xcassets */,
 				E73944E455F30F076D1392DA /* InfoPlist.xcstrings */,
 				16F3D1994BC482FCA2734970 /* Localizable.xcstrings */,
+				848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -239,6 +244,7 @@
 			isa = PBXGroup;
 			children = (
 				3E8BE586FCACF9A77361FE68 /* AddSheetTests.swift */,
+				BEF9E43385E63957D3BDB0F8 /* AppStoreTests.swift */,
 				BF7A7710AF50515E54A9A83C /* AttachmentEditorTests.swift */,
 				C5963A1CE0A3C0F8FF8229F5 /* CustomFieldEditorTests.swift */,
 				A6C04D61C3CE227C3951C28F /* OfflineTests.swift */,
@@ -398,6 +404,7 @@
 				1DD5403096397E263CE619DA /* Assets.xcassets in Resources */,
 				EB0790722C7E141B34CCF441 /* InfoPlist.xcstrings in Resources */,
 				572E7DC48CF3CE3D31A95BD4 /* Localizable.xcstrings in Resources */,
+				4E991E2D7CDACF308BE88E43 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -409,6 +416,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				96BD31B5A649D4E7F23345DF /* AddSheetTests.swift in Sources */,
+				917C41E8C84A5DFA127444E0 /* AppStoreTests.swift in Sources */,
 				22C8A3EA3E71B7B986E7B3FE /* AttachmentEditorTests.swift in Sources */,
 				0806DCBC4A045735649956D8 /* CustomFieldEditorTests.swift in Sources */,
 				9FB9882A95EA052368500930 /* OfflineTests.swift in Sources */,
@@ -518,7 +526,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -584,7 +592,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -605,6 +613,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwiftBox/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SwiftBox;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSCameraUsageDescription = "SwiftBox uses the camera to take photos of your items.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "SwiftBox connects to your self-hosted Homebox server on your local network.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwiftBox lets you add photos of your items from your library.";
@@ -665,6 +675,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SwiftBox/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SwiftBox;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSCameraUsageDescription = "SwiftBox uses the camera to take photos of your items.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "SwiftBox connects to your self-hosted Homebox server on your local network.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "SwiftBox lets you add photos of your items from your library.";

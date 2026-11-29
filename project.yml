@@ -9,7 +9,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
@@ -28,6 +28,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.swiftbox.ios
         INFOPLIST_KEY_CFBundleDisplayName: SwiftBox
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        # Only standard HTTPS (URLSession): exempt from export documentation.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -44,6 +47,8 @@ targets:
       path: SwiftBox/Info.plist
       properties:
         CFBundleLocalizations: [en, fr]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Self-hosted servers often use plain HTTP on the LAN (.local, IPs).
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
