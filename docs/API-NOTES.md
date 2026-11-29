@@ -20,3 +20,5 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Tableaux en query (`tags`, `parentIds`…) | array | clés répétées `tags=a&tags=b` | `EntityQuery` |
 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
+
+Pièces jointes : `imageId` = id de la photo principale, `thumbnailId` = id de sa miniature (WebP). L'objet `thumbnail` imbriqué dans `attachments[]` est une entité ent brute en **snake_case** (`created_at`, `mime_type`, `edges`), contrairement au reste de l'API ; HomeboxKit l'ignore.

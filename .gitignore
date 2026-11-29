@@ -5,3 +5,4 @@ DerivedData/
 .swiftpm/
 *.xcuserstate
 captured-fixtures/
+test-server-credentials.txt
