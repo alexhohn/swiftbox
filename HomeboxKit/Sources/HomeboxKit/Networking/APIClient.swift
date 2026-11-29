@@ -115,6 +115,33 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
     }
 
+    /// `GET /v1/groups`: the current collection (name, currency).
+    public func group() async throws -> HomeboxGroup {
+        try await send(.get("/v1/groups"))
+    }
+
+    /// `GET /v1/entities/export`: every item as CSV (includes warranty dates,
+    /// which the list endpoint does not return).
+    public func exportCSV() async throws -> Data {
+        let token = await tokenProvider()
+        var request = makeURLRequest(.get("/v1/entities/export"), token: token)
+        request.setValue("text/csv", forHTTPHeaderField: "Accept")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError {
+            throw HomeboxError.transport(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else { throw HomeboxError.transport("Not an HTTP response") }
+        switch http.statusCode {
+        case 200..<300: return data
+        case 401: throw HomeboxError.unauthorized(message: nil)
+        default:
+            throw HomeboxError.server(status: http.statusCode, message: (try? decoder.decode(APIErrorBody.self, from: data))?.error)
+        }
+    }
+
     /// `POST /v1/tags`.
     public func createTag(_ body: TagCreate) async throws -> Tag {
         try await send(.json("POST", "/v1/tags", body: body))

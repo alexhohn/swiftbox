@@ -8,6 +8,7 @@ struct ItemListView: View {
     @Environment(SessionModel.self) private var session
     @State private var rootFilter: UUID?
     @State private var tagFilter: UUID?
+    @State private var warrantyFilter = false
     @State private var path: [Route] = []
     @State private var showScanner = false
     @State private var isResolving = false
@@ -15,12 +16,16 @@ struct ItemListView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
-                if !store.locations.roots.isEmpty {
-                    LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
-                }
-                if !store.tags.isEmpty {
-                    TagFilterBar(selection: $tagFilter, tags: store.sortedTags)
+            Group {
+                if warrantyFilter {
+                    ExpiringWarrantyList(isOn: $warrantyFilter)
+                } else {
+                    ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
+                        if !store.locations.roots.isEmpty {
+                            LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
+                        }
+                        TagFilterBar(selection: $tagFilter, tags: store.sortedTags, warrantyFilter: $warrantyFilter)
+                    }
                 }
             }
             .navigationTitle("Items")
@@ -233,10 +238,13 @@ struct LocationFilterBar: View {
 struct TagFilterBar: View {
     @Binding var selection: UUID?
     let tags: [Tag]
+    /// "Warranty ending soon" chip, first in the row.
+    @Binding var warrantyFilter: Bool
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                WarrantyFilterChip(isOn: $warrantyFilter)
                 ForEach(tags) { tag in
                     let isSelected = selection == tag.id
                     Button {
@@ -258,6 +266,93 @@ struct TagFilterBar: View {
         .listRowInsets(EdgeInsets())
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
+    }
+}
+
+struct WarrantyFilterChip: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            isOn.toggle()
+        } label: {
+            Label("Warranty Ending Soon", systemImage: isOn ? "exclamationmark.shield.fill" : "exclamationmark.shield")
+                .font(.subheadline.weight(.medium))
+                .symbolRenderingMode(.monochrome)
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .tint(.orange)
+        .modifier(ChipStyle(isSelected: isOn))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Items whose warranty ends within 30 days, soonest first.
+struct ExpiringWarrantyList: View {
+    @Binding var isOn: Bool
+    @Environment(SessionModel.self) private var session
+    @State private var model = WarrantyReminderModel()
+    private let today = CalendarDay.today()
+
+    var body: some View {
+        List {
+            HStack {
+                WarrantyFilterChip(isOn: $isOn)
+                Spacer()
+            }
+            .padding(.horizontal)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            ForEach(model.rows) { row in
+                NavigationLink(value: Route.item(row.id)) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(row.name)
+                        if let end = row.expires {
+                            let left = WarrantyReminderModel.daysLeft(until: end, today: today)
+                            Text(left == 0 ? String(localized: "Last day today") : String(localized: "\(left) days left"))
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                            + Text(" · ") .font(.caption).foregroundStyle(.secondary)
+                            + Text(end.date ?? .now, format: .dateTime.day().month(.wide).year())
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if model.rows.isEmpty {
+                if let message = model.errorMessage {
+                    ContentUnavailableView {
+                        Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
+                    } description: {
+                        Text(message)
+                    } actions: {
+                        Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                    }
+                } else if !model.hasLoaded {
+                    ProgressView()
+                } else {
+                    ContentUnavailableView(
+                        "No Warranty Ending Soon",
+                        systemImage: "checkmark.shield",
+                        description: Text("No warranty ends in the next 30 days.")
+                    )
+                }
+            }
+        }
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        if let message = await session.run({ try await model.load(api: $0) }) {
+            model.errorMessage = message
+        }
     }
 }
 

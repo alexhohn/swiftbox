@@ -64,6 +64,8 @@ struct ItemEditorView: View {
                         .lineLimit(3...8)
                 }
 
+                purchaseSection
+
                 customFieldsSection
 
                 documentsSection
@@ -132,6 +134,25 @@ struct ItemEditorView: View {
                 pickerItems = []
                 Task { await importPhotos(items) }
             }
+        }
+    }
+
+    @ViewBuilder private var purchaseSection: some View {
+        Section("Purchase and Warranty") {
+            LabeledContent("Purchase Price") {
+                TextField("0.00", value: $model.purchasePrice, format: .number.precision(.fractionLength(0...2)))
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                Text(store.currencyCode).foregroundStyle(.secondary)
+            }
+            TextField("Purchased From", text: $model.purchaseFrom)
+            OptionalDatePicker(title: "Purchase Date", day: $model.purchaseDate)
+            Toggle("Lifetime Warranty", isOn: $model.lifetimeWarranty.animation())
+            if !model.lifetimeWarranty {
+                OptionalDatePicker(title: "Warranty Expires", day: $model.warrantyExpires)
+            }
+            TextField("Warranty Details", text: $model.warrantyDetails, axis: .vertical)
+                .lineLimit(1...4)
         }
     }
 
@@ -379,6 +400,28 @@ struct CustomFieldEditor: View {
                 selection: Binding(get: { day.date ?? .now }, set: { field.value = .date(CalendarDay(date: $0)) }),
                 displayedComponents: .date
             )
+        }
+    }
+}
+
+/// A date that can be left empty: a toggle shows the date picker.
+struct OptionalDatePicker: View {
+    let title: LocalizedStringKey
+    @Binding var day: CalendarDay?
+
+    var body: some View {
+        Toggle(title, isOn: Binding(
+            get: { day != nil },
+            set: { day = $0 ? (day ?? .today()) : nil }
+        ).animation())
+        if let current = day {
+            DatePicker(
+                title,
+                selection: Binding(get: { current.date ?? .now }, set: { day = CalendarDay(date: $0) }),
+                displayedComponents: .date
+            )
+            .labelsHidden()
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 }
