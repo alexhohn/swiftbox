@@ -11,6 +11,7 @@ struct ItemEditorView: View {
     @State private var model: ItemEditorModel
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showCamera = false
+    @State private var fieldEditMode: EditMode = .inactive
     var onSave: (Entity) -> Void
 
     init(mode: ItemEditorModel.Mode, onSave: @escaping (Entity) -> Void = { _ in }) {
@@ -59,6 +60,8 @@ struct ItemEditorView: View {
                         .lineLimit(3...8)
                 }
 
+                customFieldsSection
+
                 if let message = model.errorMessage {
                     Section {
                         Label(message, systemImage: "exclamationmark.triangle")
@@ -66,6 +69,7 @@ struct ItemEditorView: View {
                     }
                 }
             }
+            .environment(\.editMode, $fieldEditMode)
             .navigationTitle(model.isNew ? "New Item" : "Edit Item")
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(model.isSaving)
@@ -93,6 +97,40 @@ struct ItemEditorView: View {
                 guard !items.isEmpty else { return }
                 pickerItems = []
                 Task { await importPhotos(items) }
+            }
+        }
+    }
+
+    @ViewBuilder private var customFieldsSection: some View {
+        Section {
+            ForEach($model.fields) { $field in
+                CustomFieldEditor(field: $field) { kind in model.changeKind(of: field.id, to: kind) }
+            }
+            .onMove(perform: model.moveFields)
+            .onDelete(perform: model.deleteFields)
+
+            Menu {
+                ForEach(CustomFieldValue.Kind.allCases, id: \.self) { kind in
+                    Button(kind.title, systemImage: kind.systemImage) { model.addField(kind: kind) }
+                }
+            } label: {
+                Label("Add Field", systemImage: "plus.circle.fill")
+            }
+        } header: {
+            HStack {
+                Text("Custom Fields")
+                Spacer()
+                if model.fields.count > 1 {
+                    Button(fieldEditMode.isEditing ? "Done" : "Reorder") {
+                        withAnimation { fieldEditMode = fieldEditMode.isEditing ? .inactive : .active }
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .textCase(nil)
+                }
+            }
+        } footer: {
+            if model.fields.contains(where: { !$0.isValid }) {
+                Text("Each field needs a name (values up to 500 characters).")
             }
         }
     }
@@ -181,6 +219,74 @@ struct ItemEditorView: View {
             } catch {
                 model.errorMessage = await session.message(for: error)
             }
+        }
+    }
+}
+
+extension CustomFieldValue.Kind {
+    var title: LocalizedStringKey {
+        switch self {
+        case .text: "Text"
+        case .number: "Number"
+        case .boolean: "Yes / No"
+        case .date: "Date"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .text: "textformat"
+        case .number: "number"
+        case .boolean: "switch.2"
+        case .date: "calendar"
+        }
+    }
+}
+
+/// Name, type and a value control matching the type.
+struct CustomFieldEditor: View {
+    @Binding var field: ItemEditorModel.EditableField
+    var changeKind: (CustomFieldValue.Kind) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TextField("Field Name", text: $field.name)
+                    .font(.subheadline.weight(.semibold))
+                Menu {
+                    Picker("Type", selection: Binding(get: { field.value.kind }, set: changeKind)) {
+                        ForEach(CustomFieldValue.Kind.allCases, id: \.self) { kind in
+                            Label(kind.title, systemImage: kind.systemImage).tag(kind)
+                        }
+                    }
+                } label: {
+                    Image(systemName: field.value.kind.systemImage)
+                        .frame(width: 30, height: 30)
+                        .background(.tint.opacity(0.12), in: .circle)
+                }
+                .accessibilityLabel(Text("Type"))
+            }
+            valueControl
+        }
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder private var valueControl: some View {
+        switch field.value {
+        case .text(let text):
+            TextField("Value", text: Binding(get: { text }, set: { field.value = .text($0) }), axis: .vertical)
+                .lineLimit(1...4)
+        case .number(let number):
+            TextField("Value", value: Binding(get: { number }, set: { field.value = .number($0) }), format: .number)
+                .keyboardType(.decimalPad)
+        case .boolean(let value):
+            Toggle(value ? "Yes" : "No", isOn: Binding(get: { value }, set: { field.value = .boolean($0) }))
+        case .date(let day):
+            DatePicker(
+                "Date",
+                selection: Binding(get: { day.date ?? .now }, set: { field.value = .date(CalendarDay(date: $0)) }),
+                displayedComponents: .date
+            )
         }
     }
 }

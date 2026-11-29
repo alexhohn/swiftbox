@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00583D8E7348020AE8C257CE /* HomeboxKit in Frameworks */ = {isa = PBXBuildFile; productRef = 437B574D8455B1DA0E8E7820 /* HomeboxKit */; };
 		07E32DF5115E752D9EC01285 /* ScanResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1DB7D6C06A3ABD8D4AE742 /* ScanResolver.swift */; };
+		0806DCBC4A045735649956D8 /* CustomFieldEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5963A1CE0A3C0F8FF8229F5 /* CustomFieldEditorTests.swift */; };
 		0EA6F4138929F0567F25716C /* MockInventoryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = F648937C17D523798B9EC100 /* MockInventoryAPI.swift */; };
 		1DD5403096397E263CE619DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4A64D48280F28564C72D6038 /* Assets.xcassets */; };
 		28CD673AE54FED939241C9B7 /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B09E4E6C21F0584C4D7CC54 /* Route.swift */; };
@@ -84,6 +85,7 @@
 		C098D19FD9A518AA969D05EB /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		C3CFDAE430DB2F3C150D2F22 /* ItemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListView.swift; sourceTree = "<group>"; };
 		C409DA401BD8200E1ED64DF1 /* LocationsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsModel.swift; sourceTree = "<group>"; };
+		C5963A1CE0A3C0F8FF8229F5 /* CustomFieldEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFieldEditorTests.swift; sourceTree = "<group>"; };
 		CA93870154BF8ED1F437D0B8 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
 		E73944E455F30F076D1392DA /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -216,6 +218,7 @@
 			isa = PBXGroup;
 			children = (
 				3E8BE586FCACF9A77361FE68 /* AddSheetTests.swift */,
+				C5963A1CE0A3C0F8FF8229F5 /* CustomFieldEditorTests.swift */,
 				8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */,
 				00D0BACE3D0611D456D200F0 /* TagTests.swift */,
 				E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */,
@@ -368,6 +371,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				96BD31B5A649D4E7F23345DF /* AddSheetTests.swift in Sources */,
+				0806DCBC4A045735649956D8 /* CustomFieldEditorTests.swift in Sources */,
 				4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */,
 				57F6F97BA657433955B66E08 /* TagTests.swift in Sources */,
 				B5D8C5780AAB6624280DB886 /* ViewModelTests.swift in Sources */,

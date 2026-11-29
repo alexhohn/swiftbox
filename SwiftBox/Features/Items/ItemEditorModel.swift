@@ -24,6 +24,23 @@ final class ItemEditorModel {
     var tagIDs: Set<UUID>
     var description: String
     var newPhotos: [NewPhoto] = []
+    var fields: [EditableField] = []
+
+    /// A custom field being edited. `id` is local (stable for SwiftUI lists).
+    struct EditableField: Identifiable, Equatable {
+        let id = UUID()
+        var serverID: UUID?
+        var name: String
+        var value: CustomFieldValue
+
+        var entityField: EntityField {
+            EntityField(id: serverID, name: name.trimmingCharacters(in: .whitespacesAndNewlines), value: value)
+        }
+
+        var isValid: Bool {
+            !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && value.textValue.count <= 500
+        }
+    }
 
     private(set) var isSaving = false
     var errorMessage: String?
@@ -53,6 +70,7 @@ final class ItemEditorModel {
             initialQuantity = shown
             description = entity.description
             tagIDs = Set(entity.tags.map(\.id))
+            fields = entity.fields.map { EditableField(serverID: $0.id, name: $0.name, value: $0.value) }
             locationID = (entity.location ?? entity.parent)?.id
         }
     }
@@ -64,7 +82,27 @@ final class ItemEditorModel {
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var canSave: Bool { !trimmedName.isEmpty && trimmedName.count <= 255 && description.count <= 1000 && !isSaving }
+    var canSave: Bool {
+        !trimmedName.isEmpty && trimmedName.count <= 255 && description.count <= 1000
+            && fields.allSatisfy(\.isValid) && !isSaving
+    }
+
+    func addField(kind: CustomFieldValue.Kind = .text, today: CalendarDay = CalendarDay(date: .now)) {
+        fields.append(EditableField(name: "", value: .empty(kind, today: today)))
+    }
+
+    func changeKind(of fieldID: UUID, to kind: CustomFieldValue.Kind, today: CalendarDay = CalendarDay(date: .now)) {
+        guard let index = fields.firstIndex(where: { $0.id == fieldID }) else { return }
+        fields[index].value = fields[index].value.converted(to: kind, today: today)
+    }
+
+    func moveFields(from source: IndexSet, to destination: Int) {
+        fields.move(fromOffsets: source, toOffset: destination)
+    }
+
+    func deleteFields(at offsets: IndexSet) {
+        fields.remove(atOffsets: offsets)
+    }
 
     func addPhoto(jpegData: Data) {
         newPhotos.append(NewPhoto(jpegData: jpegData))
@@ -93,6 +131,12 @@ final class ItemEditorModel {
             ))
             hadPhoto = false
             if let locationID { lastLocation.locationID = locationID }
+            // EntityCreate has no fields: add them with a PUT on the new item.
+            if !fields.isEmpty {
+                var update = EntityUpdate(entity: saved)
+                update.setFields(fields.map(\.entityField), original: [])
+                saved = try await api.updateEntity(update)
+            }
         case .edit(let entity):
             var update = EntityUpdate(entity: entity)
             update.name = trimmedName
@@ -102,6 +146,7 @@ final class ItemEditorModel {
             let originalLocation = (entity.location ?? entity.parent)?.id
             if locationID != originalLocation { update.move(to: locationID) }
             update.tagIds = tagIDs.sorted { $0.uuidString < $1.uuidString }
+            update.setFields(fields.map(\.entityField), original: entity.fields)
             saved = try await api.updateEntity(update)
             hadPhoto = entity.attachments.contains { $0.type == "photo" && $0.primary }
         }

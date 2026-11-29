@@ -23,6 +23,7 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Étiquettes (`/v1/tags`) | — | `POST`/`PUT` renvoient `TagOut` (champs de `TagSummary` + `parent`, `children`) ; `PUT` remplace tout (`name`, `description`, `color`, `icon`, `parentId`) ; `DELETE` → 204 ; `color` libre, `""` si aucune | `TagCreate`, `TagUpdate(tag:)` |
 | Tags d'un objet | — | `PATCH /v1/entities/{id}` avec `tagIds` : absent = inchangé, `[]` = tout retirer | `APIClient.setTags` |
 | Recherche `q` | — | porte aussi sur les noms d'étiquettes et les valeurs des champs personnalisés | — |
+| Champs personnalisés (`fields`) | — | `{id, type: text\|number\|boolean\|time, name, textValue (≤ 500), numberValue (entier), booleanValue}` ; pas de `timeValue` dans l'API ; l'app web n'affiche que `textValue` ; aucun ordre stocké : renvoyés dans l'ordre de création ; envoyés via `PUT /v1/entities/{id}` (sans `id` = création, absent = suppression) ; `POST /v1/entities` ne les accepte pas | `CustomFieldValue`, `EntityUpdate.setFields` |
 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 
