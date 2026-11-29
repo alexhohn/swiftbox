@@ -32,6 +32,14 @@ Tests du package :
 cd HomeboxKit && swift test
 ```
 
+Tests de l'app (view models) :
+
+```bash
+xcodebuild test -project SwiftBox.xcodeproj -scheme SwiftBox -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+Mode démo (build Debug) : lancer l'app avec l'argument `-demo` pour parcourir des données factices sans serveur.
+
 Après modification de `project.yml` : `xcodegen generate`.
 
 Serveur en HTTP sur le réseau local (`.local`, adresse IP) : autorisé. Pour un accès hors du réseau local, utilisez HTTPS.

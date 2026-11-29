@@ -1,0 +1,276 @@
+import HomeboxKit
+import SwiftUI
+
+struct ItemDetailView: View {
+    @Environment(SessionModel.self) private var session
+    @Environment(InventoryStore.self) private var store
+    @State private var model: ItemDetailModel
+    @State private var isEditing = false
+
+    init(id: UUID) {
+        _model = State(initialValue: ItemDetailModel(id: id))
+    }
+
+    var body: some View {
+        Group {
+            if let entity = model.entity {
+                content(entity)
+            } else if let message = model.errorMessage {
+                ContentUnavailableView {
+                    Label("Cannot Load Item", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Retry") { Task { await load() } }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(model.entity?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.entity != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") { isEditing = true }
+                }
+            }
+        }
+        .sheet(isPresented: $isEditing) {
+            if let entity = model.entity {
+                ItemEditorView(mode: .edit(entity)) { updated in
+                    model.apply(updated)
+                }
+            }
+        }
+        .task { if model.entity == nil { await load() } }
+        .refreshable { await load() }
+        .alert(
+            "Could Not Save",
+            isPresented: Binding(
+                get: { model.entity != nil && model.errorMessage != nil },
+                set: { if !$0 { model.errorMessage = nil } }
+            ),
+            presenting: model.errorMessage
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { Text($0) }
+    }
+
+    private func load() async {
+        if let message = await session.run({ try await model.load(api: $0) }) {
+            model.errorMessage = message
+        }
+    }
+
+    private func changeQuantity(by delta: Double) {
+        Task {
+            if let message = await session.run({ try await model.changeQuantity(by: delta, api: $0) }) {
+                model.errorMessage = message
+            } else {
+                store.markItemsChanged()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ entity: Entity) -> some View {
+        List {
+            Section {
+                PhotoCarousel(entityID: entity.id, photos: model.photos)
+                    .listRowInsets(EdgeInsets())
+            }
+
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(entity.name)
+                        .font(.title2.bold())
+                    if !entity.tags.isEmpty {
+                        TagChips(tags: entity.tags)
+                    }
+                }
+                .padding(.vertical, 4)
+
+                HStack {
+                    Label("Quantity", systemImage: "number")
+                    Spacer()
+                    QuantityControl(
+                        quantity: entity.quantity,
+                        canDecrement: model.canDecrement,
+                        decrement: { changeQuantity(by: -1) },
+                        increment: { changeQuantity(by: 1) }
+                    )
+                }
+            }
+
+            Section {
+                if let location = entity.location ?? entity.parent {
+                    NavigationLink(value: Route.location(location.id)) {
+                        LabeledContent {
+                            Text(store.path(for: entity) ?? location.name)
+                                .multilineTextAlignment(.trailing)
+                        } label: {
+                            Label("Location", systemImage: "mappin.and.ellipse")
+                        }
+                    }
+                } else {
+                    LabeledContent {
+                        Text("None")
+                    } label: {
+                        Label("Location", systemImage: "mappin.and.ellipse")
+                    }
+                }
+                if let assetId = entity.assetId {
+                    LabeledContent {
+                        Text(assetId.description).monospacedDigit()
+                    } label: {
+                        Label("Asset ID", systemImage: "barcode")
+                    }
+                }
+                if let date = entity.purchaseDate?.date {
+                    LabeledContent {
+                        Text(date, format: .dateTime.day().month(.wide).year())
+                    } label: {
+                        Label("Purchase Date", systemImage: "calendar")
+                    }
+                }
+            }
+
+            if !entity.description.isEmpty {
+                Section("Description") {
+                    Text(entity.description)
+                        .textSelection(.enabled)
+                }
+            }
+
+            if !entity.notes.isEmpty {
+                Section("Notes") {
+                    Text(entity.notes)
+                        .textSelection(.enabled)
+                }
+            }
+        }
+    }
+}
+
+/// − / + buttons around the quantity.
+struct QuantityControl: View {
+    let quantity: Double
+    let canDecrement: Bool
+    let decrement: () -> Void
+    let increment: () -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button("Decrease", systemImage: "minus", action: decrement)
+                .disabled(!canDecrement)
+            Text(quantity, format: .number.precision(.fractionLength(0...2)))
+                .font(.body.monospacedDigit().weight(.semibold))
+                .frame(minWidth: 36)
+                .contentTransition(.numericText(value: quantity))
+                .animation(.snappy, value: quantity)
+            Button("Increase", systemImage: "plus", action: increment)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .accessibilityElement(children: .contain)
+        .accessibilityValue(Text(quantity, format: .number))
+    }
+}
+
+/// Paged photos, or a placeholder when the item has none.
+struct PhotoCarousel: View {
+    @Environment(SessionModel.self) private var session
+    let entityID: UUID
+    let photos: [Attachment]
+
+    var body: some View {
+        Group {
+            if photos.isEmpty {
+                ZStack {
+                    Rectangle().fill(.tint.opacity(0.1))
+                    Label("No Photos", systemImage: "photo.on.rectangle")
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                TabView {
+                    ForEach(photos) { photo in
+                        AsyncImage(url: session.attachmentURL(entityID: entityID, attachmentID: photo.id)) { phase in
+                            if let image = phase.image {
+                                image.resizable().scaledToFill()
+                            } else if phase.error != nil {
+                                Image(systemName: "photo.badge.exclamationmark")
+                                    .font(.largeTitle)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                ProgressView()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .clipped()
+                        .accessibilityLabel(Text(photo.title))
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
+            }
+        }
+        .frame(height: 280)
+    }
+}
+
+/// Tags as small colored capsules.
+struct TagChips: View {
+    let tags: [Tag]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(tags) { tag in
+                    let color = Color(hex: tag.color) ?? .accentColor
+                    Text(tag.name)
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(color.opacity(0.18), in: .capsule)
+                        .foregroundStyle(color)
+                }
+            }
+        }
+    }
+}
+
+extension CalendarDay {
+    /// Midnight of this day in the current calendar.
+    var date: Date? { Calendar.current.date(from: dateComponents) }
+
+    init(date: Date, calendar: Calendar = .current) {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        self.init(year: c.year ?? 1970, month: c.month ?? 1, day: c.day ?? 1)
+    }
+}
+
+extension Color {
+    /// `#RRGGBB` or `RRGGBB`; `nil` for anything else (Homebox sends "" when unset).
+    init?(hex: String) {
+        var string = hex.trimmingCharacters(in: .whitespaces)
+        if string.hasPrefix("#") { string.removeFirst() }
+        guard string.count == 6, let value = UInt32(string, radix: 16) else { return nil }
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
+}
+
+#if DEBUG
+#Preview("Item") {
+    NavigationStack {
+        ItemDetailView(id: MockInventoryAPI.Sample.drillID)
+            .inventoryDestinations()
+    }
+    .previewEnvironment()
+}
+#endif
