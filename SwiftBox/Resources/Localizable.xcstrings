@@ -2,6 +2,46 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%lld items": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objet"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Account": {
       "localizations": {
         "fr": {
@@ -12,12 +52,102 @@
         }
       }
     },
+    "Account details unavailable offline.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails du compte indisponibles hors ligne."
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "Add Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un objet"
+          }
+        }
+      }
+    },
+    "Add Item Here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un objet ici"
+          }
+        }
+      }
+    },
+    "Add Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une photo"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous"
+          }
+        }
+      }
+    },
     "Asset ID": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "N° d'inventaire"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Cannot Load Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger l'objet"
           }
         }
       }
@@ -42,12 +172,72 @@
         }
       }
     },
-    "Details": {
+    "Choose from Library": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Détails"
+            "value": "Choisir dans la photothèque"
+          }
+        }
+      }
+    },
+    "Could Not Save": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement impossible"
+          }
+        }
+      }
+    },
+    "Create a location first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez d'abord un emplacement."
+          }
+        }
+      }
+    },
+    "Decrease": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diminuer"
+          }
+        }
+      }
+    },
+    "Description": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        }
+      }
+    },
+    "Edit Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l'objet"
           }
         }
       }
@@ -62,6 +252,19 @@
         }
       }
     },
+    "Homebox Version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version de Homebox"
+          }
+        }
+      }
+    },
+    "homebox.example.com": {
+      "shouldTranslate": false
+    },
     "Incorrect email or password.": {
       "localizations": {
         "fr": {
@@ -72,22 +275,32 @@
         }
       }
     },
+    "Increase": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Augmenter"
+          }
+        }
+      }
+    },
+    "Inside": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans"
+          }
+        }
+      }
+    },
     "Items": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Objets"
-          }
-        }
-      }
-    },
-    "Items you add in Homebox appear here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les objets ajoutés dans Homebox apparaissent ici."
           }
         }
       }
@@ -132,22 +345,22 @@
         }
       }
     },
-    "Manufacturer": {
+    "Log out of this server?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fabricant"
+            "value": "Se déconnecter de ce serveur ?"
           }
         }
       }
     },
-    "Model": {
+    "Logging out deletes the session token stored in the Keychain.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modèle"
+            "value": "La déconnexion supprime le jeton de session enregistré dans le Trousseau."
           }
         }
       }
@@ -162,12 +375,102 @@
         }
       }
     },
+    "New Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel objet"
+          }
+        }
+      }
+    },
+    "New Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel emplacement"
+          }
+        }
+      }
+    },
+    "New photos are added to the existing ones.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouvelles photos s'ajoutent aux photos existantes."
+          }
+        }
+      }
+    },
+    "New Sub-location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau sous-emplacement"
+          }
+        }
+      }
+    },
     "No Items": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun objet"
+          }
+        }
+      }
+    },
+    "No Locations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun emplacement"
+          }
+        }
+      }
+    },
+    "No Photos": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune photo"
+          }
+        }
+      }
+    },
+    "No Tags": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune étiquette"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
+          }
+        }
+      }
+    },
+    "None (top level)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun (premier niveau)"
           }
         }
       }
@@ -182,12 +485,32 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Purchase Date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date d'achat"
           }
         }
       }
@@ -202,12 +525,52 @@
         }
       }
     },
+    "Remove Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la photo"
+          }
+        }
+      }
+    },
     "Retry": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "Scan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner"
+          }
+        }
+      }
+    },
+    "Scanning arrives in a later version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le scan arrivera dans une prochaine version"
           }
         }
       }
@@ -222,12 +585,12 @@
         }
       }
     },
-    "Serial": {
+    "Search locations": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "N° de série"
+            "value": "Rechercher un emplacement"
           }
         }
       }
@@ -252,6 +615,19 @@
         }
       }
     },
+    "Sub-locations": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-emplacements"
+          }
+        }
+      }
+    },
+    "SwiftBox": {
+      "shouldTranslate": false
+    },
     "Tags": {
       "localizations": {
         "fr": {
@@ -262,12 +638,112 @@
         }
       }
     },
+    "Tags you create in Homebox appear here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les étiquettes créées dans Homebox apparaissent ici."
+          }
+        }
+      }
+    },
+    "Take Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une photo"
+          }
+        }
+      }
+    },
+    "Tap + to add your first item.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez + pour ajouter votre premier objet."
+          }
+        }
+      }
+    },
+    "Tap + to create a room, a shelf or a box.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez + pour créer une pièce, une étagère ou une boîte."
+          }
+        }
+      }
+    },
     "The address you use to open Homebox in a browser.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "L'adresse que vous utilisez pour ouvrir Homebox dans un navigateur."
+          }
+        }
+      }
+    },
+    "The item was saved, but %lld photo(s) could not be uploaded.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The item was saved, but %lld photo could not be uploaded."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The item was saved, but %lld photos could not be uploaded."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L'objet est enregistré, mais %lld photo n'a pas pu être envoyée."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "L'objet est enregistré, mais %lld photos n'ont pas pu être envoyées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This server has no location type. Create one in Homebox first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur n'a aucun type d'emplacement. Créez-en un dans Homebox d'abord."
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inconnu"
           }
         }
       }
