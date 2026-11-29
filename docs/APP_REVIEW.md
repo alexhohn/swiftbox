@@ -1,0 +1,47 @@
+# Notes for App Review · Notes pour la revue
+
+## English (to paste in App Store Connect › App Review Information › Notes)
+
+SwiftBox is a client for **Homebox**, a free, open-source home inventory server that people host themselves (on a NAS, a Raspberry Pi, a home server). The app has no backend of its own and no account with us: users connect to their own Homebox server with the account they created on it.
+
+**How to review without a server.** On the login screen, tap **"Try with Demo Data"** (at the bottom). The app opens with a sample inventory kept in memory. Everything can be tried: browsing items and locations, search, tags, item details, editing, quantities, custom fields, warranty filter. In demo mode the app makes no network request at all, and a "Demo mode" pill is shown above the tab bar. To leave it: Settings › Leave Demo Mode.
+
+If you prefer a real server, Homebox runs in one command: `docker run -p 7745:7745 ghcr.io/sysadminsmedia/homebox:latest`, then create an account in the web interface at `http://<host>:7745` and use the same address in the app.
+
+**Permissions.**
+- Camera: taking photos of items, scanning Homebox QR labels and barcodes, scanning documents (receipts, manuals).
+- Photo library: adding existing photos to an item (PhotosPicker, read only).
+- Local network: reaching the user's server on their home network.
+
+**App Transport Security.** Self-hosted servers usually run over plain HTTP on the home network or over Tailscale (a WireGuard VPN), because they have no public domain or certificate.
+- `NSAllowsLocalNetworking = YES`: `.local` names, unqualified host names and IP addresses (including Tailscale's 100.64.0.0/10 addresses).
+- `NSExceptionDomains` › `ts.net` (with subdomains) › `NSExceptionAllowsInsecureHTTPLoads = YES`: Tailscale MagicDNS names (`machine.tailnet.ts.net`). Traffic between devices of a tailnet is end-to-end encrypted by WireGuard, so HTTP inside it is not exposed.
+- No `NSAllowsArbitraryLoads`: any other domain requires HTTPS.
+
+**Encryption.** Only Apple's standard HTTPS (URLSession) is used: `ITSAppUsesNonExemptEncryption = NO`.
+
+**Data.** The app collects nothing. Inventory data goes only between the device and the user's own server. The session token is kept in the Keychain; a read cache is kept in the app's Application Support folder (excluded from backups) and deleted on logout. No analytics, no tracking, no third-party SDK.
+
+## Français
+
+SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libre que chacun héberge chez soi. L'app n'a pas de serveur à nous ni de compte chez nous : l'utilisateur se connecte à son propre serveur Homebox.
+
+**Tester sans serveur :** sur l'écran de connexion, toucher **« Essayer avec des données de démo »**. L'app s'ouvre sur un inventaire fictif en mémoire, sans aucune requête réseau, avec une pastille « Mode démo ». Pour en sortir : Réglages › Quitter le mode démo.
+
+**Autorisations :** appareil photo (photos des objets, scan des étiquettes QR et des codes-barres, scan de documents), photothèque (ajout de photos existantes), réseau local (accès au serveur à la maison).
+
+**ATS :** HTTP autorisé seulement sur le réseau local (`NSAllowsLocalNetworking`) et pour les noms Tailscale `*.ts.net`, dont le trafic est chiffré par WireGuard. Tout autre domaine exige HTTPS.
+
+**Données :** aucune collecte. Les données restent entre l'iPhone et le serveur de l'utilisateur.
+
+## Checklist before submitting
+
+- [ ] Apple Developer Team ID set in `project.yml` (`DEVELOPMENT_TEAM`), then `xcodegen generate`
+- [ ] Final bundle ID registered (currently `app.swiftbox.ios`)
+- [ ] App Store Connect record: name "SwiftBox", category Productivity, age rating 4+
+- [ ] Privacy "nutrition label": **Data Not Collected**
+- [ ] Privacy policy URL: `docs/PRIVACY.md` published (e.g. GitHub Pages)
+- [ ] Support URL (e.g. the GitHub repository's Issues page)
+- [ ] Screenshots (6.9" and 6.5" iPhone; 13" iPad since the app supports iPad), taken in demo mode
+- [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
+- [ ] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project
