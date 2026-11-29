@@ -200,6 +200,31 @@ public final class APIClient: Sendable {
         return data
     }
 
+    // MARK: Maintenance
+
+    /// `GET /v1/entities/{id}/maintenance?status=…`.
+    public func maintenance(entityID: UUID, status: MaintenanceStatus = .both) async throws -> [MaintenanceEntry] {
+        try await send(.get("/v1/entities/\(entityID.uuidString.lowercased())/maintenance",
+                            query: [URLQueryItem(name: "status", value: status.rawValue)]))
+    }
+
+    /// `GET /v1/maintenance?status=…`: every item of the collection.
+    public func allMaintenance(status: MaintenanceStatus = .scheduled) async throws -> [MaintenanceEntry] {
+        try await send(.get("/v1/maintenance", query: [URLQueryItem(name: "status", value: status.rawValue)]))
+    }
+
+    public func createMaintenance(entityID: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        try await send(.json("POST", "/v1/entities/\(entityID.uuidString.lowercased())/maintenance", body: input))
+    }
+
+    public func updateMaintenance(id: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        try await send(.json("PUT", "/v1/maintenance/\(id.uuidString.lowercased())", body: input))
+    }
+
+    public func deleteMaintenance(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/maintenance/\(id.uuidString.lowercased())"))
+    }
+
     /// `POST /v1/tags`.
     public func createTag(_ body: TagCreate) async throws -> Tag {
         try await send(.json("POST", "/v1/tags", body: body))
