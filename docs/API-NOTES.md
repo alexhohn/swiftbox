@@ -24,6 +24,7 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Tags d'un objet | — | `PATCH /v1/entities/{id}` avec `tagIds` : absent = inchangé, `[]` = tout retirer | `APIClient.setTags` |
 | Recherche `q` | — | porte aussi sur les noms d'étiquettes et les valeurs des champs personnalisés | — |
 | Champs personnalisés (`fields`) | — | `{id, type: text\|number\|boolean\|time, name, textValue (≤ 500), numberValue (entier), booleanValue}` ; pas de `timeValue` dans l'API ; l'app web n'affiche que `textValue` ; aucun ordre stocké : renvoyés dans l'ordre de création ; envoyés via `PUT /v1/entities/{id}` (sans `id` = création, absent = suppression) ; `POST /v1/entities` ne les accepte pas | `CustomFieldValue`, `EntityUpdate.setFields` |
+| Pièces jointes | — | types `photo`, `manual`, `receipt`, `warranty`, `attachment` (+ `thumbnail` généré par le serveur) ; envoi multipart (`file`, `name`, `type`, `primary`) ; `PUT …/attachments/{id}` `{type, title, primary}` change le type et la photo principale (le titre est ignoré ; `primary` n'est gardé que pour une photo et retire l'étoile des autres) ; `DELETE` → 204 ; `GET` renvoie le fichier avec son `Content-Type` | `AttachmentKind`, `AttachmentUpdate`, `downloadAttachment` |
 
 Umbrel : `http://umbrel.local:7745/api/v1/status` répond par une redirection 302 vers `umbrel.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

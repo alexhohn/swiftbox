@@ -1,4 +1,5 @@
 import HomeboxKit
+import QuickLook
 import SwiftUI
 
 struct ItemDetailView: View {
@@ -6,6 +7,8 @@ struct ItemDetailView: View {
     @Environment(InventoryStore.self) private var store
     @State private var model: ItemDetailModel
     @State private var isEditing = false
+    @State private var previewURL: URL?
+    @State private var openingAttachmentID: UUID?
 
     init(id: UUID) {
         _model = State(initialValue: ItemDetailModel(id: id))
@@ -44,10 +47,11 @@ struct ItemDetailView: View {
                 }
             }
         }
+        .quickLookPreview($previewURL)
         .task { if model.entity == nil { await load() } }
         .refreshable { await load() }
         .alert(
-            "Could Not Save",
+            "Error",
             isPresented: Binding(
                 get: { model.entity != nil && model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
@@ -56,6 +60,22 @@ struct ItemDetailView: View {
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { Text($0) }
+    }
+
+    /// Downloads the file, then opens it in QuickLook.
+    private func open(_ attachment: Attachment, of entity: Entity) {
+        openingAttachmentID = attachment.id
+        Task {
+            defer { openingAttachmentID = nil }
+            let message = await session.run { api in
+                let file = try await api.downloadAttachment(entityID: entity.id, attachmentID: attachment.id)
+                previewURL = try AttachmentFiles.write(
+                    file.data, attachmentID: attachment.id, title: attachment.title,
+                    mimeType: file.mimeType ?? attachment.mimeType
+                )
+            }
+            if let message { model.errorMessage = message }
+        }
     }
 
     private func load() async {
@@ -141,6 +161,33 @@ struct ItemDetailView: View {
                 Section("Description") {
                     Text(entity.description)
                         .textSelection(.enabled)
+                }
+            }
+
+            ForEach(entity.documentsByKind, id: \.kind) { group in
+                Section {
+                    ForEach(group.attachments) { attachment in
+                        Button {
+                            open(attachment, of: entity)
+                        } label: {
+                            AttachmentRow(
+                                title: attachment.title,
+                                kind: group.kind,
+                                isPDF: attachment.isPDF,
+                                isLoading: openingAttachmentID == attachment.id
+                            )
+                        }
+                        .disabled(openingAttachmentID != nil)
+                    }
+                } header: {
+                    if group.kind == entity.documentsByKind.first?.kind {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Documents").font(.headline).textCase(nil).foregroundStyle(.primary)
+                            Label(group.kind.pluralTitle, systemImage: group.kind.systemImage)
+                        }
+                    } else {
+                        Label(group.kind.pluralTitle, systemImage: group.kind.systemImage)
+                    }
                 }
             }
 
