@@ -34,6 +34,14 @@ final class InventoryStore {
         tags.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// Shows the cached types, tags and locations before the network answers.
+    func restoreCached(from api: any InventoryAPI) {
+        guard !hasLoaded, let cached = (api as? CachedReads)?.cachedInventory() else { return }
+        entityTypes = cached.types
+        tags = cached.tags
+        locations = LocationIndex(tree: cached.tree)
+    }
+
     func load(api: any InventoryAPI) async throws {
         isLoading = true
         defer { isLoading = false }

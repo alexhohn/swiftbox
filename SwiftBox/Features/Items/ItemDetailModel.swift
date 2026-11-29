@@ -34,6 +34,9 @@ final class ItemDetailModel {
     func load(api: any InventoryAPI) async throws {
         isLoading = true
         defer { isLoading = false }
+        if entity == nil, let cached = (api as? CachedReads)?.cachedEntity(id: id) {
+            apply(cached) // shown at once, replaced by the server's answer
+        }
         let loaded = try await api.entity(id: id)
         apply(loaded)
         errorMessage = nil

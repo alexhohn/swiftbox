@@ -3,12 +3,54 @@ import Foundation
 public enum HomeboxError: Error, Sendable, Equatable, LocalizedError {
     case invalidServerURL(String)
     case unauthorized(message: String?)
+    /// Any other HTTP error status (403, 404, 5xx…).
     case server(status: Int, message: String?)
     /// The server answered with something that is not the Homebox API,
     /// typically an HTML login page from a reverse proxy (Umbrel, Authelia…).
     case notHomeboxAPI(status: Int, contentType: String?, finalURL: URL?)
     case decoding(String)
+    /// The request did not reach the server (no network, timeout, DNS…).
+    case network(code: Int, details: String)
     case transport(String)
+
+    /// Coarse category, for user-facing messages and retry decisions.
+    public enum Kind: Sendable, Equatable {
+        case network, sessionExpired, forbidden, notFound, serverError, decoding
+        case notHomebox, invalidURL, other
+    }
+
+    public var kind: Kind {
+        switch self {
+        case .invalidServerURL: .invalidURL
+        case .unauthorized: .sessionExpired
+        case .server(let status, _):
+            switch status {
+            case 403: .forbidden
+            case 404: .notFound
+            case 500...599: .serverError
+            default: .other
+            }
+        case .notHomeboxAPI: .notHomebox
+        case .decoding: .decoding
+        case .network: .network
+        case .transport: .other
+        }
+    }
+
+    /// The server could not be reached: show cached data.
+    public var isOffline: Bool { kind == .network }
+
+    /// URL errors that mean "no connection to the server".
+    static let networkCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost,
+        .timedOut, .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed, .secureConnectionFailed,
+    ]
+
+    static func from(_ error: URLError) -> HomeboxError {
+        networkCodes.contains(error.code)
+            ? .network(code: error.code.rawValue, details: error.localizedDescription)
+            : .transport(error.localizedDescription)
+    }
 
     public var errorDescription: String? {
         switch self {
@@ -24,10 +66,30 @@ public enum HomeboxError: Error, Sendable, Equatable, LocalizedError {
                 + ". A reverse proxy or an authentication page may be in front of it."
         case .decoding(let details):
             return "Unexpected response format: \(details)"
-        case .transport(let details):
+        case .network(_, let details), .transport(let details):
             return details
         }
     }
+}
+
+/// Retries of idempotent GET requests on network errors and 502/503/504,
+/// with exponential backoff.
+public struct RetryPolicy: Sendable {
+    public var maxRetries: Int
+    public var baseDelay: Duration
+
+    public init(maxRetries: Int = 2, baseDelay: Duration = .milliseconds(400)) {
+        self.maxRetries = maxRetries
+        self.baseDelay = baseDelay
+    }
+
+    public static let none = RetryPolicy(maxRetries: 0)
+
+    func delay(forAttempt attempt: Int) -> Duration {
+        baseDelay * (1 << attempt)
+    }
+
+    static func isRetryable(status: Int) -> Bool { [502, 503, 504].contains(status) }
 }
 
 /// Supplies the raw session token (without `Bearer `) for each request.
@@ -39,12 +101,19 @@ public final class APIClient: Sendable {
     private let session: URLSession
     private let tokenProvider: TokenProvider
     private let decoder = HomeboxCoding.makeDecoder()
+    public let retryPolicy: RetryPolicy
 
     /// - Parameter serverURL: the Homebox root (e.g. `https://homebox.example.com`),
     ///   with or without a trailing `/api`.
-    public init(serverURL: URL, session: URLSession = .shared, tokenProvider: @escaping TokenProvider = { nil }) {
+    public init(
+        serverURL: URL,
+        session: URLSession = .shared,
+        retryPolicy: RetryPolicy = RetryPolicy(),
+        tokenProvider: @escaping TokenProvider = { nil }
+    ) {
         self.baseURL = APIClient.apiBase(for: serverURL)
         self.session = session
+        self.retryPolicy = retryPolicy
         self.tokenProvider = tokenProvider
     }
 
@@ -126,20 +195,9 @@ public final class APIClient: Sendable {
         let token = await tokenProvider()
         var request = makeURLRequest(.get("/v1/entities/export"), token: token)
         request.setValue("text/csv", forHTTPHeaderField: "Accept")
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch let error as URLError {
-            throw HomeboxError.transport(error.localizedDescription)
-        }
-        guard let http = response as? HTTPURLResponse else { throw HomeboxError.transport("Not an HTTP response") }
-        switch http.statusCode {
-        case 200..<300: return data
-        case 401: throw HomeboxError.unauthorized(message: nil)
-        default:
-            throw HomeboxError.server(status: http.statusCode, message: (try? decoder.decode(APIErrorBody.self, from: data))?.error)
-        }
+        let (data, http) = try await perform(request)
+        guard (200..<300).contains(http.statusCode) else { throw httpError(http, data: data) }
+        return data
     }
 
     /// `POST /v1/tags`.
@@ -210,23 +268,9 @@ public final class APIClient: Sendable {
         let token = await tokenProvider()
         var request = makeURLRequest(.get(attachmentPath(entityID, attachmentID)), token: token)
         request.setValue("*/*", forHTTPHeaderField: "Accept")
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch let error as URLError {
-            throw HomeboxError.transport(error.localizedDescription)
-        }
-        guard let http = response as? HTTPURLResponse else { throw HomeboxError.transport("Not an HTTP response") }
-        switch http.statusCode {
-        case 200..<300:
-            return (data, http.value(forHTTPHeaderField: "Content-Type"))
-        case 401:
-            throw HomeboxError.unauthorized(message: nil)
-        default:
-            let body = try? decoder.decode(APIErrorBody.self, from: data)
-            throw HomeboxError.server(status: http.statusCode, message: body?.error)
-        }
+        let (data, http) = try await perform(request)
+        guard (200..<300).contains(http.statusCode) else { throw httpError(http, data: data) }
+        return (data, http.value(forHTTPHeaderField: "Content-Type"))
     }
 
     /// URL of an attachment file, authenticated with the attachment token
@@ -280,20 +324,44 @@ public final class APIClient: Sendable {
         return urlRequest
     }
 
+    /// Sends a request; GET requests are retried per `retryPolicy`.
+    func perform(_ urlRequest: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let retries = urlRequest.httpMethod == "GET" ? retryPolicy.maxRetries : 0
+        var attempt = 0
+        while true {
+            do {
+                let (data, response) = try await session.data(for: urlRequest)
+                guard let http = response as? HTTPURLResponse else {
+                    throw HomeboxError.transport("Not an HTTP response")
+                }
+                if attempt < retries, RetryPolicy.isRetryable(status: http.statusCode) {
+                    try await Task.sleep(for: retryPolicy.delay(forAttempt: attempt))
+                    attempt += 1
+                    continue
+                }
+                return (data, http)
+            } catch let error as URLError {
+                if error.code == .cancelled { throw CancellationError() }
+                let mapped = HomeboxError.from(error)
+                guard attempt < retries, mapped.isOffline else { throw mapped }
+                try await Task.sleep(for: retryPolicy.delay(forAttempt: attempt))
+                attempt += 1
+            }
+        }
+    }
+
+    /// Error for a non-2xx response.
+    func httpError(_ http: HTTPURLResponse, data: Data) -> HomeboxError {
+        let body = try? decoder.decode(APIErrorBody.self, from: data)
+        return http.statusCode == 401
+            ? .unauthorized(message: body?.error)
+            : .server(status: http.statusCode, message: body?.error)
+    }
+
     func send<T: Decodable>(_ request: Request, authenticated: Bool = true) async throws -> T {
         let token = authenticated ? await tokenProvider() : nil
         let urlRequest = makeURLRequest(request, token: token)
-
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: urlRequest)
-        } catch let error as URLError {
-            throw HomeboxError.transport(error.localizedDescription)
-        }
-        guard let http = response as? HTTPURLResponse else {
-            throw HomeboxError.transport("Not an HTTP response")
-        }
+        let (data, http) = try await perform(urlRequest)
 
         let contentType = http.value(forHTTPHeaderField: "Content-Type")
         let isJSON = contentType?.lowercased().contains("json") ?? false

@@ -47,6 +47,14 @@ targets:
         # Self-hosted servers often use plain HTTP on the LAN (.local, IPs).
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+          # Tailscale MagicDNS names (*.ts.net) are not "local" for ATS.
+          # 100.x Tailscale IPs are already covered by NSAllowsLocalNetworking.
+          # Traffic inside a tailnet is encrypted by WireGuard, so plain HTTP
+          # is allowed for this domain only. See README.
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
   SwiftBoxTests:
     type: bundle.unit-test
     platform: iOS

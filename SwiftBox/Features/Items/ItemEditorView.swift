@@ -26,6 +26,8 @@ struct ItemEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                OfflineEditingNotice()
+
                 photosSection
 
                 Section {
@@ -92,6 +94,7 @@ struct ItemEditorView: View {
                     } else {
                         Button("Save", systemImage: "checkmark", action: save)
                             .disabled(!model.canSave)
+                            .disabledWhenOffline()
                     }
                 }
             }
@@ -589,6 +592,7 @@ struct TagPickerView: View {
                         }
                     }
                     .disabled(isCreating)
+                    .disabledWhenOffline()
                 }
             }
             if let errorMessage {

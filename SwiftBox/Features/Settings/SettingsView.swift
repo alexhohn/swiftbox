@@ -5,6 +5,8 @@ struct SettingsView: View {
     @Environment(SessionModel.self) private var session
     @State private var serverVersion: String?
     @State private var confirmLogout = false
+    @State private var testOutcome: ConnectionTest.Outcome?
+    @State private var isTesting = false
 
     var body: some View {
         NavigationStack {
@@ -17,6 +19,29 @@ struct SettingsView: View {
                     }
                     if let serverVersion {
                         LabeledContent("Homebox Version", value: serverVersion)
+                    }
+                    Button {
+                        guard let url = session.serverURL else { return }
+                        isTesting = true
+                        testOutcome = nil
+                        Task {
+                            testOutcome = await ConnectionTest.run(server: url.absoluteString)
+                            if case .success = testOutcome { session.connectivity.requestSucceeded() }
+                            isTesting = false
+                        }
+                    } label: {
+                        HStack {
+                            Label("Test Connection", systemImage: "antenna.radiowaves.left.and.right")
+                            Spacer()
+                            if isTesting { ProgressView() }
+                        }
+                    }
+                    .disabled(isTesting || session.serverURL == nil)
+                    if let testOutcome {
+                        TestOutcomeLabel(outcome: testOutcome)
+                    }
+                    if session.connectivity.pendingChanges > 0 {
+                        LabeledContent("Waiting to Be Sent", value: "\(session.connectivity.pendingChanges)")
                     }
                 }
                 Section("Account") {

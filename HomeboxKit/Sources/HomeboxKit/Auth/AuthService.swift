@@ -54,6 +54,17 @@ public actor AuthService {
         return current
     }
 
+    /// Renews the token now (e.g. after a 401). Throws `unauthorized` when
+    /// the server refuses: the session is over and the user must log in.
+    @discardableResult
+    public func refresh() async throws -> StoredSession {
+        guard session != nil else { throw HomeboxError.unauthorized(message: nil) }
+        guard let renewed = try await refreshIfNeeded(now: .distantFuture) else {
+            throw HomeboxError.unauthorized(message: nil)
+        }
+        return renewed
+    }
+
     public func logout() async {
         if session != nil {
             try? await makeClient().logout()
