@@ -13,6 +13,7 @@ final class MockInventoryAPI: InventoryAPI {
         static let workbenchID = UUID(uuidString: "BC62163E-6101-4163-BB70-D2F9CE55AF3B")!
         static let kitchenID = UUID(uuidString: "843FACEE-A737-464D-902B-BC6A4D2D55EA")!
         static let drillID = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+        static let invoiceID = UUID(uuidString: "5A1E0F2B-77C4-4D2B-9A55-0B1E7C3D9F10")!
         static let toolsTag = Tag.sample(name: "Outils", color: "#0F766E")
         static let warrantyTag = Tag.sample(name: "Sous garantie", color: "#B45309")
     }
@@ -52,6 +53,11 @@ final class MockInventoryAPI: InventoryAPI {
                 EntityField(id: UUID(), name: "Batteries", value: .number(2)),
                 EntityField(id: UUID(), name: "Prêtée", value: .boolean(false)),
                 EntityField(id: UUID(), name: "Prochaine révision", value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
+            ]
+            items[index].attachments = [
+                .sample(id: Sample.invoiceID, type: "receipt", title: "Facture Brico.pdf", mimeType: "application/pdf"),
+                .sample(type: "manual", title: "Notice Makita.pdf", mimeType: "application/pdf"),
+                .sample(type: "warranty", title: "Garantie 3 ans.pdf", mimeType: "application/pdf"),
             ]
         }
         self.items = items
@@ -184,8 +190,48 @@ final class MockInventoryAPI: InventoryAPI {
     func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {
         uploads.append((entityID, upload))
         if failUploads { throw HomeboxError.server(status: 500, message: "upload failed") }
-        guard let item = items.first(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
-        return try await respond(item)
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        let hasPrimary = items[index].attachments.contains { $0.type == "photo" && $0.primary }
+        items[index].attachments.append(.sample(
+            type: upload.type ?? "attachment",
+            title: upload.filename,
+            mimeType: upload.mimeType,
+            primary: upload.type == "photo" && (upload.primary || !hasPrimary)
+        ))
+        files[items[index].attachments.last!.id] = upload.data
+        return try await respond(items[index])
+    }
+
+    private(set) var attachmentUpdates: [(UUID, AttachmentUpdate)] = []
+    private(set) var deletedAttachments: [UUID] = []
+    /// Bytes served by `downloadAttachment`, by attachment ID.
+    var files: [UUID: Data] = [:]
+
+    func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity {
+        attachmentUpdates.append((attachmentID, body))
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        for i in items[index].attachments.indices {
+            if items[index].attachments[i].id == attachmentID {
+                items[index].attachments[i].type = body.type
+                items[index].attachments[i].primary = body.type == "photo" && body.primary
+            } else if body.primary, items[index].attachments[i].type == "photo" {
+                items[index].attachments[i].primary = false
+            }
+        }
+        return try await respond(items[index])
+    }
+
+    func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws {
+        if let error { throw error }
+        deletedAttachments.append(attachmentID)
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        items[index].attachments.removeAll { $0.id == attachmentID }
+    }
+
+    func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?) {
+        let attachment = items.first { $0.id == entityID }?.attachments.first { $0.id == attachmentID }
+        guard let attachment else { throw HomeboxError.server(status: 404, message: "not found") }
+        return try await respond((files[attachmentID] ?? Data("%PDF-1.4\n".utf8), attachment.mimeType))
     }
 
     nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
@@ -198,6 +244,14 @@ private let sampleDate = Date(timeIntervalSince1970: 1_764_000_000)
 extension EntityType {
     static func sample(name: String, isLocation: Bool) -> EntityType {
         decodeSample(["id": UUID().uuidString, "name": name, "description": "", "isLocation": isLocation, "icon": ""])
+    }
+}
+
+extension Attachment {
+    static func sample(id: UUID = UUID(), type: String, title: String, mimeType: String? = nil, primary: Bool = false) -> Attachment {
+        var json: [String: Any] = ["id": id.uuidString, "type": type, "primary": primary, "path": "", "title": title]
+        if let mimeType { json["mimeType"] = mimeType }
+        return decodeSample(json)
     }
 }
 

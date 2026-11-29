@@ -24,6 +24,27 @@ final class ItemEditorModel {
     var tagIDs: Set<UUID>
     var description: String
     var newPhotos: [NewPhoto] = []
+    var newDocuments: [NewDocument] = []
+    /// Existing attachments (edit mode), without server thumbnails.
+    let existingAttachments: [Attachment]
+    /// Existing attachments to delete when saving.
+    private(set) var deletedAttachmentIDs: Set<UUID> = []
+    /// Photo to make primary when saving (existing photos only).
+    var primaryPhotoID: UUID?
+    private let originalPrimaryPhotoID: UUID?
+
+    /// A file to upload as a document (invoice, manual, warranty…).
+    struct NewDocument: Identifiable, Equatable {
+        let id = UUID()
+        var data: Data
+        var filename: String
+        var mimeType: String
+        var kind: AttachmentKind
+
+        var upload: AttachmentUpload {
+            .document(data, filename: filename, mimeType: mimeType, kind: kind)
+        }
+    }
     var fields: [EditableField] = []
 
     /// A custom field being edited. `id` is local (stable for SwiftUI lists).
@@ -51,6 +72,14 @@ final class ItemEditorModel {
     init(mode: Mode, lastLocation: LastLocationStore = LastLocationStore(), knownLocationIDs: Set<UUID>? = nil) {
         self.mode = mode
         self.lastLocation = lastLocation
+        if case .edit(let entity) = mode {
+            existingAttachments = entity.attachments.filter { $0.kind != nil }
+            originalPrimaryPhotoID = entity.photoAttachments.first(where: \.primary)?.id
+        } else {
+            existingAttachments = []
+            originalPrimaryPhotoID = nil
+        }
+        primaryPhotoID = originalPrimaryPhotoID
         switch mode {
         case .create(let preset, let barcode):
             name = ""
@@ -73,6 +102,12 @@ final class ItemEditorModel {
             fields = entity.fields.map { EditableField(serverID: $0.id, name: $0.name, value: $0.value) }
             locationID = (entity.location ?? entity.parent)?.id
         }
+    }
+
+    /// The item being edited, for attachment URLs.
+    var entityID: UUID? {
+        if case .edit(let entity) = mode { return entity.id }
+        return nil
     }
 
     var isNew: Bool {
@@ -112,14 +147,55 @@ final class ItemEditorModel {
         newPhotos.removeAll { $0.id == photo.id }
     }
 
-    /// Creates or updates the item, then uploads the new photos as attachments.
+    var remainingPhotos: [Attachment] {
+        existingAttachments.filter { $0.kind == .photo && !deletedAttachmentIDs.contains($0.id) }
+            .sorted { ($0.id == primaryPhotoID) && ($1.id != primaryPhotoID) }
+    }
+
+    /// Existing documents still kept, grouped by kind.
+    var remainingDocuments: [(kind: AttachmentKind, attachments: [Attachment])] {
+        AttachmentKind.documents.compactMap { kind in
+            let matching = existingAttachments.filter { $0.kind == kind && !deletedAttachmentIDs.contains($0.id) }
+            return matching.isEmpty ? nil : (kind, matching)
+        }
+    }
+
+    func addDocument(data: Data, filename: String, mimeType: String? = nil, kind: AttachmentKind = .attachment) {
+        let ext = (filename as NSString).pathExtension
+        newDocuments.append(NewDocument(
+            data: data,
+            filename: filename,
+            mimeType: mimeType ?? AttachmentUpload.mimeType(forExtension: ext),
+            kind: kind
+        ))
+    }
+
+    func removeDocument(_ document: NewDocument) {
+        newDocuments.removeAll { $0.id == document.id }
+    }
+
+    /// Marks an existing attachment for deletion. Deleting the primary
+    /// photo promotes the next remaining photo.
+    func deleteExisting(_ attachmentID: UUID) {
+        deletedAttachmentIDs.insert(attachmentID)
+        if primaryPhotoID == attachmentID {
+            primaryPhotoID = remainingPhotos.first?.id
+        }
+    }
+
+    func makePrimary(_ attachmentID: UUID) {
+        guard remainingPhotos.contains(where: { $0.id == attachmentID }) else { return }
+        primaryPhotoID = attachmentID
+    }
+
+    /// Creates or updates the item, applies attachment changes (deletions,
+    /// primary photo) and uploads the new photos and documents.
     /// Returns the item as the server last sent it.
     func save(api: any InventoryAPI) async throws -> Entity {
         isSaving = true
         defer { isSaving = false }
 
         var saved: Entity
-        let hadPhoto: Bool
         switch mode {
         case .create:
             saved = try await api.createEntity(EntityCreate(
@@ -129,7 +205,6 @@ final class ItemEditorModel {
                 parentId: locationID,
                 tagIds: tagIDs.sorted { $0.uuidString < $1.uuidString }
             ))
-            hadPhoto = false
             if let locationID { lastLocation.locationID = locationID }
             // EntityCreate has no fields: add them with a PUT on the new item.
             if !fields.isEmpty {
@@ -148,18 +223,46 @@ final class ItemEditorModel {
             update.tagIds = tagIDs.sorted { $0.uuidString < $1.uuidString }
             update.setFields(fields.map(\.entityField), original: entity.fields)
             saved = try await api.updateEntity(update)
-            hadPhoto = entity.attachments.contains { $0.type == "photo" && $0.primary }
         }
 
         var failedUploads = 0
+
+        // Existing attachments: deletions, then the primary photo.
+        for attachmentID in deletedAttachmentIDs.sorted(by: { $0.uuidString < $1.uuidString }) {
+            do {
+                try await api.deleteAttachment(entityID: saved.id, attachmentID: attachmentID)
+                saved.attachments.removeAll { $0.id == attachmentID } // DELETE returns no entity
+            } catch {
+                failedUploads += 1
+            }
+        }
+        let keptPhotoPrimary = primaryPhotoID.flatMap { id in remainingPhotos.first { $0.id == id } }
+        if let photo = keptPhotoPrimary, photo.id != originalPrimaryPhotoID {
+            var update = AttachmentUpdate(attachment: photo)
+            update.primary = true
+            do {
+                saved = try await api.updateAttachment(entityID: saved.id, attachmentID: photo.id, update)
+            } catch {
+                failedUploads += 1
+            }
+        }
+        let hasPrimaryPhoto = keptPhotoPrimary != nil
+
         for (offset, photo) in newPhotos.enumerated() {
             let upload = AttachmentUpload.jpegPhoto(
                 photo.jpegData,
                 name: "photo-\(offset + 1)",
-                primary: !hadPhoto && offset == 0
+                primary: !hasPrimaryPhoto && offset == 0
             )
             do {
                 saved = try await api.uploadAttachment(entityID: saved.id, upload)
+            } catch {
+                failedUploads += 1
+            }
+        }
+        for document in newDocuments {
+            do {
+                saved = try await api.uploadAttachment(entityID: saved.id, document.upload)
             } catch {
                 failedUploads += 1
             }
@@ -172,12 +275,12 @@ final class ItemEditorModel {
     }
 }
 
-/// The item was saved but some photos could not be uploaded.
+/// The item was saved but some files could not be uploaded or deleted.
 struct PartialSaveError: LocalizedError {
     let entity: Entity
     let failedUploads: Int
 
     var errorDescription: String? {
-        String(localized: "The item was saved, but \(failedUploads) photo(s) could not be uploaded.")
+        String(localized: "The item was saved, but \(failedUploads) file(s) could not be sent or deleted.")
     }
 }

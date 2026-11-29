@@ -164,6 +164,44 @@ public final class APIClient: Sendable {
         return try await send(request)
     }
 
+    private func attachmentPath(_ entityID: UUID, _ attachmentID: UUID) -> String {
+        "/v1/entities/\(entityID.uuidString.lowercased())/attachments/\(attachmentID.uuidString.lowercased())"
+    }
+
+    /// `PUT …/attachments/{id}`: change the type or make a photo primary.
+    public func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity {
+        try await send(.json("PUT", attachmentPath(entityID, attachmentID), body: body))
+    }
+
+    /// `DELETE …/attachments/{id}` (204).
+    public func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: attachmentPath(entityID, attachmentID)))
+    }
+
+    /// Downloads an attachment's file. Returns its bytes and the server's MIME type.
+    public func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?) {
+        let token = await tokenProvider()
+        var request = makeURLRequest(.get(attachmentPath(entityID, attachmentID)), token: token)
+        request.setValue("*/*", forHTTPHeaderField: "Accept")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError {
+            throw HomeboxError.transport(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else { throw HomeboxError.transport("Not an HTTP response") }
+        switch http.statusCode {
+        case 200..<300:
+            return (data, http.value(forHTTPHeaderField: "Content-Type"))
+        case 401:
+            throw HomeboxError.unauthorized(message: nil)
+        default:
+            let body = try? decoder.decode(APIErrorBody.self, from: data)
+            throw HomeboxError.server(status: http.statusCode, message: body?.error)
+        }
+    }
+
     /// URL of an attachment file, authenticated with the attachment token
     /// (usable directly by `AsyncImage`, which cannot set headers).
     public func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {

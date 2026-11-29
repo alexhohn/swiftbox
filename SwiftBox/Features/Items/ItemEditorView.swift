@@ -12,6 +12,10 @@ struct ItemEditorView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showCamera = false
     @State private var fieldEditMode: EditMode = .inactive
+    @State private var showFileImporter = false
+    @State private var showDocumentCamera = false
+    @State private var showDocumentScanner = false
+    @State private var pendingDeletion: Attachment?
     var onSave: (Entity) -> Void
 
     init(mode: ItemEditorModel.Mode, onSave: @escaping (Entity) -> Void = { _ in }) {
@@ -62,6 +66,8 @@ struct ItemEditorView: View {
 
                 customFieldsSection
 
+                documentsSection
+
                 if let message = model.errorMessage {
                     Section {
                         Label(message, systemImage: "exclamationmark.triangle")
@@ -92,6 +98,34 @@ struct ItemEditorView: View {
                     if let data = ImageProcessing.jpegData(from: image) { model.addPhoto(jpegData: data) }
                 }
                 .ignoresSafeArea()
+            }
+            .fullScreenCover(isPresented: $showDocumentCamera) {
+                CameraPicker { image in
+                    if let data = ImageProcessing.jpegData(from: image) {
+                        model.addDocument(data: data, filename: "Photo \(Date.now.formatted(.iso8601.year().month().day())).jpg", mimeType: "image/jpeg")
+                    }
+                }
+                .ignoresSafeArea()
+            }
+            .fullScreenCover(isPresented: $showDocumentScanner) {
+                DocumentScanner { pages in
+                    guard !pages.isEmpty else { return }
+                    model.addDocument(data: AttachmentFiles.pdf(from: pages), filename: AttachmentFiles.scanFileName(), mimeType: "application/pdf")
+                }
+                .ignoresSafeArea()
+            }
+            .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
+                importFiles(result)
+            }
+            .confirmationDialog(
+                "Delete this attachment?",
+                isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+                titleVisibility: .visible,
+                presenting: pendingDeletion
+            ) { attachment in
+                Button("Delete “\(attachment.title)”", role: .destructive) { model.deleteExisting(attachment.id) }
+            } message: { _ in
+                Text("It is deleted from the server when you save.")
             }
             .onChange(of: pickerItems) { _, items in
                 guard !items.isEmpty else { return }
@@ -165,6 +199,16 @@ struct ItemEditorView: View {
                         .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12))
                     }
 
+                    ForEach(model.remainingPhotos) { photo in
+                        ExistingPhotoThumbnail(
+                            entityID: model.entityID,
+                            photo: photo,
+                            isPrimary: photo.id == model.primaryPhotoID,
+                            makePrimary: { model.makePrimary(photo.id) },
+                            delete: { pendingDeletion = photo }
+                        )
+                    }
+
                     ForEach(model.newPhotos) { photo in
                         if let image = UIImage(data: photo.jpegData) {
                             Image(uiImage: image)
@@ -187,9 +231,57 @@ struct ItemEditorView: View {
                 .padding(.vertical, 4)
             }
         } footer: {
-            if case .edit(let entity) = model.mode, !entity.attachments.isEmpty {
-                Text("New photos are added to the existing ones.")
+            if model.remainingPhotos.count > 1 {
+                Text("The starred photo is the main one. Touch and hold a photo to change it or delete it.")
             }
+        }
+    }
+
+    @ViewBuilder private var documentsSection: some View {
+        Section {
+            ForEach(model.remainingDocuments, id: \.kind) { group in
+                ForEach(group.attachments) { attachment in
+                    AttachmentRow(title: attachment.title, kind: group.kind, isPDF: attachment.isPDF, showsKind: true)
+                        .swipeActions {
+                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = attachment }
+                        }
+                        .contextMenu {
+                            Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = attachment }
+                        }
+                }
+            }
+            ForEach($model.newDocuments) { $document in
+                NewDocumentRow(document: $document)
+                .swipeActions {
+                    Button("Remove", systemImage: "xmark", role: .destructive) { model.removeDocument(document) }
+                }
+            }
+            Menu {
+                Button("Choose from Files", systemImage: "folder") { showFileImporter = true }
+                Button("Take Photo", systemImage: "camera") { showDocumentCamera = true }
+                    .disabled(!CameraPicker.isAvailable)
+                Button("Scan Document", systemImage: "doc.viewfinder") { showDocumentScanner = true }
+                    .disabled(!DocumentScanner.isAvailable)
+            } label: {
+                Label("Add Document", systemImage: "plus.circle.fill")
+            }
+        } header: {
+            Text("Documents")
+        } footer: {
+            Text("Receipts, manuals and warranties (PDF or images). Choose the type of each new document.")
+        }
+    }
+
+    private func importFiles(_ result: Result<[URL], Error>) {
+        guard case .success(let urls) = result else {
+            if case .failure(let error) = result { model.errorMessage = error.localizedDescription }
+            return
+        }
+        for url in urls {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { continue }
+            model.addDocument(data: data, filename: url.lastPathComponent)
         }
     }
 
@@ -288,6 +380,70 @@ struct CustomFieldEditor: View {
                 displayedComponents: .date
             )
         }
+    }
+}
+
+/// A document waiting to be uploaded, with its type picker.
+struct NewDocumentRow: View {
+    @Binding var document: ItemEditorModel.NewDocument
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: document.mimeType == "application/pdf" ? "doc.richtext" : document.kind.systemImage)
+                .foregroundStyle(.tint)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(document.filename).lineLimit(1)
+                Text(Int64(document.data.count), format: .byteCount(style: .file))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Picker("Type", selection: $document.kind) {
+                ForEach(AttachmentKind.documents, id: \.self) { kind in
+                    Label(kind.title, systemImage: kind.systemImage).tag(kind)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+    }
+}
+
+/// An existing photo in the editor: star for the main photo, menu to change it.
+struct ExistingPhotoThumbnail: View {
+    let entityID: UUID?
+    let photo: Attachment
+    let isPrimary: Bool
+    let makePrimary: () -> Void
+    let delete: () -> Void
+
+    var body: some View {
+        Group {
+            if let entityID {
+                ItemThumbnail(entityID: entityID, attachmentID: photo.id, cornerRadius: 12)
+            } else {
+                RoundedRectangle(cornerRadius: 12).fill(.tint.opacity(0.12))
+            }
+        }
+        .frame(width: 88, height: 88)
+        .overlay(alignment: .bottomLeading) {
+            if isPrimary {
+                Image(systemName: "star.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.yellow)
+                    .padding(5)
+                    .background(.black.opacity(0.55), in: .circle)
+                    .padding(4)
+                    .accessibilityLabel(Text("Main Photo"))
+            }
+        }
+        .contextMenu {
+            Button("Make Main Photo", systemImage: "star", action: makePrimary).disabled(isPrimary)
+            Button("Delete", systemImage: "trash", role: .destructive, action: delete)
+        }
+        .onTapGesture(perform: makePrimary)
+        .accessibilityAddTraits(isPrimary ? .isSelected : [])
     }
 }
 

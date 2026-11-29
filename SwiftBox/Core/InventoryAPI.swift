@@ -15,6 +15,9 @@ protocol InventoryAPI: AnyObject {
     func updateEntity(_ body: EntityUpdate) async throws -> Entity
     func patchEntity(_ body: EntityPatch) async throws -> Entity
     func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity
+    func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity
+    func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws
+    func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?)
     func status() async throws -> APISummary
     func createTag(_ body: TagCreate) async throws -> Tag
     func updateTag(_ body: TagUpdate) async throws -> Tag

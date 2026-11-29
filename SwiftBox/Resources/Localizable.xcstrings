@@ -82,6 +82,16 @@
         }
       }
     },
+    "Add Document": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un document"
+          }
+        }
+      }
+    },
     "Add Field": {
       "localizations": {
         "fr": {
@@ -222,6 +232,16 @@
         }
       }
     },
+    "Choose from Files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir dans Fichiers"
+          }
+        }
+      }
+    },
     "Choose from Library": {
       "localizations": {
         "fr": {
@@ -322,6 +342,16 @@
         }
       }
     },
+    "Delete this attachment?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette pièce jointe ?"
+          }
+        }
+      }
+    },
     "Delete this tag?": {
       "localizations": {
         "fr": {
@@ -348,6 +378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Description"
+          }
+        }
+      }
+    },
+    "Documents": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
           }
         }
       }
@@ -412,6 +452,16 @@
         }
       }
     },
+    "Error": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreur"
+          }
+        }
+      }
+    },
     "Field Name": {
       "localizations": {
         "fr": {
@@ -471,6 +521,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inventaire"
+          }
+        }
+      }
+    },
+    "It is deleted from the server when you save.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle sera supprimée du serveur à l'enregistrement."
           }
         }
       }
@@ -565,6 +625,46 @@
         }
       }
     },
+    "Main Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo principale"
+          }
+        }
+      }
+    },
+    "Make Main Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir comme photo principale"
+          }
+        }
+      }
+    },
+    "Manual": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notice"
+          }
+        }
+      }
+    },
+    "Manuals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notices"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "fr": {
@@ -591,16 +691,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouvel emplacement"
-          }
-        }
-      }
-    },
-    "New photos are added to the existing ones.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les nouvelles photos s'ajoutent aux photos existantes."
           }
         }
       }
@@ -755,12 +845,52 @@
         }
       }
     },
+    "Other Document": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre document"
+          }
+        }
+      }
+    },
+    "Other Documents": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres documents"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
           }
         }
       }
@@ -791,6 +921,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quantité"
+          }
+        }
+      }
+    },
+    "Receipt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facture"
+          }
+        }
+      }
+    },
+    "Receipts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Factures"
+          }
+        }
+      }
+    },
+    "Receipts, manuals and warranties (PDF or images). Choose the type of each new document.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Factures, notices et garanties (PDF ou images). Choisissez le type de chaque nouveau document."
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer"
           }
         }
       }
@@ -851,6 +1021,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scanner"
+          }
+        }
+      }
+    },
+    "Scan Document": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner un document"
           }
         }
       }
@@ -998,7 +1178,7 @@
         }
       }
     },
-    "The item was saved, but %lld photo(s) could not be uploaded.": {
+    "The item was saved, but %lld file(s) could not be sent or deleted.": {
       "localizations": {
         "en": {
           "variations": {
@@ -1006,13 +1186,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "The item was saved, but %lld photo could not be uploaded."
+                  "value": "The item was saved, but %lld file could not be sent or deleted."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "The item was saved, but %lld photos could not be uploaded."
+                  "value": "The item was saved, but %lld files could not be sent or deleted."
                 }
               }
             }
@@ -1024,13 +1204,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "L'objet est enregistré, mais %lld photo n'a pas pu être envoyée."
+                  "value": "L'objet est enregistré, mais %lld fichier n'a pas pu être envoyé ou supprimé."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "L'objet est enregistré, mais %lld photos n'ont pas pu être envoyées."
+                  "value": "L'objet est enregistré, mais %lld fichiers n'ont pas pu être envoyés ou supprimés."
                 }
               }
             }
@@ -1044,6 +1224,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'étiquette a été imprimée par un autre serveur (%@)."
+          }
+        }
+      }
+    },
+    "The starred photo is the main one. Touch and hold a photo to change it or delete it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo étoilée est la photo principale. Touchez une photo pour la choisir, ou maintenez le doigt dessus pour la supprimer."
           }
         }
       }
@@ -1124,6 +1314,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valeur"
+          }
+        }
+      }
+    },
+    "Warranties": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garanties"
+          }
+        }
+      }
+    },
+    "Warranty": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie"
           }
         }
       }
