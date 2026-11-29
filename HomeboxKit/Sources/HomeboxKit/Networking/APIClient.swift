@@ -115,6 +115,30 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
     }
 
+    /// `POST /v1/entities`. Returns the created entity (with its asset ID).
+    public func createEntity(_ body: EntityCreate) async throws -> Entity {
+        try await send(.json("POST", "/v1/entities", body: body))
+    }
+
+    /// `PUT /v1/entities/{id}`: replaces every field of the entity.
+    public func updateEntity(_ body: EntityUpdate) async throws -> Entity {
+        try await send(.json("PUT", "/v1/entities/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `PATCH /v1/entities/{id}`: changes only the fields set in `body`.
+    public func patchEntity(_ body: EntityPatch) async throws -> Entity {
+        try await send(.json("PATCH", "/v1/entities/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `POST /v1/entities/{id}/attachments` (multipart). Returns the updated entity.
+    public func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {
+        let boundary = "SwiftBox-\(UUID().uuidString)"
+        var request = Request(method: "POST", path: "/v1/entities/\(entityID.uuidString.lowercased())/attachments")
+        request.body = upload.multipartBody(boundary: boundary)
+        request.contentType = "multipart/form-data; boundary=\(boundary)"
+        return try await send(request)
+    }
+
     /// URL of an attachment file, authenticated with the attachment token
     /// (usable directly by `AsyncImage`, which cannot set headers).
     public func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
@@ -129,6 +153,7 @@ public final class APIClient: Sendable {
         var path: String
         var query: [URLQueryItem] = []
         var body: Data?
+        var contentType = "application/json"
 
         static func get(_ path: String, query: [URLQueryItem] = []) -> Request {
             Request(method: "GET", path: path, query: query)
@@ -136,6 +161,10 @@ public final class APIClient: Sendable {
 
         static func post<B: Encodable>(_ path: String, body: B?) -> Request {
             Request(method: "POST", path: path, body: body.flatMap { try? HomeboxCoding.makeEncoder().encode($0) })
+        }
+
+        static func json<B: Encodable>(_ method: String, _ path: String, body: B) -> Request {
+            Request(method: method, path: path, body: try? HomeboxCoding.makeEncoder().encode(body))
         }
     }
 
@@ -153,7 +182,7 @@ public final class APIClient: Sendable {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body = request.body {
             urlRequest.httpBody = body
-            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            urlRequest.setValue(request.contentType, forHTTPHeaderField: "Content-Type")
         }
         if let token, !token.isEmpty {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
