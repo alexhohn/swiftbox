@@ -1,0 +1,5 @@
+{
+  "token": "Bearer REDACTED_SESSION_TOKEN",
+  "expiresAt": "2026-12-27T14:55:54.123456+01:00",
+  "attachmentToken": "REDACTED_ATTACHMENT_TOKEN"
+}

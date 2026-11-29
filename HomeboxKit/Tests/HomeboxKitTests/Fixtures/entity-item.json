@@ -1,0 +1,114 @@
+{
+  "parent": {
+    "id": "bc62163e-6101-4163-bb70-d2f9ce55af3b",
+    "assetId": "000-002",
+    "name": "Shelf A",
+    "description": "",
+    "quantity": 0,
+    "insured": false,
+    "archived": false,
+    "createdAt": "2026-11-29T14:55:54.90907+01:00",
+    "updatedAt": "2026-11-29T14:55:54.90907+01:00",
+    "purchasePrice": 0,
+    "entityType": {
+      "id": "c921e559-7c1a-4a6c-b800-c94334ba45f5",
+      "name": "Location",
+      "description": "",
+      "isLocation": true,
+      "icon": "",
+      "createdAt": "2026-11-29T14:55:54.831538+01:00",
+      "updatedAt": "2026-11-29T14:55:54.831539+01:00"
+    },
+    "tags": [],
+    "soldDate": ""
+  },
+  "location": {
+    "id": "bc62163e-6101-4163-bb70-d2f9ce55af3b",
+    "assetId": "000-002",
+    "name": "Shelf A",
+    "description": "",
+    "quantity": 0,
+    "insured": false,
+    "archived": false,
+    "createdAt": "2026-11-29T14:55:54.90907+01:00",
+    "updatedAt": "2026-11-29T14:55:54.90907+01:00",
+    "purchasePrice": 0,
+    "entityType": {
+      "id": "c921e559-7c1a-4a6c-b800-c94334ba45f5",
+      "name": "Location",
+      "description": "",
+      "isLocation": true,
+      "icon": "",
+      "createdAt": "2026-11-29T14:55:54.831538+01:00",
+      "updatedAt": "2026-11-29T14:55:54.831539+01:00"
+    },
+    "tags": [],
+    "soldDate": ""
+  },
+  "id": "e40ce38b-b038-419f-a4d4-4cab9f9d3091",
+  "name": "Cordless drill",
+  "description": "18V drill",
+  "quantity": 1,
+  "insured": false,
+  "archived": false,
+  "createdAt": "2026-11-29T14:55:54.912792+01:00",
+  "updatedAt": "2026-11-29T14:55:54.915693+01:00",
+  "purchasePrice": 129.9,
+  "entityType": {
+    "id": "d80ebe46-2437-4ef5-b858-217766595b43",
+    "name": "Item",
+    "description": "",
+    "isLocation": false,
+    "icon": "",
+    "createdAt": "2026-11-29T14:55:54.832867+01:00",
+    "updatedAt": "2026-11-29T14:55:54.832867+01:00"
+  },
+  "tags": [
+    {
+      "id": "b755cf4c-c1ef-4a9b-adda-ad9926b7f998",
+      "parentId": "00000000-0000-0000-0000-000000000000",
+      "name": "Tools",
+      "description": "",
+      "color": "#ff8800",
+      "icon": "mdi-hammer",
+      "createdAt": "2026-11-29T14:55:54.910457+01:00",
+      "updatedAt": "2026-11-29T14:55:54.910457+01:00"
+    },
+    {
+      "id": "f24b4cb8-132b-4686-8ea6-01256098934b",
+      "parentId": "00000000-0000-0000-0000-000000000000",
+      "name": "Power tools",
+      "description": "",
+      "color": "",
+      "icon": "",
+      "createdAt": "2026-11-29T14:55:54.911608+01:00",
+      "updatedAt": "2026-11-29T14:55:54.911608+01:00"
+    }
+  ],
+  "assetId": "000-003",
+  "syncChildEntityLocations": false,
+  "serialNumber": "SN-000123",
+  "modelNumber": "DR-18",
+  "manufacturer": "Acme",
+  "lifetimeWarranty": false,
+  "warrantyExpires": "2027-03-14",
+  "warrantyDetails": "",
+  "purchaseDate": "2025-03-14",
+  "purchaseFrom": "Hardware Store",
+  "soldDate": "",
+  "soldTo": "",
+  "soldPrice": 0,
+  "soldNotes": "",
+  "notes": "Battery 2Ah",
+  "attachments": [],
+  "fields": [
+    {
+      "id": "ecf9c78d-1587-4a76-8878-fded4c0774eb",
+      "type": "text",
+      "name": "Voltage",
+      "textValue": "18V",
+      "numberValue": 0,
+      "booleanValue": false
+    }
+  ]
+}

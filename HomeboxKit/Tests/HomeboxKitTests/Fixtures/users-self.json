@@ -1,0 +1,14 @@
+{
+  "item": {
+    "id": "9ed8c670-a7c8-494d-b82d-ee1f70c828aa",
+    "name": "Demo User",
+    "email": "demo@example.com",
+    "isSuperuser": false,
+    "defaultGroupId": "af0ee328-5c08-401d-a94b-b10f65384638",
+    "groupIds": [
+      "af0ee328-5c08-401d-a94b-b10f65384638"
+    ],
+    "oidcIssuer": null,
+    "oidcSubject": null
+  }
+}

@@ -1,0 +1,239 @@
+import Foundation
+
+public enum HomeboxError: Error, Sendable, Equatable, LocalizedError {
+    case invalidServerURL(String)
+    case unauthorized(message: String?)
+    case server(status: Int, message: String?)
+    /// The server answered with something that is not the Homebox API,
+    /// typically an HTML login page from a reverse proxy (Umbrel, Authelia…).
+    case notHomeboxAPI(status: Int, contentType: String?, finalURL: URL?)
+    case decoding(String)
+    case transport(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .invalidServerURL(let s):
+            return "Invalid server URL: \(s)"
+        case .unauthorized(let message):
+            return message ?? "Unauthorized"
+        case .server(let status, let message):
+            return "Server error \(status)" + (message.map { ": \($0)" } ?? "")
+        case .notHomeboxAPI(_, _, let url):
+            return "The server did not answer like the Homebox API"
+                + (url.map { " (redirected to \($0.host() ?? $0.absoluteString))" } ?? "")
+                + ". A reverse proxy or an authentication page may be in front of it."
+        case .decoding(let details):
+            return "Unexpected response format: \(details)"
+        case .transport(let details):
+            return details
+        }
+    }
+}
+
+/// Supplies the raw session token (without `Bearer `) for each request.
+public typealias TokenProvider = @Sendable () async -> String?
+
+/// Thin async/await client for the Homebox REST API (`/api/v1`).
+public final class APIClient: Sendable {
+    public let baseURL: URL
+    private let session: URLSession
+    private let tokenProvider: TokenProvider
+    private let decoder = HomeboxCoding.makeDecoder()
+
+    /// - Parameter serverURL: the Homebox root (e.g. `https://homebox.example.com`),
+    ///   with or without a trailing `/api`.
+    public init(serverURL: URL, session: URLSession = .shared, tokenProvider: @escaping TokenProvider = { nil }) {
+        self.baseURL = APIClient.apiBase(for: serverURL)
+        self.session = session
+        self.tokenProvider = tokenProvider
+    }
+
+    /// Normalizes user input like `homebox.local:7745` into `http://homebox.local:7745`.
+    public static func normalizeServerURL(_ input: String) throws -> URL {
+        var string = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !string.isEmpty else { throw HomeboxError.invalidServerURL(input) }
+        if !string.contains("://") { string = "http://" + string }
+        while string.hasSuffix("/") { string.removeLast() }
+        guard let url = URL(string: string), let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme), url.host() != nil
+        else { throw HomeboxError.invalidServerURL(input) }
+        return url
+    }
+
+    static func apiBase(for serverURL: URL) -> URL {
+        guard var components = URLComponents(url: serverURL, resolvingAgainstBaseURL: false) else {
+            return serverURL.appending(path: "api")
+        }
+        var segments = components.path.split(separator: "/").map(String.init)
+        if segments.last == "v1", segments.dropLast().last == "api" { segments.removeLast() }
+        if segments.last != "api" { segments.append("api") }
+        components.path = "/" + segments.joined(separator: "/")
+        components.query = nil
+        return components.url ?? serverURL.appending(path: "api")
+    }
+
+    // MARK: Endpoints
+
+    public func status() async throws -> APISummary {
+        try await send(.get("/v1/status"), authenticated: false)
+    }
+
+    public func login(_ form: LoginForm) async throws -> TokenResponse {
+        try await send(.post("/v1/users/login", body: form), authenticated: false)
+    }
+
+    public func refresh() async throws -> RefreshResponse {
+        try await send(.get("/v1/users/refresh"))
+    }
+
+    public func logout() async throws {
+        let _: Empty = try await send(.post("/v1/users/logout", body: Optional<Empty>.none))
+    }
+
+    public func currentUser() async throws -> User {
+        let wrapped: Wrapped<User> = try await send(.get("/v1/users/self"))
+        return wrapped.item
+    }
+
+    public func entityTypes() async throws -> [EntityType] {
+        try await send(.get("/v1/entity-types"))
+    }
+
+    public func tags() async throws -> [Tag] {
+        try await send(.get("/v1/tags"))
+    }
+
+    public func entities(_ query: EntityQuery = EntityQuery()) async throws -> EntityListResult {
+        try await send(.get("/v1/entities", query: query.queryItems))
+    }
+
+    public func entity(id: UUID) async throws -> Entity {
+        try await send(.get("/v1/entities/\(id.uuidString.lowercased())"))
+    }
+
+    public func tree(withItems: Bool = false) async throws -> [TreeItem] {
+        try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
+    }
+
+    /// URL of an attachment file, authenticated with the attachment token
+    /// (usable directly by `AsyncImage`, which cannot set headers).
+    public func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
+        url(for: "/v1/entities/\(entityID.uuidString.lowercased())/attachments/\(attachmentID.uuidString.lowercased())")
+            .appending(queryItems: [URLQueryItem(name: "access_token", value: attachmentToken)])
+    }
+
+    // MARK: Transport
+
+    struct Request {
+        var method: String
+        var path: String
+        var query: [URLQueryItem] = []
+        var body: Data?
+
+        static func get(_ path: String, query: [URLQueryItem] = []) -> Request {
+            Request(method: "GET", path: path, query: query)
+        }
+
+        static func post<B: Encodable>(_ path: String, body: B?) -> Request {
+            Request(method: "POST", path: path, body: body.flatMap { try? HomeboxCoding.makeEncoder().encode($0) })
+        }
+    }
+
+    struct Empty: Codable {}
+
+    func url(for path: String) -> URL {
+        baseURL.appending(path: path)
+    }
+
+    func makeURLRequest(_ request: Request, token: String?) -> URLRequest {
+        var url = url(for: request.path)
+        if !request.query.isEmpty { url.append(queryItems: request.query) }
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = request.method
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body = request.body {
+            urlRequest.httpBody = body
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if let token, !token.isEmpty {
+            urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return urlRequest
+    }
+
+    func send<T: Decodable>(_ request: Request, authenticated: Bool = true) async throws -> T {
+        let token = authenticated ? await tokenProvider() : nil
+        let urlRequest = makeURLRequest(request, token: token)
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch let error as URLError {
+            throw HomeboxError.transport(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else {
+            throw HomeboxError.transport("Not an HTTP response")
+        }
+
+        let contentType = http.value(forHTTPHeaderField: "Content-Type")
+        let isJSON = contentType?.lowercased().contains("json") ?? false
+        let errorBody = isJSON ? try? decoder.decode(APIErrorBody.self, from: data) : nil
+
+        switch http.statusCode {
+        case 200..<300:
+            if T.self == Empty.self { return Empty() as! T }
+            guard isJSON else {
+                throw HomeboxError.notHomeboxAPI(status: http.statusCode, contentType: contentType, finalURL: http.url)
+            }
+            do {
+                return try decoder.decode(T.self, from: data)
+            } catch {
+                throw HomeboxError.decoding(String(describing: error))
+            }
+        case 401:
+            throw HomeboxError.unauthorized(message: errorBody?.error)
+        default:
+            if !isJSON, http.url?.host() != urlRequest.url?.host() {
+                throw HomeboxError.notHomeboxAPI(status: http.statusCode, contentType: contentType, finalURL: http.url)
+            }
+            throw HomeboxError.server(status: http.statusCode, message: errorBody?.error)
+        }
+    }
+}
+
+/// Query for `GET /v1/entities`.
+public struct EntityQuery: Hashable, Sendable {
+    public var search: String?
+    public var page: Int?
+    public var pageSize: Int?
+    public var tagIDs: [UUID] = []
+    public var matchAllTags: Bool = false
+    public var parentIDs: [UUID] = []
+    public var entityTypeIDs: [UUID] = []
+    public var includeArchived: Bool = false
+    public var orderBy: String?
+    public var orderDirection: String?
+
+    public init(search: String? = nil, page: Int? = nil, pageSize: Int? = nil) {
+        self.search = search
+        self.page = page
+        self.pageSize = pageSize
+    }
+
+    var queryItems: [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        if let search, !search.isEmpty { items.append(.init(name: "q", value: search)) }
+        if let page { items.append(.init(name: "page", value: String(page))) }
+        if let pageSize { items.append(.init(name: "pageSize", value: String(pageSize))) }
+        // Arrays are sent as repeated keys: tags=a&tags=b
+        items += tagIDs.map { .init(name: "tags", value: $0.uuidString.lowercased()) }
+        if matchAllTags { items.append(.init(name: "matchAllTags", value: "true")) }
+        items += parentIDs.map { .init(name: "parentIds", value: $0.uuidString.lowercased()) }
+        items += entityTypeIDs.map { .init(name: "entityTypeIds", value: $0.uuidString.lowercased()) }
+        if includeArchived { items.append(.init(name: "includeArchived", value: "true")) }
+        if let orderBy { items.append(.init(name: "orderBy", value: orderBy)) }
+        if let orderDirection { items.append(.init(name: "orderDirection", value: orderDirection)) }
+        return items
+    }
+}
