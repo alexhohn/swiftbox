@@ -115,6 +115,11 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
     }
 
+    /// `GET /v1/assets/{id}`: entities with this asset ID (normally one).
+    public func entities(assetID: AssetID) async throws -> EntityListResult {
+        try await send(.get("/v1/assets/\(assetID.description)"))
+    }
+
     /// `POST /v1/entities`. Returns the created entity (with its asset ID).
     public func createEntity(_ body: EntityCreate) async throws -> Entity {
         try await send(.json("POST", "/v1/entities", body: body))

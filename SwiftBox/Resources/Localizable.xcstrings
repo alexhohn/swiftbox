@@ -122,12 +122,42 @@
         }
       }
     },
+    "Allow camera access in Settings to scan labels. You can type an asset ID below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l'accès à l'appareil photo dans Réglages pour scanner les étiquettes. Vous pouvez aussi saisir un n° d'inventaire ci-dessous."
+          }
+        }
+      }
+    },
     "Asset ID": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "N° d'inventaire"
+          }
+        }
+      }
+    },
+    "Asset ID (000-123)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N° d'inventaire (000-123)"
+          }
+        }
+      }
+    },
+    "Barcode: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code-barres : %@"
           }
         }
       }
@@ -178,6 +208,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisir dans la photothèque"
+          }
+        }
+      }
+    },
+    "Code not recognized. Scan a Homebox label or type an asset ID such as 000-123.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code non reconnu. Scannez une étiquette Homebox ou saisissez un n° d'inventaire comme 000-123."
           }
         }
       }
@@ -365,6 +405,16 @@
         }
       }
     },
+    "Looking up…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche…"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "fr": {
@@ -411,6 +461,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveau sous-emplacement"
+          }
+        }
+      }
+    },
+    "No item has the asset ID %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun objet ne porte le n° d'inventaire %@."
           }
         }
       }
@@ -495,12 +555,32 @@
         }
       }
     },
+    "Open": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Point the camera at a Homebox label or a barcode.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez une étiquette Homebox ou un code-barres."
           }
         }
       }
@@ -565,12 +645,12 @@
         }
       }
     },
-    "Scanning arrives in a later version": {
+    "Scanner Unavailable": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le scan arrivera dans une prochaine version"
+            "value": "Scanner indisponible"
           }
         }
       }
@@ -724,6 +804,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "The label was printed by another server (%@).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'étiquette a été imprimée par un autre serveur (%@)."
+          }
+        }
+      }
+    },
+    "This device cannot scan codes. You can type an asset ID below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ne peut pas scanner de codes. Vous pouvez saisir un n° d'inventaire ci-dessous."
+          }
+        }
+      }
+    },
+    "This label points to an item that does not exist on this server.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette étiquette renvoie à un objet qui n'existe pas sur ce serveur."
+          }
+        }
+      }
+    },
+    "This QR code is not a Homebox label.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code QR n'est pas une étiquette Homebox."
           }
         }
       }

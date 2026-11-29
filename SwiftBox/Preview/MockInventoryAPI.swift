@@ -86,6 +86,11 @@ final class MockInventoryAPI: InventoryAPI {
         return try await respond(item)
     }
 
+    func entities(assetID: AssetID) async throws -> EntityListResult {
+        let matching = items.filter { $0.assetId == assetID }
+        return try await respond(EntityListResult(page: 1, pageSize: matching.count, total: matching.count, items: matching.map(\.summary)))
+    }
+
     func entityTypes() async throws -> [EntityType] { try await respond(types) }
     func tags() async throws -> [Tag] { try await respond(tagList) }
     func tree(withItems: Bool) async throws -> [TreeItem] { try await respond(treeItems) }
