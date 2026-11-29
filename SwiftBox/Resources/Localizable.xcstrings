@@ -492,6 +492,26 @@
         }
       }
     },
+    "Demo mode — sample data, nothing is sent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode démo — rien n'est envoyé"
+          }
+        }
+      }
+    },
+    "Demo mode: sample data, stored only in memory. Log out to connect to your server.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode démo : données fictives, gardées uniquement en mémoire. Quittez le mode démo pour vous connecter à votre serveur."
+          }
+        }
+      }
+    },
     "Description": {
       "localizations": {
         "fr": {
@@ -681,6 +701,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dernier jour aujourd'hui"
+          }
+        }
+      }
+    },
+    "Leave Demo Mode": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter le mode démo"
           }
         }
       }
@@ -911,6 +941,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune photo"
+          }
+        }
+      }
+    },
+    "No server needed: sample items, stored only in memory.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans serveur : des objets fictifs, gardés uniquement en mémoire."
           }
         }
       }
@@ -1604,6 +1644,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce serveur n'a aucun type d'emplacement. Créez-en un dans Homebox d'abord."
+          }
+        }
+      }
+    },
+    "Try with Demo Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer avec des données de démo"
           }
         }
       }

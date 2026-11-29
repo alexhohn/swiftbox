@@ -6,11 +6,10 @@ struct SwiftBoxApp: App {
 
     /// Launch with `-demo` (Debug builds) to browse sample data without a server.
     private static func makeSession() -> SessionModel {
-        #if DEBUG
+        // `-demo` launch argument: same as "Try with demo data" (screenshots, UI tests).
         if ProcessInfo.processInfo.arguments.contains("-demo") {
-            return .preview(api: MockInventoryAPI())
+            return .demo()
         }
-        #endif
         return SessionModel()
     }
 
@@ -37,6 +36,43 @@ struct RootView: View {
             }
         }
         .task { await session.restore() }
+    }
+}
+
+/// Shown at the top of every tab in demo mode.
+struct DemoBanner: View {
+    var body: some View {
+        Label("Demo mode — sample data, nothing is sent", systemImage: "theatermasks")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Color.accentColor.gradient, in: .capsule)
+            .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
+    }
+}
+
+extension View {
+    /// Demo and offline banners: a pill above the tab bar (inside the
+    /// NavigationStack, so it never covers the toolbar or the large title).
+    func statusBanners() -> some View {
+        modifier(StatusBanners())
+    }
+}
+
+private struct StatusBanners: ViewModifier {
+    @Environment(SessionModel.self) private var session
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 6) {
+                if session.isDemo { DemoBanner() }
+                OfflineBanner()
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 6)
+            .animation(.default, value: session.connectivity.isOffline)
+        }
     }
 }
 
@@ -70,10 +106,6 @@ struct MainTabView: View {
         }
         .environment(store)
         .environment(presenter)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            OfflineBanner()
-                .animation(.default, value: session.connectivity.isOffline)
-        }
         .environment(session.connectivity)
         .task {
             guard !store.hasLoaded else { return }

@@ -1,9 +1,10 @@
-#if DEBUG
 import Foundation
 import HomeboxKit
 import SwiftUI
 
-/// In-memory Homebox for previews and unit tests. Records every write.
+/// In-memory Homebox: the demo mode (App Review, trying the app without a
+/// server), SwiftUI previews and unit tests. Records every write. Never
+/// touches the network.
 @MainActor
 final class MockInventoryAPI: InventoryAPI {
     enum Sample {
@@ -260,7 +261,8 @@ final class MockInventoryAPI: InventoryAPI {
     }
 
     nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
-        URL(string: "https://picsum.photos/seed/\(attachmentID.uuidString.prefix(8))/600/400")!
+        // Not fetched: the demo loads files through `downloadAttachment`.
+        URL(string: "swiftbox-demo://attachments/\(attachmentID.uuidString)")!
     }
 }
 
@@ -340,6 +342,7 @@ private func decodeSample<T: Decodable>(_ json: [String: Any]) -> T {
     return try! HomeboxCoding.makeDecoder().decode(T.self, from: data)
 }
 
+#if DEBUG
 extension View {
     /// Logged-in session and inventory backed by `MockInventoryAPI`.
     func previewEnvironment(_ api: MockInventoryAPI = MockInventoryAPI()) -> some View {

@@ -20,7 +20,7 @@ struct LoginView: View {
         NavigationStack {
             Form {
                 Section {
-                    Image(systemName: "shippingbox.fill")
+                    Image(systemName: "house.fill")
                         .font(.system(size: 44))
                         .foregroundStyle(.tint)
                         .padding(20)
@@ -88,6 +88,22 @@ struct LoginView: View {
                         }
                     }
                     .disabled(!canSubmit)
+                }
+
+                Section {
+                    Button {
+                        session.startDemo()
+                    } label: {
+                        Label("Try with Demo Data", systemImage: "theatermasks")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                } footer: {
+                    Text("No server needed: sample items, stored only in memory.")
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
                 }
             }
             .navigationTitle("SwiftBox")

@@ -27,6 +27,14 @@ struct CachedAttachmentImage<Placeholder: View, Failure: View>: View {
     }
 
     private func load() async {
+        if session.isDemo {
+            // In memory, no network.
+            if let file = try? await session.api?.downloadAttachment(entityID: entityID, attachmentID: attachmentID) {
+                image = UIImage(data: file.data)
+            }
+            failed = image == nil
+            return
+        }
         let cache = session.cachingAPI?.cache
         if let data = cache?.image(attachmentID: attachmentID), let cached = UIImage(data: data) {
             image = cached
@@ -66,9 +74,10 @@ struct OfflineBanner: View {
                 }
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(Color.orange.gradient)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Color.orange.gradient, in: .capsule)
+            .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
             .accessibilityElement(children: .combine)
             .transition(.move(edge: .top).combined(with: .opacity))
         }

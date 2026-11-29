@@ -19,6 +19,7 @@ struct LocationsView: View {
                 }
             }
             .overlay { overlay }
+            .statusBanners()
             .navigationTitle("Locations")
             .inventoryDestinations()
             .toolbar {

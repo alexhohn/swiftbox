@@ -28,6 +28,7 @@ struct ItemListView: View {
                     }
                 }
             }
+            .statusBanners()
             .navigationTitle("Items")
             .inventoryDestinations()
             .toolbar {

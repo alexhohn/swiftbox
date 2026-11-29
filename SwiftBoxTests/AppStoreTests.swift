@@ -1,4 +1,5 @@
 import Foundation
+import HomeboxKit
 import Testing
 @testable import SwiftBox
 
@@ -32,5 +33,34 @@ struct AppStoreTests {
         #expect(apis.count == 1)
         #expect(apis.first?["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryUserDefaults")
         #expect(apis.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+    }
+}
+
+@MainActor
+@Suite("Demo mode")
+struct DemoModeTests {
+    @Test func demoNeedsNoServer() async throws {
+        let session = SessionModel(auth: AuthService(store: InMemoryTokenStore()), connectivity: ConnectivityModel(monitorNetwork: false))
+        session.startDemo()
+        #expect(session.state == .loggedIn)
+        #expect(session.isDemo)
+        #expect(session.api is MockInventoryAPI)
+        #expect(session.cachingAPI == nil)                // no disk cache
+        #expect(session.serverURL == nil)                 // nothing to test or reach
+        #expect(session.attachmentURL(entityID: UUID(), attachmentID: UUID()) == nil)
+
+        let store = InventoryStore()
+        _ = await session.run { try await store.load(api: $0) }
+        #expect(!store.locations.roots.isEmpty)
+
+        await session.logout()
+        #expect(session.state == .loggedOut)
+        #expect(!session.isDemo)
+        #expect(session.api == nil)
+    }
+
+    @Test func demoAPINeverUsesTheNetwork() {
+        let url = MockInventoryAPI().attachmentURL(entityID: UUID(), attachmentID: UUID(), attachmentToken: "")
+        #expect(url.scheme == "swiftbox-demo")
     }
 }

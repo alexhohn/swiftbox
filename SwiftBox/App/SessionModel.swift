@@ -82,6 +82,13 @@ final class SessionModel {
 
     /// Logs out on the server and deletes the token from the Keychain.
     func logout() async {
+        if isDemo {
+            // Leave the demo: nothing to tell the server, nothing stored.
+            previewAPI = nil
+            isDemo = false
+            state = .loggedOut
+            return
+        }
         await auth.logout()
         cachingAPI?.cache.clear()
         cachingAPI = nil
@@ -93,6 +100,7 @@ final class SessionModel {
 
     /// Authenticated URL of an attachment (photo or thumbnail), for `AsyncImage`.
     func attachmentURL(entityID: UUID, attachmentID: UUID) -> URL? {
+        if isDemo { return nil } // demo images come from the in-memory API
         if let previewAPI { return previewAPI.attachmentURL(entityID: entityID, attachmentID: attachmentID, attachmentToken: "") }
         guard let client, let attachmentToken else { return nil }
         return client.attachmentURL(entityID: entityID, attachmentID: attachmentID, attachmentToken: attachmentToken)
@@ -148,6 +156,25 @@ final class SessionModel {
     }
 
     /// A logged-in session backed by a fake API, for previews and UI tests.
+    /// Demo mode: sample data in memory, no network, nothing saved.
+    private(set) var isDemo = false
+
+    /// "Try with demo data" on the login screen (also for App Review).
+    func startDemo() {
+        previewAPI = MockInventoryAPI()
+        isDemo = true
+        serverURL = nil
+        user = nil
+        loginMessage = nil
+        state = .loggedIn
+    }
+
+    static func demo() -> SessionModel {
+        let model = SessionModel(auth: AuthService(store: InMemoryTokenStore()), connectivity: ConnectivityModel(monitorNetwork: false))
+        model.startDemo()
+        return model
+    }
+
     static func preview(api: any InventoryAPI, user: User? = nil) -> SessionModel {
         let model = SessionModel(auth: AuthService(store: InMemoryTokenStore()), connectivity: ConnectivityModel(monitorNetwork: false))
         model.previewAPI = api
