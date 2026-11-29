@@ -52,6 +52,39 @@ final class InventoryStore {
         try? await load(api: api)
     }
 
+    func tag(_ id: UUID) -> Tag? { tags.first { $0.id == id } }
+
+    /// Creates a tag, or returns the existing one with the same name
+    /// (case-insensitive), so "create on the fly" never makes duplicates.
+    func createTag(name: String, color: String = "", api: any InventoryAPI) async throws -> Tag {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { throw TagNameRequired() }
+        if let existing = tags.first(where: { $0.name.compare(name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }) {
+            return existing
+        }
+        let tag = try await api.createTag(TagCreate(name: name, color: color))
+        tags.append(tag)
+        return tag
+    }
+
+    func updateTag(_ tag: Tag, name: String, color: String, api: any InventoryAPI) async throws -> Tag {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { throw TagNameRequired() }
+        var body = TagUpdate(tag: tag)
+        body.name = name
+        body.color = color
+        let updated = try await api.updateTag(body)
+        if let index = tags.firstIndex(where: { $0.id == updated.id }) { tags[index] = updated }
+        revision += 1 // item rows and chips show the new name
+        return updated
+    }
+
+    func deleteTag(_ tag: Tag, api: any InventoryAPI) async throws {
+        try await api.deleteTag(id: tag.id)
+        tags.removeAll { $0.id == tag.id }
+        revision += 1
+    }
+
     /// Lists reload; the location tree is kept (e.g. after a quantity change).
     func markItemsChanged() {
         revision += 1
@@ -66,4 +99,13 @@ final class InventoryStore {
         let parent = entity.location ?? entity.parent
         return locations.pathString(forParent: parent?.id, fallbackName: parent?.name)
     }
+}
+
+struct TagNameRequired: LocalizedError {
+    var errorDescription: String? { String(localized: "A tag needs a name.") }
+}
+
+/// Colors offered for tags (Homebox stores any `#RRGGBB`).
+enum TagPalette {
+    static let colors = ["#0F766E", "#2563EB", "#7C3AED", "#DB2777", "#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#64748B"]
 }

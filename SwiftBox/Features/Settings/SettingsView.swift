@@ -27,6 +27,13 @@ struct SettingsView: View {
                         Text("Account details unavailable offline.").foregroundStyle(.secondary)
                     }
                 }
+                Section("Inventory") {
+                    NavigationLink {
+                        TagManagerView()
+                    } label: {
+                        Label("Tags", systemImage: "tag")
+                    }
+                }
                 Section {
                     Button("Log Out", role: .destructive) { confirmLogout = true }
                 } footer: {
