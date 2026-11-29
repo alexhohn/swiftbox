@@ -66,7 +66,8 @@ private struct StatusBanners: ViewModifier {
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 6) {
-                if session.isDemo { DemoBanner() }
+                // `-screenshots`: App Store captures of the demo, without the pill.
+                if session.isDemo, !ProcessInfo.processInfo.arguments.contains("-screenshots") { DemoBanner() }
                 OfflineBanner()
             }
             .padding(.horizontal)

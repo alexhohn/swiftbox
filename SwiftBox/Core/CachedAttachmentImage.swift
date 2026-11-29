@@ -16,7 +16,10 @@ struct CachedAttachmentImage<Placeholder: View, Failure: View>: View {
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+                // Fills the frame it is given and never grows past it.
+                Color.clear
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipped()
             } else if failed {
                 failure()
             } else {

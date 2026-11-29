@@ -77,6 +77,42 @@ final class MockInventoryAPI: InventoryAPI {
         ]
     }
 
+    /// The demo inventory: the sample data plus more items, with photos
+    /// drawn on the device (no network, no bundled pictures).
+    static func demo() -> MockInventoryAPI {
+        let base = MockInventoryAPI()
+        let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
+        let workbench = Entity.sample(id: Sample.workbenchID, name: "Établi", type: Sample.locationType, parent: garage)
+        let kitchen = Entity.sample(id: Sample.kitchenID, name: "Cuisine", type: Sample.locationType)
+        let extras = [
+            Entity.sample(name: "Machine à café", quantity: 1, parent: kitchen, tags: [Sample.warrantyTag], assetId: AssetID(rawValue: 21)),
+            Entity.sample(name: "Couteaux de chef", quantity: 3, parent: kitchen),
+            Entity.sample(name: "Vélo de route", quantity: 1, parent: garage, assetId: AssetID(rawValue: 7)),
+            Entity.sample(name: "Tondeuse", quantity: 1, parent: garage, tags: [Sample.toolsTag]),
+            Entity.sample(name: "Niveau à bulle", quantity: 2, parent: workbench, tags: [Sample.toolsTag]),
+        ]
+        let api = MockInventoryAPI(items: base.items + extras)
+        api.items = base.items + extras
+        let photos: [String: (String, [UIColor])] = [
+            "Perceuse sans fil": ("wrench.and.screwdriver.fill", [.systemTeal, .systemGreen]),
+            "Boîte de vis 4×40": ("shippingbox.fill", [.systemOrange, .systemBrown]),
+            "Rallonge 10 m": ("powerplug.fill", [.systemYellow, .systemOrange]),
+            "Robot pâtissier": ("frying.pan.fill", [.systemPink, .systemRed]),
+            "Machine à café": ("cup.and.saucer.fill", [.brown, .systemBrown]),
+            "Couteaux de chef": ("fork.knife", [.systemGray, .darkGray]),
+            "Vélo de route": ("bicycle", [.systemBlue, .systemIndigo]),
+            "Tondeuse": ("leaf.fill", [.systemGreen, .systemMint]),
+            "Niveau à bulle": ("ruler.fill", [.systemPurple, .systemIndigo]),
+        ]
+        for index in api.items.indices {
+            guard let (symbol, colors) = photos[api.items[index].name], let data = DemoPhotos.jpeg(symbol: symbol, colors: colors) else { continue }
+            let photo = Attachment.sample(type: "photo", title: "photo.jpg", mimeType: "image/jpeg", primary: true)
+            api.items[index].attachments.insert(photo, at: 0)
+            api.files[photo.id] = data
+        }
+        return api
+    }
+
     private func respond<T>(_ value: T) async throws -> T {
         if latency > .zero { try await Task.sleep(for: latency) }
         if let error { throw error }
@@ -266,6 +302,25 @@ final class MockInventoryAPI: InventoryAPI {
     }
 }
 
+/// Placeholder "photos" for the demo: a symbol on a gradient.
+enum DemoPhotos {
+    static func jpeg(symbol: String, colors: [UIColor], size: CGSize = CGSize(width: 900, height: 675)) -> Data? {
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let cg = colors.map(\.cgColor) as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: cg, locations: nil) {
+                context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
+            }
+            let config = UIImage.SymbolConfiguration(pointSize: size.height * 0.42, weight: .regular)
+            if let glyph = UIImage(systemName: symbol, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                let rect = CGRect(x: (size.width - glyph.size.width) / 2, y: (size.height - glyph.size.height) / 2,
+                                  width: glyph.size.width, height: glyph.size.height)
+                glyph.draw(in: rect)
+            }
+        }
+        return image.jpegData(compressionQuality: 0.85)
+    }
+}
+
 private let sampleDate = Date(timeIntervalSince1970: 1_764_000_000)
 
 extension EntityType {
@@ -324,6 +379,9 @@ extension Entity {
         ]
         if let entityType { json["entityType"] = encodeSample(entityType) }
         if let parent { json["parent"] = encodeSample(parent) }
+        if let photo = attachments.first(where: { $0.type == "photo" && $0.primary }) {
+            json["imageId"] = photo.id.uuidString
+        }
         return decodeSample(json)
     }
 }

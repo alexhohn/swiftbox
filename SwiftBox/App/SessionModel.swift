@@ -161,7 +161,7 @@ final class SessionModel {
 
     /// "Try with demo data" on the login screen (also for App Review).
     func startDemo() {
-        previewAPI = MockInventoryAPI()
+        previewAPI = MockInventoryAPI.demo()
         isDemo = true
         serverURL = nil
         user = nil

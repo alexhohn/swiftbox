@@ -143,10 +143,12 @@ struct ItemEditorView: View {
     @ViewBuilder private var purchaseSection: some View {
         Section("Purchase and Warranty") {
             LabeledContent("Purchase Price") {
-                TextField("0.00", value: $model.purchasePrice, format: .number.precision(.fractionLength(0...2)))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                Text(store.currencyCode).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    TextField("0.00", value: $model.purchasePrice, format: .number.precision(.fractionLength(0...2)))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                    Text(store.currencyCode).foregroundStyle(.secondary)
+                }
             }
             TextField("Purchased From", text: $model.purchaseFrom)
             OptionalDatePicker(title: "Purchase Date", day: $model.purchaseDate)
