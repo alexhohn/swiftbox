@@ -230,6 +230,15 @@ public struct EntityField: Codable, Hashable, Sendable {
     public var textValue: String
     public var numberValue: Int
     public var booleanValue: Bool
+
+    public init(id: UUID? = nil, type: String, name: String, textValue: String = "", numberValue: Int = 0, booleanValue: Bool = false) {
+        self.id = id
+        self.type = type
+        self.name = name
+        self.textValue = textValue
+        self.numberValue = numberValue
+        self.booleanValue = booleanValue
+    }
 }
 
 /// `GET /v1/entities`.

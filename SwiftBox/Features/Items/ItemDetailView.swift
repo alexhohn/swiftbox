@@ -144,10 +144,50 @@ struct ItemDetailView: View {
                 }
             }
 
+            if !entity.fields.isEmpty {
+                Section("Custom Fields") {
+                    ForEach(Array(entity.fields.enumerated()), id: \.offset) { _, field in
+                        CustomFieldRow(field: field)
+                    }
+                }
+            }
+
             if !entity.notes.isEmpty {
                 Section("Notes") {
                     Text(entity.notes)
                         .textSelection(.enabled)
+                }
+            }
+        }
+    }
+}
+
+/// One custom field on the detail screen, formatted for its type.
+struct CustomFieldRow: View {
+    let field: EntityField
+
+    var body: some View {
+        LabeledContent(field.name) {
+            switch field.value {
+            case .text(let text):
+                if let url = URL(string: text), let scheme = url.scheme, ["http", "https"].contains(scheme.lowercased()) {
+                    Link(text, destination: url).lineLimit(1)
+                } else {
+                    Text(text).textSelection(.enabled).multilineTextAlignment(.trailing)
+                }
+            case .number(let number):
+                Text(number, format: .number.precision(.fractionLength(0...4))).monospacedDigit()
+            case .boolean(let value):
+                HStack(spacing: 6) {
+                    Image(systemName: value ? "checkmark.circle.fill" : "xmark.circle")
+                    Text(value ? "Yes" : "No")
+                }
+                .foregroundStyle(value ? Color.accentColor : .secondary)
+            case .date(let day):
+                if let date = day.date {
+                    Text(date, format: .dateTime.day().month(.wide).year())
+                } else {
+                    Text(day.description)
                 }
             }
         }
