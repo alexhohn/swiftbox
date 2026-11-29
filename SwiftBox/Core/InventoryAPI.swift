@@ -28,3 +28,12 @@ protocol InventoryAPI: AnyObject {
 }
 
 extension APIClient: InventoryAPI {}
+
+/// Cached reads, for showing data before (or without) the network.
+/// Only `CachingInventoryAPI` has a cache; everything else returns `nil`.
+@MainActor
+protocol CachedReads {
+    func cachedEntities(_ query: EntityQuery) -> EntityListResult?
+    func cachedEntity(id: UUID) -> Entity?
+    func cachedInventory() -> (types: [EntityType], tags: [Tag], tree: [TreeItem])?
+}

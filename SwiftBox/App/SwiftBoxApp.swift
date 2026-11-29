@@ -70,8 +70,14 @@ struct MainTabView: View {
         }
         .environment(store)
         .environment(presenter)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            OfflineBanner()
+                .animation(.default, value: session.connectivity.isOffline)
+        }
+        .environment(session.connectivity)
         .task {
             guard !store.hasLoaded else { return }
+            if let api = session.api { store.restoreCached(from: api) }
             if let message = await session.run({ try await store.load(api: $0) }) {
                 store.errorMessage = message
             }

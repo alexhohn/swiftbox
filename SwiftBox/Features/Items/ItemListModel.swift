@@ -43,6 +43,10 @@ final class ItemListModel {
 
     func reload(api: any InventoryAPI, filter: Filter) async throws {
         self.filter = filter
+        if !hasLoaded, let cached = (api as? CachedReads)?.cachedEntities(query(for: filter, page: 1)) {
+            items = cached.items.filter { !$0.isLocation } // shown at once
+            total = cached.total
+        }
         isLoading = true
         defer { isLoading = false }
         let result = try await api.entities(query(for: filter, page: 1))

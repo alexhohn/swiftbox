@@ -28,6 +28,7 @@ struct TagManagerView: View {
                 }
                 .swipeActions {
                     Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = tag }
+                        .disabledWhenOffline()
                 }
                 .contextMenu {
                     Button("Rename", systemImage: "pencil") { editing = .edit(tag) }
@@ -44,6 +45,7 @@ struct TagManagerView: View {
         .toolbar {
             ToolbarItem(id: "tags.add", placement: .primaryAction) {
                 Button("New Tag", systemImage: "plus") { editing = .create }
+                    .disabledWhenOffline()
             }
         }
         .refreshable {
@@ -146,7 +148,7 @@ struct TagEditorView: View {
                     if isSaving {
                         ProgressView()
                     } else {
-                        Button("Save", systemImage: "checkmark", action: save).disabled(!canSave)
+                        Button("Save", systemImage: "checkmark", action: save).disabled(!canSave).disabledWhenOffline()
                     }
                 }
             }

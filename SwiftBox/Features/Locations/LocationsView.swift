@@ -25,6 +25,7 @@ struct LocationsView: View {
                 ToolbarItem(id: "locations.add", placement: .primaryAction) {
                     Button("New Location", systemImage: "plus") { presenter.presentAdd(for: .locations) }
                         .disabled(!store.hasLoaded)
+                        .disabledWhenOffline()
                 }
             }
             .refreshable { await load() }
@@ -112,6 +113,7 @@ struct LocationDetailView: View {
                     Button("Add Item Here", systemImage: "shippingbox") { presenter.present(.item(locationID: id)) }
                     Button("New Sub-location", systemImage: "mappin.and.ellipse") { presenter.present(.location(parentID: id)) }
                 }
+                .disabledWhenOffline()
             }
         }
     }
@@ -149,6 +151,7 @@ struct LocationEditorView: View {
                     TextField("Description", text: $model.description, axis: .vertical)
                         .lineLimit(2...6)
                 }
+                OfflineEditingNotice()
                 if let message = model.errorMessage {
                     Section {
                         Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
@@ -168,6 +171,7 @@ struct LocationEditorView: View {
                     } else {
                         Button("Save", systemImage: "checkmark", action: save)
                             .disabled(!model.canSave)
+                            .disabledWhenOffline()
                     }
                 }
             }

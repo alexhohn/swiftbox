@@ -37,6 +37,7 @@ struct ItemDetailView: View {
             if model.entity != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") { isEditing = true }
+                        .disabledWhenOffline()
                 }
             }
         }
@@ -357,16 +358,12 @@ struct PhotoCarousel: View {
             } else {
                 TabView {
                     ForEach(photos) { photo in
-                        AsyncImage(url: session.attachmentURL(entityID: entityID, attachmentID: photo.id)) { phase in
-                            if let image = phase.image {
-                                image.resizable().scaledToFill()
-                            } else if phase.error != nil {
-                                Image(systemName: "photo.badge.exclamationmark")
-                                    .font(.largeTitle)
-                                    .foregroundStyle(.secondary)
-                            } else {
-                                ProgressView()
-                            }
+                        CachedAttachmentImage(entityID: entityID, attachmentID: photo.id) {
+                            ProgressView()
+                        } failure: {
+                            Image(systemName: "photo.badge.exclamationmark")
+                                .font(.largeTitle)
+                                .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .clipped()

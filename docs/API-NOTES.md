@@ -28,6 +28,7 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Achat / garantie / vente | — | `purchasePrice`, `purchaseFrom`, `purchaseDate`, `lifetimeWarranty`, `warrantyExpires`, `warrantyDetails`, `soldDate`, `soldPrice`, `soldTo`, `soldNotes` (pas de `purchaseTime` / `soldTime` dans l'API) ; écrits via `PUT`, pas via `POST /v1/entities` | `EntityUpdate`, `WarrantyStatus` |
 | Devise | — | `GET /v1/groups` → `currency` en majuscules (`USD` par défaut) | `HomeboxGroup` |
 | Garanties dans les listes | — | `GET /v1/entities` ne renvoie pas `warrantyExpires` et ne sait pas filtrer dessus ; `GET /v1/entities/export` (CSV) contient `HB.warranty_expires`, `HB.lifetime_warranty` et `HB.url` (`<base>/item/<uuid>`, ou `/item/<uuid>` sans base connue) | `WarrantyRow.parse(csv:)` |
+| Erreurs | — | 401 → `HomeboxError.unauthorized` (l'app tente `GET /v1/users/refresh` une fois, puis renvoie à la connexion) ; 403 / 404 / 5xx → `.server(status:)` ; pas de connexion → `.network` (`isOffline`). Les GET sont réessayés deux fois (502/503/504 et erreurs réseau, attente exponentielle) ; jamais les écritures | `HomeboxError.kind`, `RetryPolicy` |
 
 Umbrel : `http://umbrel.local:7745/api/v1/status` répond par une redirection 302 vers `umbrel.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

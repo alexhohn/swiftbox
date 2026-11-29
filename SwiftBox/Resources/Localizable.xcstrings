@@ -12,6 +12,46 @@
         }
       }
     },
+    "%lld change(s) will be sent when back online": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld change will be sent when back online"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld changes will be sent when back online"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modification sera envoyée au retour du réseau"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld modifications seront envoyées au retour du réseau"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days left": {
       "localizations": {
         "en": {
@@ -292,6 +332,16 @@
         }
       }
     },
+    "Cannot reach the server. Check your connection or the server address.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre le serveur. Vérifiez la connexion ou l'adresse du serveur."
+          }
+        }
+      }
+    },
     "Choose from Files": {
       "localizations": {
         "fr": {
@@ -328,6 +378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couleur"
+          }
+        }
+      }
+    },
+    "Connected to %@ %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté à %@ %@."
           }
         }
       }
@@ -925,6 +985,26 @@
         }
       }
     },
+    "Offline": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne"
+          }
+        }
+      }
+    },
+    "Offline — data from %@ at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne — données du %@ à %@"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "fr": {
@@ -1318,6 +1398,16 @@
         }
       }
     },
+    "Test Connection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "fr": {
@@ -1328,12 +1418,12 @@
         }
       }
     },
-    "The address you use to open Homebox in a browser.": {
+    "The address you use to open Homebox in a browser. Over Tailscale: http://machine.tailnet.ts.net:7745 or a 100.x address.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'adresse que vous utilisez pour ouvrir Homebox dans un navigateur."
+            "value": "L'adresse que vous utilisez pour ouvrir Homebox dans un navigateur. Avec Tailscale : http://machine.tailnet.ts.net:7745 ou une adresse 100.x."
           }
         }
       }
@@ -1388,6 +1478,66 @@
         }
       }
     },
+    "The server did not answer like Homebox (redirected to %@). A proxy or a login page is probably in front of it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n'a pas répondu comme Homebox (redirection vers %@). Un proxy ou une page de connexion se trouve sans doute devant."
+          }
+        }
+      }
+    },
+    "The server did not answer like Homebox. A proxy or a login page is probably in front of it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n'a pas répondu comme Homebox. Un proxy ou une page de connexion se trouve sans doute devant."
+          }
+        }
+      }
+    },
+    "The server ran into a problem. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a rencontré un problème. Réessayez dans un instant."
+          }
+        }
+      }
+    },
+    "The server refused the request (%lld).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a refusé la demande (%lld)."
+          }
+        }
+      }
+    },
+    "The server refused the request (%lld): %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a refusé la demande (%lld) : %@"
+          }
+        }
+      }
+    },
+    "The server sent an unexpected answer. Your Homebox version may not be supported.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a envoyé une réponse inattendue. Votre version de Homebox n'est peut-être pas prise en charge."
+          }
+        }
+      }
+    },
     "The starred photo is the main one. Touch and hold a photo to change it or delete it.": {
       "localizations": {
         "fr": {
@@ -1408,6 +1558,16 @@
         }
       }
     },
+    "This item no longer exists on the server.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet élément n'existe plus sur le serveur."
+          }
+        }
+      }
+    },
     "This label points to an item that does not exist on this server.": {
       "localizations": {
         "fr": {
@@ -1424,6 +1584,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce code QR n'est pas une étiquette Homebox."
+          }
+        }
+      }
+    },
+    "This server address is not valid.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette adresse de serveur n'est pas valide."
           }
         }
       }
@@ -1474,6 +1644,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Valeur"
+          }
+        }
+      }
+    },
+    "Waiting to Be Sent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente d'envoi"
           }
         }
       }
@@ -1564,6 +1744,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oui / Non"
+          }
+        }
+      }
+    },
+    "You are offline. Changes can be saved once the server is reachable again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes hors ligne. Vous pourrez enregistrer dès que le serveur sera de nouveau joignable."
+          }
+        }
+      }
+    },
+    "You are offline. Changes will be possible when the server is reachable again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes hors ligne. Les modifications seront possibles quand le serveur sera de nouveau joignable."
+          }
+        }
+      }
+    },
+    "You do not have permission to do this.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n'avez pas l'autorisation de faire cela."
+          }
+        }
+      }
+    },
+    "Your session has expired. Please log in again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre session a expiré. Reconnectez-vous."
           }
         }
       }

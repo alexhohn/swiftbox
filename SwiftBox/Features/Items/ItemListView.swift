@@ -37,6 +37,7 @@ struct ItemListView: View {
                 }
                 ToolbarItem(id: "items.add", placement: .primaryAction) {
                     Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
+                        .disabledWhenOffline()
                 }
             }
             .overlay {
@@ -421,13 +422,11 @@ struct ItemThumbnail: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         ZStack {
             shape.fill(.tint.opacity(0.12))
-            if let attachmentID, let url = session.attachmentURL(entityID: entityID, attachmentID: attachmentID) {
-                AsyncImage(url: url) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        placeholder
-                    }
+            if let attachmentID {
+                CachedAttachmentImage(entityID: entityID, attachmentID: attachmentID) {
+                    placeholder
+                } failure: {
+                    placeholder
                 }
             } else {
                 placeholder
