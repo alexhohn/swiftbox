@@ -42,6 +42,16 @@
         }
       }
     },
+    "A tag needs a name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une étiquette doit avoir un nom."
+          }
+        }
+      }
+    },
     "Account": {
       "localizations": {
         "fr": {
@@ -122,12 +132,42 @@
         }
       }
     },
+    "Allow camera access in Settings to scan labels. You can type an asset ID below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l'accès à l'appareil photo dans Réglages pour scanner les étiquettes. Vous pouvez aussi saisir un n° d'inventaire ci-dessous."
+          }
+        }
+      }
+    },
     "Asset ID": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "N° d'inventaire"
+          }
+        }
+      }
+    },
+    "Asset ID (000-123)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N° d'inventaire (000-123)"
+          }
+        }
+      }
+    },
+    "Barcode: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code-barres : %@"
           }
         }
       }
@@ -182,6 +222,26 @@
         }
       }
     },
+    "Code not recognized. Scan a Homebox label or type an asset ID such as 000-123.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code non reconnu. Scannez une étiquette Homebox ou saisissez un n° d'inventaire comme 000-123."
+          }
+        }
+      }
+    },
+    "Color": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
     "Could Not Save": {
       "localizations": {
         "fr": {
@@ -202,12 +262,52 @@
         }
       }
     },
+    "Create “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer « %@ »"
+          }
+        }
+      }
+    },
     "Decrease": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Diminuer"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete this tag?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette étiquette ?"
+          }
+        }
+      }
+    },
+    "Delete “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ »"
           }
         }
       }
@@ -238,6 +338,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modifier l'objet"
+          }
+        }
+      }
+    },
+    "Edit Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l'étiquette"
           }
         }
       }
@@ -295,12 +405,32 @@
         }
       }
     },
+    "Inventory": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inventaire"
+          }
+        }
+      }
+    },
     "Items": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Objets"
+          }
+        }
+      }
+    },
+    "Items keep existing; they just lose this tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les objets sont conservés ; ils perdent seulement cette étiquette."
           }
         }
       }
@@ -365,6 +495,16 @@
         }
       }
     },
+    "Looking up…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche…"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "fr": {
@@ -411,6 +551,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveau sous-emplacement"
+          }
+        }
+      }
+    },
+    "New Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle étiquette"
+          }
+        }
+      }
+    },
+    "No Color": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans couleur"
+          }
+        }
+      }
+    },
+    "No item has the asset ID %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun objet ne porte le n° d'inventaire %@."
           }
         }
       }
@@ -495,12 +665,32 @@
         }
       }
     },
+    "Open": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "Point the camera at a Homebox label or a barcode.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez une étiquette Homebox ou un code-barres."
           }
         }
       }
@@ -535,6 +725,16 @@
         }
       }
     },
+    "Rename": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer"
+          }
+        }
+      }
+    },
     "Retry": {
       "localizations": {
         "fr": {
@@ -565,12 +765,12 @@
         }
       }
     },
-    "Scanning arrives in a later version": {
+    "Scanner Unavailable": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le scan arrivera dans une prochaine version"
+            "value": "Scanner indisponible"
           }
         }
       }
@@ -591,6 +791,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher un emplacement"
+          }
+        }
+      }
+    },
+    "Search or create a tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher ou créer une étiquette"
           }
         }
       }
@@ -638,16 +848,6 @@
         }
       }
     },
-    "Tags you create in Homebox appear here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les étiquettes créées dans Homebox apparaissent ici."
-          }
-        }
-      }
-    },
     "Take Photo": {
       "localizations": {
         "fr": {
@@ -674,6 +874,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez + pour créer une pièce, une étagère ou une boîte."
+          }
+        }
+      }
+    },
+    "Tap + to create a tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez + pour créer une étiquette."
           }
         }
       }
@@ -728,12 +938,62 @@
         }
       }
     },
+    "The label was printed by another server (%@).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'étiquette a été imprimée par un autre serveur (%@)."
+          }
+        }
+      }
+    },
+    "This device cannot scan codes. You can type an asset ID below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil ne peut pas scanner de codes. Vous pouvez saisir un n° d'inventaire ci-dessous."
+          }
+        }
+      }
+    },
+    "This label points to an item that does not exist on this server.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette étiquette renvoie à un objet qui n'existe pas sur ce serveur."
+          }
+        }
+      }
+    },
+    "This QR code is not a Homebox label.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code QR n'est pas une étiquette Homebox."
+          }
+        }
+      }
+    },
     "This server has no location type. Create one in Homebox first.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce serveur n'a aucun type d'emplacement. Créez-en un dans Homebox d'abord."
+          }
+        }
+      }
+    },
+    "Type a name above to create a tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapez un nom ci-dessus pour créer une étiquette."
           }
         }
       }

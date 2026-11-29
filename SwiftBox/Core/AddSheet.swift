@@ -18,7 +18,8 @@ enum AppTab: Hashable {
 /// A creation sheet. Presented from a single place (`MainTabView`) so the
 /// tabs never share sheet state or toolbar actions.
 enum AddSheet: Identifiable, Hashable {
-    case item(locationID: UUID?)
+    /// `barcode`: a retail barcode just scanned, to prefill the form.
+    case item(locationID: UUID?, barcode: String? = nil)
     case location(parentID: UUID?)
 
     var id: Self { self }

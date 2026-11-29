@@ -5,28 +5,77 @@ import SwiftUI
 struct ItemListView: View {
     @Environment(InventoryStore.self) private var store
     @Environment(AddSheetPresenter.self) private var presenter
+    @Environment(SessionModel.self) private var session
     @State private var rootFilter: UUID?
+    @State private var tagFilter: UUID?
+    @State private var path: [Route] = []
+    @State private var showScanner = false
+    @State private var isResolving = false
+    @State private var scanMessage: String?
 
     var body: some View {
-        NavigationStack {
-            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere) {
+        NavigationStack(path: $path) {
+            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
                 if !store.locations.roots.isEmpty {
                     LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
+                }
+                if !store.tags.isEmpty {
+                    TagFilterBar(selection: $tagFilter, tags: store.sortedTags)
                 }
             }
             .navigationTitle("Items")
             .inventoryDestinations()
             .toolbar {
                 ToolbarItem(id: "items.scan", placement: .topBarLeading) {
-                    // TODO: barcode / QR scanning (VisionKit DataScannerViewController).
-                    Button("Scan", systemImage: "barcode.viewfinder") {}
-                        .disabled(true)
-                        .help("Scanning arrives in a later version")
+                    Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
+                        .disabled(isResolving)
                 }
                 ToolbarItem(id: "items.add", placement: .primaryAction) {
                     Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
                 }
             }
+            .overlay {
+                if isResolving {
+                    ProgressView("Looking up…")
+                        .padding()
+                        .glassBackground(in: .rect(cornerRadius: 16))
+                }
+            }
+            .sheet(isPresented: $showScanner) {
+                ScannerView { code in Task { await open(code) } }
+            }
+            .alert(
+                "Scan",
+                isPresented: Binding(get: { scanMessage != nil }, set: { if !$0 { scanMessage = nil } }),
+                presenting: scanMessage
+            ) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { Text($0) }
+        }
+    }
+}
+
+extension ItemListView {
+    /// Opens what a scanned code points to.
+    private func open(_ code: ScannedCode) async {
+        isResolving = true
+        defer { isResolving = false }
+        var outcome: ScanOutcome?
+        if let message = await session.run({ outcome = try await ScanResolver.resolve(code, api: $0) }) {
+            scanMessage = message
+            return
+        }
+        switch outcome {
+        case .open(let route):
+            path = [route]
+        case .createItem(let barcode):
+            // Let the scanner sheet finish closing before presenting the editor.
+            try? await Task.sleep(for: .milliseconds(400))
+            presenter.present(.item(locationID: nil, barcode: barcode))
+        case .message(let message):
+            scanMessage = message
+        case nil:
+            break
         }
     }
 }
@@ -41,6 +90,8 @@ enum LocationScope: Equatable {
 /// Reusable searchable item list, used by the Items tab and location screens.
 struct ItemsList<Header: View>: View {
     var locationScope: LocationScope
+    /// Tag filter set from the chips or from a search suggestion.
+    var tagFilter: Binding<UUID?> = .constant(nil)
     @ViewBuilder var header: () -> Header
 
     @Environment(SessionModel.self) private var session
@@ -50,6 +101,7 @@ struct ItemsList<Header: View>: View {
 
     private var filter: ItemListModel.Filter {
         var filter = ItemListModel.Filter(search: search, itemTypeIDs: store.itemTypeIDs)
+        if let tag = tagFilter.wrappedValue { filter.tagIDs = [tag] }
         if case .subtree(let id) = locationScope {
             filter.locationIDs = store.locations.locationIDs(inSubtreeOf: id)
             if filter.locationIDs.isEmpty { filter.locationIDs = [id] }
@@ -77,6 +129,18 @@ struct ItemsList<Header: View>: View {
         .listStyle(.plain)
         .overlay { overlay }
         .searchable(text: $search, prompt: "Search items")
+        .searchSuggestions {
+            // The server already matches tag names in the search; these
+            // suggestions turn a tag name into an exact tag filter.
+            ForEach(TagSearch.suggestions(for: search, in: store.tags)) { tag in
+                Button {
+                    tagFilter.wrappedValue = tag.id
+                    search = ""
+                } label: {
+                    Label(tag.name, systemImage: "tag")
+                }
+            }
+        }
         .task(id: TaskKey(filter: filter, revision: store.revision)) {
             if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
@@ -162,6 +226,63 @@ struct LocationFilterBar: View {
         } else {
             button.buttonStyle(.bordered).tint(.secondary)
         }
+    }
+}
+
+/// Tag chips: "All tags" plus one per tag, single selection.
+struct TagFilterBar: View {
+    @Binding var selection: UUID?
+    let tags: [Tag]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(tags) { tag in
+                    let isSelected = selection == tag.id
+                    Button {
+                        selection = isSelected ? nil : tag.id
+                    } label: {
+                        Label(tag.name, systemImage: isSelected ? "tag.fill" : "tag")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .tint(Color(hex: tag.color) ?? .accentColor)
+                    .modifier(ChipStyle(isSelected: isSelected))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+}
+
+private struct ChipStyle: ViewModifier {
+    let isSelected: Bool
+    func body(content: Content) -> some View {
+        if isSelected { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+    }
+}
+
+enum TagSearch {
+    /// Tags whose name contains the search text, best matches first.
+    static func suggestions(for search: String, in tags: [Tag], limit: Int = 5) -> [Tag] {
+        let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        return tags
+            .filter { $0.name.localizedStandardContains(text) }
+            .sorted { lhs, rhs in
+                let l = lhs.name.lowercased().hasPrefix(text.lowercased())
+                let r = rhs.name.lowercased().hasPrefix(text.lowercased())
+                if l != r { return l }
+                return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+            }
+            .prefix(limit)
+            .map { $0 }
     }
 }
 

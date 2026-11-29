@@ -115,6 +115,31 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
     }
 
+    /// `POST /v1/tags`.
+    public func createTag(_ body: TagCreate) async throws -> Tag {
+        try await send(.json("POST", "/v1/tags", body: body))
+    }
+
+    /// `PUT /v1/tags/{id}`.
+    public func updateTag(_ body: TagUpdate) async throws -> Tag {
+        try await send(.json("PUT", "/v1/tags/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `DELETE /v1/tags/{id}` (204). Items keep existing, without this tag.
+    public func deleteTag(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/tags/\(id.uuidString.lowercased())"))
+    }
+
+    /// Replaces the tags of an entity (`PATCH /v1/entities/{id}` with `tagIds`).
+    public func setTags(_ tagIDs: [UUID], on entityID: UUID) async throws -> Entity {
+        try await patchEntity(EntityPatch(id: entityID, tagIds: tagIDs))
+    }
+
+    /// `GET /v1/assets/{id}`: entities with this asset ID (normally one).
+    public func entities(assetID: AssetID) async throws -> EntityListResult {
+        try await send(.get("/v1/assets/\(assetID.description)"))
+    }
+
     /// `POST /v1/entities`. Returns the created entity (with its asset ID).
     public func createEntity(_ body: EntityCreate) async throws -> Entity {
         try await send(.json("POST", "/v1/entities", body: body))

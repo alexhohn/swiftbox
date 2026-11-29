@@ -62,8 +62,8 @@ struct MainTabView: View {
         // One sheet for the whole app: each + says what it creates.
         .sheet(item: $presenter.sheet) { sheet in
             switch sheet {
-            case .item(let locationID):
-                ItemEditorView(mode: .create(locationID: locationID))
+            case .item(let locationID, let barcode):
+                ItemEditorView(mode: .create(locationID: locationID, barcode: barcode))
             case .location(let parentID):
                 LocationEditorView(parentID: parentID)
             }
