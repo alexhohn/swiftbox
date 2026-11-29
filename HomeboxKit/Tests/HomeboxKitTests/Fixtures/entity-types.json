@@ -1,0 +1,20 @@
+[
+  {
+    "id": "d80ebe46-2437-4ef5-b858-217766595b43",
+    "name": "Item",
+    "description": "",
+    "isLocation": false,
+    "icon": "",
+    "createdAt": "2026-11-29T14:55:54.832867+01:00",
+    "updatedAt": "2026-11-29T14:55:54.832867+01:00"
+  },
+  {
+    "id": "c921e559-7c1a-4a6c-b800-c94334ba45f5",
+    "name": "Location",
+    "description": "",
+    "isLocation": true,
+    "icon": "",
+    "createdAt": "2026-11-29T14:55:54.831538+01:00",
+    "updatedAt": "2026-11-29T14:55:54.831539+01:00"
+  }
+]

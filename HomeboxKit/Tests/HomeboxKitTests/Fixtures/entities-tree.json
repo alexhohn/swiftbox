@@ -1,0 +1,63 @@
+[
+  {
+    "id": "1a2f6ad5-4cc6-4ed4-a229-5622b42e4cd5",
+    "name": "Attic",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "9a0098b9-20b1-4ebf-83a7-6eec31cb9cb9",
+    "name": "Basement",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "843facee-a737-464d-902b-bc6a4d2d55ea",
+    "name": "Bathroom",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "a17b2bbd-9a87-442d-900d-f2ca5d3d6b50",
+    "name": "Bedroom",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "2919af6e-4d31-4a23-bf36-9547c8a8a450",
+    "name": "Garage",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "19342d0d-3f25-49b5-bbf3-6ed560523094",
+    "name": "Garage",
+    "type": "location",
+    "children": [
+      {
+        "id": "bc62163e-6101-4163-bb70-d2f9ce55af3b",
+        "name": "Shelf A",
+        "type": "location",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "8da042fa-10c2-4480-975f-988f9626b091",
+    "name": "Kitchen",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "d377d008-09f7-4dbd-9a07-c4a46972ce34",
+    "name": "Living Room",
+    "type": "location",
+    "children": []
+  },
+  {
+    "id": "a1e99a4b-0ae5-4bda-8a40-ea8d69261782",
+    "name": "Office",
+    "type": "location",
+    "children": []
+  }
+]
