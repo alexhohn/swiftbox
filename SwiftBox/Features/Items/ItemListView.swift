@@ -7,6 +7,7 @@ struct ItemListView: View {
     @Environment(AddSheetPresenter.self) private var presenter
     @Environment(SessionModel.self) private var session
     @State private var rootFilter: UUID?
+    @State private var tagFilter: UUID?
     @State private var path: [Route] = []
     @State private var showScanner = false
     @State private var isResolving = false
@@ -14,9 +15,12 @@ struct ItemListView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere) {
+            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
                 if !store.locations.roots.isEmpty {
                     LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
+                }
+                if !store.tags.isEmpty {
+                    TagFilterBar(selection: $tagFilter, tags: store.sortedTags)
                 }
             }
             .navigationTitle("Items")
@@ -86,6 +90,8 @@ enum LocationScope: Equatable {
 /// Reusable searchable item list, used by the Items tab and location screens.
 struct ItemsList<Header: View>: View {
     var locationScope: LocationScope
+    /// Tag filter set from the chips or from a search suggestion.
+    var tagFilter: Binding<UUID?> = .constant(nil)
     @ViewBuilder var header: () -> Header
 
     @Environment(SessionModel.self) private var session
@@ -95,6 +101,7 @@ struct ItemsList<Header: View>: View {
 
     private var filter: ItemListModel.Filter {
         var filter = ItemListModel.Filter(search: search, itemTypeIDs: store.itemTypeIDs)
+        if let tag = tagFilter.wrappedValue { filter.tagIDs = [tag] }
         if case .subtree(let id) = locationScope {
             filter.locationIDs = store.locations.locationIDs(inSubtreeOf: id)
             if filter.locationIDs.isEmpty { filter.locationIDs = [id] }
@@ -122,6 +129,18 @@ struct ItemsList<Header: View>: View {
         .listStyle(.plain)
         .overlay { overlay }
         .searchable(text: $search, prompt: "Search items")
+        .searchSuggestions {
+            // The server already matches tag names in the search; these
+            // suggestions turn a tag name into an exact tag filter.
+            ForEach(TagSearch.suggestions(for: search, in: store.tags)) { tag in
+                Button {
+                    tagFilter.wrappedValue = tag.id
+                    search = ""
+                } label: {
+                    Label(tag.name, systemImage: "tag")
+                }
+            }
+        }
         .task(id: TaskKey(filter: filter, revision: store.revision)) {
             if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
@@ -207,6 +226,63 @@ struct LocationFilterBar: View {
         } else {
             button.buttonStyle(.bordered).tint(.secondary)
         }
+    }
+}
+
+/// Tag chips: "All tags" plus one per tag, single selection.
+struct TagFilterBar: View {
+    @Binding var selection: UUID?
+    let tags: [Tag]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(tags) { tag in
+                    let isSelected = selection == tag.id
+                    Button {
+                        selection = isSelected ? nil : tag.id
+                    } label: {
+                        Label(tag.name, systemImage: isSelected ? "tag.fill" : "tag")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .tint(Color(hex: tag.color) ?? .accentColor)
+                    .modifier(ChipStyle(isSelected: isSelected))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+}
+
+private struct ChipStyle: ViewModifier {
+    let isSelected: Bool
+    func body(content: Content) -> some View {
+        if isSelected { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+    }
+}
+
+enum TagSearch {
+    /// Tags whose name contains the search text, best matches first.
+    static func suggestions(for search: String, in tags: [Tag], limit: Int = 5) -> [Tag] {
+        let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        return tags
+            .filter { $0.name.localizedStandardContains(text) }
+            .sorted { lhs, rhs in
+                let l = lhs.name.lowercased().hasPrefix(text.lowercased())
+                let r = rhs.name.lowercased().hasPrefix(text.lowercased())
+                if l != r { return l }
+                return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+            }
+            .prefix(limit)
+            .map { $0 }
     }
 }
 

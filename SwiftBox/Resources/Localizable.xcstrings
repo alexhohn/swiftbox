@@ -42,6 +42,16 @@
         }
       }
     },
+    "A tag needs a name.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une étiquette doit avoir un nom."
+          }
+        }
+      }
+    },
     "Account": {
       "localizations": {
         "fr": {
@@ -222,6 +232,16 @@
         }
       }
     },
+    "Color": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
     "Could Not Save": {
       "localizations": {
         "fr": {
@@ -242,12 +262,52 @@
         }
       }
     },
+    "Create “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer « %@ »"
+          }
+        }
+      }
+    },
     "Decrease": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Diminuer"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete this tag?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette étiquette ?"
+          }
+        }
+      }
+    },
+    "Delete “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ »"
           }
         }
       }
@@ -278,6 +338,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modifier l'objet"
+          }
+        }
+      }
+    },
+    "Edit Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier l'étiquette"
           }
         }
       }
@@ -335,12 +405,32 @@
         }
       }
     },
+    "Inventory": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inventaire"
+          }
+        }
+      }
+    },
     "Items": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Objets"
+          }
+        }
+      }
+    },
+    "Items keep existing; they just lose this tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les objets sont conservés ; ils perdent seulement cette étiquette."
           }
         }
       }
@@ -461,6 +551,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveau sous-emplacement"
+          }
+        }
+      }
+    },
+    "New Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle étiquette"
+          }
+        }
+      }
+    },
+    "No Color": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans couleur"
           }
         }
       }
@@ -615,6 +725,16 @@
         }
       }
     },
+    "Rename": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer"
+          }
+        }
+      }
+    },
     "Retry": {
       "localizations": {
         "fr": {
@@ -675,6 +795,16 @@
         }
       }
     },
+    "Search or create a tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher ou créer une étiquette"
+          }
+        }
+      }
+    },
     "Server": {
       "localizations": {
         "fr": {
@@ -718,16 +848,6 @@
         }
       }
     },
-    "Tags you create in Homebox appear here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les étiquettes créées dans Homebox apparaissent ici."
-          }
-        }
-      }
-    },
     "Take Photo": {
       "localizations": {
         "fr": {
@@ -754,6 +874,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez + pour créer une pièce, une étagère ou une boîte."
+          }
+        }
+      }
+    },
+    "Tap + to create a tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez + pour créer une étiquette."
           }
         }
       }
@@ -854,6 +984,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce serveur n'a aucun type d'emplacement. Créez-en un dans Homebox d'abord."
+          }
+        }
+      }
+    },
+    "Type a name above to create a tag.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapez un nom ci-dessus pour créer une étiquette."
           }
         }
       }

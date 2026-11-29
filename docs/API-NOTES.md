@@ -20,6 +20,9 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Tableaux en query (`tags`, `parentIds`…) | array | clés répétées `tags=a&tags=b` | `EntityQuery` |
 | `GET /v1/assets/{id}` | — | `{"page":-1,"pageSize":-1,"total":N,"items":[…]}` ; `id` accepte `000-123` ou `123` ; asset inconnu → 200 avec `items: []` (pas 404) | `APIClient.entities(assetID:)` |
 | Étiquettes QR | — | `<base>/a/000-123` (asset), `<base>/item/<uuid>`, `<base>/location/<uuid>` ; `<base>` = URL configurée du serveur, peut contenir un chemin | `ScannedCode.parse` |
+| Étiquettes (`/v1/tags`) | — | `POST`/`PUT` renvoient `TagOut` (champs de `TagSummary` + `parent`, `children`) ; `PUT` remplace tout (`name`, `description`, `color`, `icon`, `parentId`) ; `DELETE` → 204 ; `color` libre, `""` si aucune | `TagCreate`, `TagUpdate(tag:)` |
+| Tags d'un objet | — | `PATCH /v1/entities/{id}` avec `tagIds` : absent = inchangé, `[]` = tout retirer | `APIClient.setTags` |
+| Recherche `q` | — | porte aussi sur les noms d'étiquettes et les valeurs des champs personnalisés | — |
 
 Umbrel : `http://umbrel.local:7745/api/v1/status` répond par une redirection 302 vers `umbrel.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

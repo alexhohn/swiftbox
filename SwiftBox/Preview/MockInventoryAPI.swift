@@ -68,7 +68,17 @@ final class MockInventoryAPI: InventoryAPI {
         queries.append(query)
         var matching = items
         if let search = query.search, !search.isEmpty {
-            matching = matching.filter { $0.name.localizedStandardContains(search) }
+            // Like the server: names and tag names match.
+            matching = matching.filter { item in
+                item.name.localizedStandardContains(search) || item.tags.contains { $0.name.localizedStandardContains(search) }
+            }
+        }
+        if !query.tagIDs.isEmpty {
+            matching = matching.filter { item in
+                query.matchAllTags
+                    ? query.tagIDs.allSatisfy { id in item.tags.contains { $0.id == id } }
+                    : item.tags.contains { query.tagIDs.contains($0.id) }
+            }
         }
         if !query.parentIDs.isEmpty {
             matching = matching.filter { $0.parent.map { query.parentIDs.contains($0.id) } ?? false }
@@ -95,6 +105,28 @@ final class MockInventoryAPI: InventoryAPI {
     func tags() async throws -> [Tag] { try await respond(tagList) }
     func tree(withItems: Bool) async throws -> [TreeItem] { try await respond(treeItems) }
     func status() async throws -> APISummary { throw HomeboxError.transport("offline preview") }
+
+    private(set) var deletedTags: [UUID] = []
+
+    func createTag(_ body: TagCreate) async throws -> Tag {
+        let tag = Tag.sample(name: body.name, color: body.color)
+        tagList.append(tag)
+        return try await respond(tag)
+    }
+
+    func updateTag(_ body: TagUpdate) async throws -> Tag {
+        guard let index = tagList.firstIndex(where: { $0.id == body.id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        tagList[index].name = body.name
+        tagList[index].color = body.color
+        return try await respond(tagList[index])
+    }
+
+    func deleteTag(id: UUID) async throws {
+        if let error { throw error }
+        deletedTags.append(id)
+        tagList.removeAll { $0.id == id }
+        for index in items.indices { items[index].tags.removeAll { $0.id == id } }
+    }
 
     func createEntity(_ body: EntityCreate) async throws -> Entity {
         created.append(body)
@@ -132,6 +164,7 @@ final class MockInventoryAPI: InventoryAPI {
         if let error { throw error }
         guard let index = items.firstIndex(where: { $0.id == body.id }) else { throw HomeboxError.server(status: 404, message: nil) }
         if let quantity = body.quantity { items[index].quantity = quantity }
+        if let tagIDs = body.tagIds { items[index].tags = tagList.filter { tagIDs.contains($0.id) } }
         return try await respond(items[index])
     }
 
