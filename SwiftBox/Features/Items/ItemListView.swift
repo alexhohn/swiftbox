@@ -1,174 +1,239 @@
 import HomeboxKit
 import SwiftUI
 
-@MainActor
-@Observable
-final class ItemListModel {
-    private(set) var items: [EntitySummary] = []
-    private(set) var total = 0
-    private(set) var isLoading = false
-    var errorMessage: String?
-
-    private let pageSize = 50
-    private var page = 1
-    private var currentSearch = ""
-
-    var canLoadMore: Bool { items.count < total }
-
-    func reload(client: APIClient, search: String) async throws {
-        currentSearch = search
-        page = 1
-        isLoading = true
-        defer { isLoading = false }
-        let result = try await client.entities(EntityQuery(search: search, page: page, pageSize: pageSize))
-        guard search == currentSearch else { return } // a newer search started
-        items = result.items
-        total = result.total
-        errorMessage = nil
-    }
-
-    func loadMore(client: APIClient) async throws {
-        guard canLoadMore, !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
-        let result = try await client.entities(EntityQuery(search: currentSearch, page: page + 1, pageSize: pageSize))
-        page += 1
-        items += result.items
-        total = result.total
-    }
-}
-
+/// "Items" tab: searchable list with quick filters by root location.
 struct ItemListView: View {
-    @Environment(SessionModel.self) private var session
-    @State private var model = ItemListModel()
-    @State private var search = ""
+    @Environment(InventoryStore.self) private var store
+    @Environment(AddSheetPresenter.self) private var presenter
+    @State private var rootFilter: UUID?
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(model.items) { item in
-                    NavigationLink(value: item.id) {
-                        ItemRow(item: item)
-                    }
-                    .task {
-                        if item.id == model.items.last?.id { await run { try await model.loadMore(client: $0) } }
-                    }
-                }
-                if model.isLoading && !model.items.isEmpty {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+            ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere) {
+                if !store.locations.roots.isEmpty {
+                    LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
                 }
             }
-            .overlay { overlay }
             .navigationTitle("Items")
-            .navigationDestination(for: UUID.self) { ItemDetailView(id: $0) }
-            .searchable(text: $search, prompt: "Search items")
-            .task(id: search) {
-                if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
-                guard !Task.isCancelled else { return }
-                await run { try await model.reload(client: $0, search: search) }
+            .inventoryDestinations()
+            .toolbar {
+                ToolbarItem(id: "items.scan", placement: .topBarLeading) {
+                    // TODO: barcode / QR scanning (VisionKit DataScannerViewController).
+                    Button("Scan", systemImage: "barcode.viewfinder") {}
+                        .disabled(true)
+                        .help("Scanning arrives in a later version")
+                }
+                ToolbarItem(id: "items.add", placement: .primaryAction) {
+                    Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
+                }
             }
-            .refreshable { await run { try await model.reload(client: $0, search: search) } }
         }
+    }
+}
+
+/// Which locations an item list covers.
+enum LocationScope: Equatable {
+    case everywhere
+    /// A location and all its sub-locations.
+    case subtree(UUID)
+}
+
+/// Reusable searchable item list, used by the Items tab and location screens.
+struct ItemsList<Header: View>: View {
+    var locationScope: LocationScope
+    @ViewBuilder var header: () -> Header
+
+    @Environment(SessionModel.self) private var session
+    @Environment(InventoryStore.self) private var store
+    @State private var model = ItemListModel()
+    @State private var search = ""
+
+    private var filter: ItemListModel.Filter {
+        var filter = ItemListModel.Filter(search: search, itemTypeIDs: store.itemTypeIDs)
+        if case .subtree(let id) = locationScope {
+            filter.locationIDs = store.locations.locationIDs(inSubtreeOf: id)
+            if filter.locationIDs.isEmpty { filter.locationIDs = [id] }
+        }
+        return filter
+    }
+
+    var body: some View {
+        List {
+            header()
+            ForEach(model.items) { item in
+                NavigationLink(value: Route.item(item.id)) {
+                    ItemRow(item: item, path: store.path(for: item))
+                }
+                .task {
+                    if item.id == model.items.last?.id {
+                        await report(session.run { try await model.loadMore(api: $0) })
+                    }
+                }
+            }
+            if model.isLoading && !model.items.isEmpty {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .listStyle(.plain)
+        .overlay { overlay }
+        .searchable(text: $search, prompt: "Search items")
+        .task(id: TaskKey(filter: filter, revision: store.revision)) {
+            if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled else { return }
+            await reload()
+        }
+        .refreshable {
+            if let api = session.api { try? await store.load(api: api) }
+            await reload()
+        }
+    }
+
+    private struct TaskKey: Equatable {
+        var filter: ItemListModel.Filter
+        var revision: Int
+    }
+
+    private func reload() async {
+        let filter = filter
+        await report(session.run { try await model.reload(api: $0, filter: filter) })
+    }
+
+    private func report(_ message: String?) {
+        if let message { model.errorMessage = message }
     }
 
     @ViewBuilder private var overlay: some View {
-        if let message = model.errorMessage, model.items.isEmpty {
-            ContentUnavailableView {
-                Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text(message)
-            } actions: {
-                Button("Retry") { Task { await run { try await model.reload(client: $0, search: search) } } }
+        if model.items.isEmpty {
+            if let message = model.errorMessage {
+                ContentUnavailableView {
+                    Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Retry") { Task { await reload() } }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else if !model.hasLoaded {
+                ProgressView()
+            } else if !search.isEmpty {
+                ContentUnavailableView.search(text: search)
+            } else {
+                ContentUnavailableView(
+                    "No Items",
+                    systemImage: "shippingbox",
+                    description: Text("Tap + to add your first item.")
+                )
             }
-        } else if model.items.isEmpty && model.isLoading {
-            ProgressView()
-        } else if model.items.isEmpty && !search.isEmpty {
-            ContentUnavailableView.search(text: search)
-        } else if model.items.isEmpty {
-            ContentUnavailableView("No Items", systemImage: "shippingbox", description: Text("Items you add in Homebox appear here."))
         }
     }
+}
 
-    private func run(_ operation: (APIClient) async throws -> Void) async {
-        guard let client = session.client else { return }
-        do {
-            try await operation(client)
-        } catch is CancellationError {
-        } catch HomeboxError.unauthorized {
-            await session.handleUnauthorized()
-        } catch let error as URLError where error.code == .cancelled {
-        } catch {
-            model.errorMessage = error.localizedDescription
+/// Horizontal chips: "All" plus one per root location.
+struct LocationFilterBar: View {
+    @Binding var selection: UUID?
+    let roots: [LocationIndex.Node]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(title: Text("All"), isSelected: selection == nil) { selection = nil }
+                ForEach(roots) { root in
+                    chip(title: Text(root.name), isSelected: selection == root.id) {
+                        selection = selection == root.id ? nil : root.id
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 4)
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder
+    private func chip(title: Text, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) { title.font(.subheadline.weight(.medium)) }
+            .buttonBorderShape(.capsule)
+            .controlSize(.small)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        if isSelected {
+            button.buttonStyle(.borderedProminent)
+        } else {
+            button.buttonStyle(.bordered).tint(.secondary)
         }
     }
 }
 
 struct ItemRow: View {
     let item: EntitySummary
+    let path: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(item.name).font(.body)
-                Spacer()
-                if item.quantity != 1 {
-                    Text(item.quantity, format: .number).foregroundStyle(.secondary).monospacedDigit()
+        HStack(spacing: 12) {
+            ItemThumbnail(entityID: item.id, attachmentID: item.thumbnailId ?? item.imageId)
+                .frame(width: 48, height: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.body)
+                    .lineLimit(1)
+                if let path {
+                    Text(path)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
-            HStack(spacing: 6) {
-                if let parent = item.parent {
-                    Label(parent.name, systemImage: parent.entityType?.isLocation == false ? "shippingbox" : "mappin.and.ellipse")
-                        .labelStyle(.titleAndIcon)
-                }
-                if let assetId = item.assetId {
-                    Text(assetId.description).monospacedDigit()
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(Formatting.quantity(item.quantity))
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Minimal read-only detail screen (placeholder until the real design lands).
-struct ItemDetailView: View {
-    let id: UUID
+/// Square photo thumbnail with a placeholder icon.
+struct ItemThumbnail: View {
     @Environment(SessionModel.self) private var session
-    @State private var entity: Entity?
-    @State private var errorMessage: String?
+    let entityID: UUID
+    let attachmentID: UUID?
+    var cornerRadius: CGFloat = 10
 
     var body: some View {
-        Form {
-            if let entity {
-                Section {
-                    LabeledContent("Name", value: entity.name)
-                    if !entity.description.isEmpty { Text(entity.description) }
-                    LabeledContent("Quantity", value: entity.quantity, format: .number)
-                    if let location = entity.location { LabeledContent("Location", value: location.name) }
-                    if let assetId = entity.assetId { LabeledContent("Asset ID", value: assetId.description) }
-                }
-                if !entity.tags.isEmpty {
-                    Section("Tags") { Text(entity.tags.map(\.name).joined(separator: ", ")) }
-                }
-                if !entity.manufacturer.isEmpty || !entity.modelNumber.isEmpty || !entity.serialNumber.isEmpty {
-                    Section("Details") {
-                        if !entity.manufacturer.isEmpty { LabeledContent("Manufacturer", value: entity.manufacturer) }
-                        if !entity.modelNumber.isEmpty { LabeledContent("Model", value: entity.modelNumber) }
-                        if !entity.serialNumber.isEmpty { LabeledContent("Serial", value: entity.serialNumber) }
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        ZStack {
+            shape.fill(.tint.opacity(0.12))
+            if let attachmentID, let url = session.attachmentURL(entityID: entityID, attachmentID: attachmentID) {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        placeholder
                     }
                 }
-                if !entity.notes.isEmpty { Section("Notes") { Text(entity.notes) } }
-            } else if let errorMessage {
-                Text(errorMessage).foregroundStyle(.red)
             } else {
-                ProgressView()
+                placeholder
             }
         }
-        .navigationTitle(entity?.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            guard let client = session.client else { return }
-            do { entity = try await client.entity(id: id) } catch { errorMessage = error.localizedDescription }
-        }
+        .clipShape(shape)
+        .accessibilityHidden(true)
+    }
+
+    private var placeholder: some View {
+        Image(systemName: "shippingbox")
+            .font(.title3)
+            .foregroundStyle(.tint)
     }
 }
+
+#if DEBUG
+#Preview("Items") {
+    ItemListView().previewEnvironment()
+}
+
+#Preview("Items: empty") {
+    ItemListView().previewEnvironment(MockInventoryAPI(items: []))
+}
+#endif
