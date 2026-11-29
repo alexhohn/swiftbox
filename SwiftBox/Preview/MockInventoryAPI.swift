@@ -45,7 +45,15 @@ final class MockInventoryAPI: InventoryAPI {
             Entity.sample(name: "Rallonge 10 m", quantity: 2, parent: garage),
             Entity.sample(name: "Robot pâtissier", quantity: 1, parent: kitchen),
         ]
-        let items = items ?? defaultItems
+        var items = items ?? defaultItems
+        if let index = items.firstIndex(where: { $0.id == Sample.drillID }) {
+            items[index].fields = [
+                EntityField(id: UUID(), name: "Tension", value: .text("18 V")),
+                EntityField(id: UUID(), name: "Batteries", value: .number(2)),
+                EntityField(id: UUID(), name: "Prêtée", value: .boolean(false)),
+                EntityField(id: UUID(), name: "Prochaine révision", value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
+            ]
+        }
         self.items = items
         func leaves(_ parent: UUID) -> [TreeItem] {
             items.filter { $0.parent?.id == parent }.map { TreeItem(id: $0.id, name: $0.name, type: "item", children: []) }
@@ -156,6 +164,11 @@ final class MockInventoryAPI: InventoryAPI {
         items[index].name = body.name
         items[index].quantity = body.quantity
         items[index].description = body.description
+        items[index].fields = body.fields.map { field in
+            var field = field
+            if field.id == nil { field.id = UUID() }
+            return field
+        }
         return try await respond(items[index])
     }
 
