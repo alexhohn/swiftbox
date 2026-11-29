@@ -18,6 +18,17 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Erreurs | `validate.ErrorResponse` | `{"error": "..."}` (401 : `"unauthorized"`) | `APIErrorBody` |
 | Pièces jointes | — | `?access_token=<attachmentToken>` (le jeton de session est refusé en query) | `APIClient.attachmentURL` |
 | Tableaux en query (`tags`, `parentIds`…) | array | clés répétées `tags=a&tags=b` | `EntityQuery` |
+| `GET /v1/assets/{id}` | — | `{"page":-1,"pageSize":-1,"total":N,"items":[…]}` ; `id` accepte `000-123` ou `123` ; asset inconnu → 200 avec `items: []` (pas 404) | `APIClient.entities(assetID:)` |
+| Étiquettes QR | — | `<base>/a/000-123` (asset), `<base>/item/<uuid>`, `<base>/location/<uuid>` ; `<base>` = URL configurée du serveur, peut contenir un chemin | `ScannedCode.parse` |
+| Étiquettes (`/v1/tags`) | — | `POST`/`PUT` renvoient `TagOut` (champs de `TagSummary` + `parent`, `children`) ; `PUT` remplace tout (`name`, `description`, `color`, `icon`, `parentId`) ; `DELETE` → 204 ; `color` libre, `""` si aucune | `TagCreate`, `TagUpdate(tag:)` |
+| Tags d'un objet | — | `PATCH /v1/entities/{id}` avec `tagIds` : absent = inchangé, `[]` = tout retirer | `APIClient.setTags` |
+| Recherche `q` | — | porte aussi sur les noms d'étiquettes et les valeurs des champs personnalisés | — |
+| Champs personnalisés (`fields`) | — | `{id, type: text\|number\|boolean\|time, name, textValue (≤ 500), numberValue (entier), booleanValue}` ; pas de `timeValue` dans l'API ; l'app web n'affiche que `textValue` ; aucun ordre stocké : renvoyés dans l'ordre de création ; envoyés via `PUT /v1/entities/{id}` (sans `id` = création, absent = suppression) ; `POST /v1/entities` ne les accepte pas | `CustomFieldValue`, `EntityUpdate.setFields` |
+| Pièces jointes | — | types `photo`, `manual`, `receipt`, `warranty`, `attachment` (+ `thumbnail` généré par le serveur) ; envoi multipart (`file`, `name`, `type`, `primary`) ; `PUT …/attachments/{id}` `{type, title, primary}` change le type et la photo principale (le titre est ignoré ; `primary` n'est gardé que pour une photo et retire l'étoile des autres) ; `DELETE` → 204 ; `GET` renvoie le fichier avec son `Content-Type` | `AttachmentKind`, `AttachmentUpdate`, `downloadAttachment` |
+| Achat / garantie / vente | — | `purchasePrice`, `purchaseFrom`, `purchaseDate`, `lifetimeWarranty`, `warrantyExpires`, `warrantyDetails`, `soldDate`, `soldPrice`, `soldTo`, `soldNotes` (pas de `purchaseTime` / `soldTime` dans l'API) ; écrits via `PUT`, pas via `POST /v1/entities` | `EntityUpdate`, `WarrantyStatus` |
+| Devise | — | `GET /v1/groups` → `currency` en majuscules (`USD` par défaut) | `HomeboxGroup` |
+| Garanties dans les listes | — | `GET /v1/entities` ne renvoie pas `warrantyExpires` et ne sait pas filtrer dessus ; `GET /v1/entities/export` (CSV) contient `HB.warranty_expires`, `HB.lifetime_warranty` et `HB.url` (`<base>/item/<uuid>`, ou `/item/<uuid>` sans base connue) | `WarrantyRow.parse(csv:)` |
+| Erreurs | — | 401 → `HomeboxError.unauthorized` (l'app tente `GET /v1/users/refresh` une fois, puis renvoie à la connexion) ; 403 / 404 / 5xx → `.server(status:)` ; pas de connexion → `.network` (`isOffline`). Les GET sont réessayés deux fois (502/503/504 et erreurs réseau, attente exponentielle) ; jamais les écritures | `HomeboxError.kind`, `RetryPolicy` |
 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

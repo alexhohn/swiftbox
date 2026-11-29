@@ -9,6 +9,8 @@ struct LoginView: View {
     @State private var password = ""
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var testOutcome: ConnectionTest.Outcome?
+    @State private var isTesting = false
 
     private var canSubmit: Bool {
         !server.isEmpty && !username.isEmpty && !password.isEmpty && !isLoading
@@ -33,10 +35,23 @@ struct LoginView: View {
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    Button {
+                        testConnection()
+                    } label: {
+                        HStack {
+                            Label("Test Connection", systemImage: "antenna.radiowaves.left.and.right")
+                            Spacer()
+                            if isTesting { ProgressView() }
+                        }
+                    }
+                    .disabled(server.isEmpty || isTesting)
+                    if let testOutcome {
+                        TestOutcomeLabel(outcome: testOutcome)
+                    }
                 } header: {
                     Text("Server")
                 } footer: {
-                    Text("The address you use to open Homebox in a browser.")
+                    Text("The address you use to open Homebox in a browser. Over Tailscale: http://machine.tailnet.ts.net:7745 or a 100.x address.")
                 }
 
                 Section("Account") {
@@ -48,6 +63,13 @@ struct LoginView: View {
                     SecureField("Password", text: $password)
                         .textContentType(.password)
                         .onSubmit(submit)
+                }
+
+                if let message = session.loginMessage, errorMessage == nil {
+                    Section {
+                        Label(message, systemImage: "clock.badge.exclamationmark")
+                            .foregroundStyle(.orange)
+                    }
                 }
 
                 if let errorMessage {
@@ -73,6 +95,15 @@ struct LoginView: View {
         }
     }
 
+    private func testConnection() {
+        isTesting = true
+        testOutcome = nil
+        Task {
+            testOutcome = await ConnectionTest.run(server: server)
+            isTesting = false
+        }
+    }
+
     private func submit() {
         guard canSubmit else { return }
         isLoading = true
@@ -85,8 +116,22 @@ struct LoginView: View {
             } catch HomeboxError.unauthorized {
                 errorMessage = String(localized: "Incorrect email or password.")
             } catch {
-                errorMessage = error.localizedDescription
+                errorMessage = ErrorMessages.message(for: error)
             }
+        }
+    }
+}
+
+/// Green or red result of a connection test.
+struct TestOutcomeLabel: View {
+    let outcome: ConnectionTest.Outcome
+
+    var body: some View {
+        switch outcome {
+        case .success(let message):
+            Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        case .failure(let message):
+            Label(message, systemImage: "xmark.octagon.fill").foregroundStyle(.red)
         }
     }
 }

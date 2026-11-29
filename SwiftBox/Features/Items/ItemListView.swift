@@ -1,174 +1,454 @@
 import HomeboxKit
 import SwiftUI
 
-@MainActor
-@Observable
-final class ItemListModel {
-    private(set) var items: [EntitySummary] = []
-    private(set) var total = 0
-    private(set) var isLoading = false
-    var errorMessage: String?
+/// "Items" tab: searchable list with quick filters by root location.
+struct ItemListView: View {
+    @Environment(InventoryStore.self) private var store
+    @Environment(AddSheetPresenter.self) private var presenter
+    @Environment(SessionModel.self) private var session
+    @State private var rootFilter: UUID?
+    @State private var tagFilter: UUID?
+    @State private var warrantyFilter = false
+    @State private var path: [Route] = []
+    @State private var showScanner = false
+    @State private var isResolving = false
+    @State private var scanMessage: String?
 
-    private let pageSize = 50
-    private var page = 1
-    private var currentSearch = ""
-
-    var canLoadMore: Bool { items.count < total }
-
-    func reload(client: APIClient, search: String) async throws {
-        currentSearch = search
-        page = 1
-        isLoading = true
-        defer { isLoading = false }
-        let result = try await client.entities(EntityQuery(search: search, page: page, pageSize: pageSize))
-        guard search == currentSearch else { return } // a newer search started
-        items = result.items
-        total = result.total
-        errorMessage = nil
-    }
-
-    func loadMore(client: APIClient) async throws {
-        guard canLoadMore, !isLoading else { return }
-        isLoading = true
-        defer { isLoading = false }
-        let result = try await client.entities(EntityQuery(search: currentSearch, page: page + 1, pageSize: pageSize))
-        page += 1
-        items += result.items
-        total = result.total
+    var body: some View {
+        NavigationStack(path: $path) {
+            Group {
+                if warrantyFilter {
+                    ExpiringWarrantyList(isOn: $warrantyFilter)
+                } else {
+                    ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
+                        if !store.locations.roots.isEmpty {
+                            LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
+                        }
+                        TagFilterBar(selection: $tagFilter, tags: store.sortedTags, warrantyFilter: $warrantyFilter)
+                    }
+                }
+            }
+            .navigationTitle("Items")
+            .inventoryDestinations()
+            .toolbar {
+                ToolbarItem(id: "items.scan", placement: .topBarLeading) {
+                    Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
+                        .disabled(isResolving)
+                }
+                ToolbarItem(id: "items.add", placement: .primaryAction) {
+                    Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
+                        .disabledWhenOffline()
+                }
+            }
+            .overlay {
+                if isResolving {
+                    ProgressView("Looking up…")
+                        .padding()
+                        .glassBackground(in: .rect(cornerRadius: 16))
+                }
+            }
+            .sheet(isPresented: $showScanner) {
+                ScannerView { code in Task { await open(code) } }
+            }
+            .alert(
+                "Scan",
+                isPresented: Binding(get: { scanMessage != nil }, set: { if !$0 { scanMessage = nil } }),
+                presenting: scanMessage
+            ) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { Text($0) }
+        }
     }
 }
 
-struct ItemListView: View {
+extension ItemListView {
+    /// Opens what a scanned code points to.
+    private func open(_ code: ScannedCode) async {
+        isResolving = true
+        defer { isResolving = false }
+        var outcome: ScanOutcome?
+        if let message = await session.run({ outcome = try await ScanResolver.resolve(code, api: $0) }) {
+            scanMessage = message
+            return
+        }
+        switch outcome {
+        case .open(let route):
+            path = [route]
+        case .createItem(let barcode):
+            // Let the scanner sheet finish closing before presenting the editor.
+            try? await Task.sleep(for: .milliseconds(400))
+            presenter.present(.item(locationID: nil, barcode: barcode))
+        case .message(let message):
+            scanMessage = message
+        case nil:
+            break
+        }
+    }
+}
+
+/// Which locations an item list covers.
+enum LocationScope: Equatable {
+    case everywhere
+    /// A location and all its sub-locations.
+    case subtree(UUID)
+}
+
+/// Reusable searchable item list, used by the Items tab and location screens.
+struct ItemsList<Header: View>: View {
+    var locationScope: LocationScope
+    /// Tag filter set from the chips or from a search suggestion.
+    var tagFilter: Binding<UUID?> = .constant(nil)
+    @ViewBuilder var header: () -> Header
+
     @Environment(SessionModel.self) private var session
+    @Environment(InventoryStore.self) private var store
     @State private var model = ItemListModel()
     @State private var search = ""
 
-    var body: some View {
-        NavigationStack {
-            List {
-                ForEach(model.items) { item in
-                    NavigationLink(value: item.id) {
-                        ItemRow(item: item)
-                    }
-                    .task {
-                        if item.id == model.items.last?.id { await run { try await model.loadMore(client: $0) } }
-                    }
-                }
-                if model.isLoading && !model.items.isEmpty {
-                    HStack { Spacer(); ProgressView(); Spacer() }
-                }
-            }
-            .overlay { overlay }
-            .navigationTitle("Items")
-            .navigationDestination(for: UUID.self) { ItemDetailView(id: $0) }
-            .searchable(text: $search, prompt: "Search items")
-            .task(id: search) {
-                if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
-                guard !Task.isCancelled else { return }
-                await run { try await model.reload(client: $0, search: search) }
-            }
-            .refreshable { await run { try await model.reload(client: $0, search: search) } }
+    private var filter: ItemListModel.Filter {
+        var filter = ItemListModel.Filter(search: search, itemTypeIDs: store.itemTypeIDs)
+        if let tag = tagFilter.wrappedValue { filter.tagIDs = [tag] }
+        if case .subtree(let id) = locationScope {
+            filter.locationIDs = store.locations.locationIDs(inSubtreeOf: id)
+            if filter.locationIDs.isEmpty { filter.locationIDs = [id] }
         }
+        return filter
+    }
+
+    var body: some View {
+        List {
+            header()
+            ForEach(model.items) { item in
+                NavigationLink(value: Route.item(item.id)) {
+                    ItemRow(item: item, path: store.path(for: item))
+                }
+                .task {
+                    if item.id == model.items.last?.id {
+                        await report(session.run { try await model.loadMore(api: $0) })
+                    }
+                }
+            }
+            if model.isLoading && !model.items.isEmpty {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .listStyle(.plain)
+        .overlay { overlay }
+        .searchable(text: $search, prompt: "Search items")
+        .searchSuggestions {
+            // The server already matches tag names in the search; these
+            // suggestions turn a tag name into an exact tag filter.
+            ForEach(TagSearch.suggestions(for: search, in: store.tags)) { tag in
+                Button {
+                    tagFilter.wrappedValue = tag.id
+                    search = ""
+                } label: {
+                    Label(tag.name, systemImage: "tag")
+                }
+            }
+        }
+        .task(id: TaskKey(filter: filter, revision: store.revision)) {
+            if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled else { return }
+            await reload()
+        }
+        .refreshable {
+            if let api = session.api { try? await store.load(api: api) }
+            await reload()
+        }
+    }
+
+    private struct TaskKey: Equatable {
+        var filter: ItemListModel.Filter
+        var revision: Int
+    }
+
+    private func reload() async {
+        let filter = filter
+        await report(session.run { try await model.reload(api: $0, filter: filter) })
+    }
+
+    private func report(_ message: String?) {
+        if let message { model.errorMessage = message }
     }
 
     @ViewBuilder private var overlay: some View {
-        if let message = model.errorMessage, model.items.isEmpty {
-            ContentUnavailableView {
-                Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text(message)
-            } actions: {
-                Button("Retry") { Task { await run { try await model.reload(client: $0, search: search) } } }
+        if model.items.isEmpty {
+            if let message = model.errorMessage {
+                ContentUnavailableView {
+                    Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(message)
+                } actions: {
+                    Button("Retry") { Task { await reload() } }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else if !model.hasLoaded {
+                ProgressView()
+            } else if !search.isEmpty {
+                ContentUnavailableView.search(text: search)
+            } else {
+                ContentUnavailableView(
+                    "No Items",
+                    systemImage: "shippingbox",
+                    description: Text("Tap + to add your first item.")
+                )
             }
-        } else if model.items.isEmpty && model.isLoading {
-            ProgressView()
-        } else if model.items.isEmpty && !search.isEmpty {
-            ContentUnavailableView.search(text: search)
-        } else if model.items.isEmpty {
-            ContentUnavailableView("No Items", systemImage: "shippingbox", description: Text("Items you add in Homebox appear here."))
         }
     }
+}
 
-    private func run(_ operation: (APIClient) async throws -> Void) async {
-        guard let client = session.client else { return }
-        do {
-            try await operation(client)
-        } catch is CancellationError {
-        } catch HomeboxError.unauthorized {
-            await session.handleUnauthorized()
-        } catch let error as URLError where error.code == .cancelled {
-        } catch {
-            model.errorMessage = error.localizedDescription
+/// Horizontal chips: "All" plus one per root location.
+struct LocationFilterBar: View {
+    @Binding var selection: UUID?
+    let roots: [LocationIndex.Node]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(title: Text("All"), isSelected: selection == nil) { selection = nil }
+                ForEach(roots) { root in
+                    chip(title: Text(root.name), isSelected: selection == root.id) {
+                        selection = selection == root.id ? nil : root.id
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 4)
         }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder
+    private func chip(title: Text, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) { title.font(.subheadline.weight(.medium)) }
+            .buttonBorderShape(.capsule)
+            .controlSize(.small)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        if isSelected {
+            button.buttonStyle(.borderedProminent)
+        } else {
+            button.buttonStyle(.bordered).tint(.secondary)
+        }
+    }
+}
+
+/// Tag chips: "All tags" plus one per tag, single selection.
+struct TagFilterBar: View {
+    @Binding var selection: UUID?
+    let tags: [Tag]
+    /// "Warranty ending soon" chip, first in the row.
+    @Binding var warrantyFilter: Bool
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                WarrantyFilterChip(isOn: $warrantyFilter)
+                ForEach(tags) { tag in
+                    let isSelected = selection == tag.id
+                    Button {
+                        selection = isSelected ? nil : tag.id
+                    } label: {
+                        Label(tag.name, systemImage: isSelected ? "tag.fill" : "tag")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .tint(Color(hex: tag.color) ?? .accentColor)
+                    .modifier(ChipStyle(isSelected: isSelected))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+}
+
+struct WarrantyFilterChip: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            isOn.toggle()
+        } label: {
+            Label("Warranty Ending Soon", systemImage: isOn ? "exclamationmark.shield.fill" : "exclamationmark.shield")
+                .font(.subheadline.weight(.medium))
+                .symbolRenderingMode(.monochrome)
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .tint(.orange)
+        .modifier(ChipStyle(isSelected: isOn))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Items whose warranty ends within 30 days, soonest first.
+struct ExpiringWarrantyList: View {
+    @Binding var isOn: Bool
+    @Environment(SessionModel.self) private var session
+    @State private var model = WarrantyReminderModel()
+    private let today = CalendarDay.today()
+
+    var body: some View {
+        List {
+            HStack {
+                WarrantyFilterChip(isOn: $isOn)
+                Spacer()
+            }
+            .padding(.horizontal)
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            ForEach(model.rows) { row in
+                NavigationLink(value: Route.item(row.id)) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(row.name)
+                        if let end = row.expires {
+                            let left = WarrantyReminderModel.daysLeft(until: end, today: today)
+                            Text(left == 0 ? String(localized: "Last day today") : String(localized: "\(left) days left"))
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                            + Text(" · ") .font(.caption).foregroundStyle(.secondary)
+                            + Text(end.date ?? .now, format: .dateTime.day().month(.wide).year())
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if model.rows.isEmpty {
+                if let message = model.errorMessage {
+                    ContentUnavailableView {
+                        Label("Cannot Load Items", systemImage: "wifi.exclamationmark")
+                    } description: {
+                        Text(message)
+                    } actions: {
+                        Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                    }
+                } else if !model.hasLoaded {
+                    ProgressView()
+                } else {
+                    ContentUnavailableView(
+                        "No Warranty Ending Soon",
+                        systemImage: "checkmark.shield",
+                        description: Text("No warranty ends in the next 30 days.")
+                    )
+                }
+            }
+        }
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func load() async {
+        if let message = await session.run({ try await model.load(api: $0) }) {
+            model.errorMessage = message
+        }
+    }
+}
+
+private struct ChipStyle: ViewModifier {
+    let isSelected: Bool
+    func body(content: Content) -> some View {
+        if isSelected { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
+    }
+}
+
+enum TagSearch {
+    /// Tags whose name contains the search text, best matches first.
+    static func suggestions(for search: String, in tags: [Tag], limit: Int = 5) -> [Tag] {
+        let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        return tags
+            .filter { $0.name.localizedStandardContains(text) }
+            .sorted { lhs, rhs in
+                let l = lhs.name.lowercased().hasPrefix(text.lowercased())
+                let r = rhs.name.lowercased().hasPrefix(text.lowercased())
+                if l != r { return l }
+                return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+            }
+            .prefix(limit)
+            .map { $0 }
     }
 }
 
 struct ItemRow: View {
     let item: EntitySummary
+    let path: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(item.name).font(.body)
-                Spacer()
-                if item.quantity != 1 {
-                    Text(item.quantity, format: .number).foregroundStyle(.secondary).monospacedDigit()
+        HStack(spacing: 12) {
+            ItemThumbnail(entityID: item.id, attachmentID: item.thumbnailId ?? item.imageId)
+                .frame(width: 48, height: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.body)
+                    .lineLimit(1)
+                if let path {
+                    Text(path)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
-            HStack(spacing: 6) {
-                if let parent = item.parent {
-                    Label(parent.name, systemImage: parent.entityType?.isLocation == false ? "shippingbox" : "mappin.and.ellipse")
-                        .labelStyle(.titleAndIcon)
-                }
-                if let assetId = item.assetId {
-                    Text(assetId.description).monospacedDigit()
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(Formatting.quantity(item.quantity))
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Minimal read-only detail screen (placeholder until the real design lands).
-struct ItemDetailView: View {
-    let id: UUID
+/// Square photo thumbnail with a placeholder icon.
+struct ItemThumbnail: View {
     @Environment(SessionModel.self) private var session
-    @State private var entity: Entity?
-    @State private var errorMessage: String?
+    let entityID: UUID
+    let attachmentID: UUID?
+    var cornerRadius: CGFloat = 10
 
     var body: some View {
-        Form {
-            if let entity {
-                Section {
-                    LabeledContent("Name", value: entity.name)
-                    if !entity.description.isEmpty { Text(entity.description) }
-                    LabeledContent("Quantity", value: entity.quantity, format: .number)
-                    if let location = entity.location { LabeledContent("Location", value: location.name) }
-                    if let assetId = entity.assetId { LabeledContent("Asset ID", value: assetId.description) }
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        ZStack {
+            shape.fill(.tint.opacity(0.12))
+            if let attachmentID {
+                CachedAttachmentImage(entityID: entityID, attachmentID: attachmentID) {
+                    placeholder
+                } failure: {
+                    placeholder
                 }
-                if !entity.tags.isEmpty {
-                    Section("Tags") { Text(entity.tags.map(\.name).joined(separator: ", ")) }
-                }
-                if !entity.manufacturer.isEmpty || !entity.modelNumber.isEmpty || !entity.serialNumber.isEmpty {
-                    Section("Details") {
-                        if !entity.manufacturer.isEmpty { LabeledContent("Manufacturer", value: entity.manufacturer) }
-                        if !entity.modelNumber.isEmpty { LabeledContent("Model", value: entity.modelNumber) }
-                        if !entity.serialNumber.isEmpty { LabeledContent("Serial", value: entity.serialNumber) }
-                    }
-                }
-                if !entity.notes.isEmpty { Section("Notes") { Text(entity.notes) } }
-            } else if let errorMessage {
-                Text(errorMessage).foregroundStyle(.red)
             } else {
-                ProgressView()
+                placeholder
             }
         }
-        .navigationTitle(entity?.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            guard let client = session.client else { return }
-            do { entity = try await client.entity(id: id) } catch { errorMessage = error.localizedDescription }
-        }
+        .clipShape(shape)
+        .accessibilityHidden(true)
+    }
+
+    private var placeholder: some View {
+        Image(systemName: "shippingbox")
+            .font(.title3)
+            .foregroundStyle(.tint)
     }
 }
+
+#if DEBUG
+#Preview("Items") {
+    ItemListView().previewEnvironment()
+}
+
+#Preview("Items: empty") {
+    ItemListView().previewEnvironment(MockInventoryAPI(items: []))
+}
+#endif

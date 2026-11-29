@@ -1,0 +1,354 @@
+#if DEBUG
+import Foundation
+import HomeboxKit
+import SwiftUI
+
+/// In-memory Homebox for previews and unit tests. Records every write.
+@MainActor
+final class MockInventoryAPI: InventoryAPI {
+    enum Sample {
+        static let itemType = EntityType.sample(name: "Item", isLocation: false)
+        static let locationType = EntityType.sample(name: "Location", isLocation: true)
+        static let garageID = UUID(uuidString: "2919AF6E-4D31-4A23-BF36-9547C8A8A450")!
+        static let workbenchID = UUID(uuidString: "BC62163E-6101-4163-BB70-D2F9CE55AF3B")!
+        static let kitchenID = UUID(uuidString: "843FACEE-A737-464D-902B-BC6A4D2D55EA")!
+        static let drillID = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+        static let invoiceID = UUID(uuidString: "5A1E0F2B-77C4-4D2B-9A55-0B1E7C3D9F10")!
+        static let toolsTag = Tag.sample(name: "Outils", color: "#0F766E")
+        static let warrantyTag = Tag.sample(name: "Sous garantie", color: "#B45309")
+    }
+
+    var types: [EntityType] = [Sample.itemType, Sample.locationType]
+    var tagList: [Tag] = [Sample.toolsTag, Sample.warrantyTag]
+    var treeItems: [TreeItem]
+    var items: [Entity]
+    var failUploads = false
+    var error: Error?
+    /// Delay before each response, to see loading states in previews.
+    var latency: Duration = .zero
+
+    private(set) var created: [EntityCreate] = []
+    private(set) var updates: [EntityUpdate] = []
+    private(set) var patches: [EntityPatch] = []
+    private(set) var uploads: [(UUID, AttachmentUpload)] = []
+    private(set) var queries: [EntityQuery] = []
+
+    init(items: [Entity]? = nil) {
+        let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
+        let workbench = Entity.sample(id: Sample.workbenchID, name: "Établi", type: Sample.locationType, parent: garage)
+        let kitchen = Entity.sample(id: Sample.kitchenID, name: "Cuisine", type: Sample.locationType)
+        let defaultItems = [
+            Entity.sample(id: Sample.drillID, name: "Perceuse sans fil", quantity: 1, parent: workbench,
+                          tags: [Sample.toolsTag, Sample.warrantyTag], assetId: AssetID(rawValue: 12),
+                          purchaseDate: CalendarDay(year: 2024, month: 3, day: 14),
+                          description: "Makita 18 V, deux batteries."),
+            Entity.sample(name: "Boîte de vis 4×40", quantity: 3, parent: workbench, tags: [Sample.toolsTag]),
+            Entity.sample(name: "Rallonge 10 m", quantity: 2, parent: garage),
+            Entity.sample(name: "Robot pâtissier", quantity: 1, parent: kitchen),
+        ]
+        var items = items ?? defaultItems
+        if let index = items.firstIndex(where: { $0.id == Sample.drillID }) {
+            items[index].fields = [
+                EntityField(id: UUID(), name: "Tension", value: .text("18 V")),
+                EntityField(id: UUID(), name: "Batteries", value: .number(2)),
+                EntityField(id: UUID(), name: "Prêtée", value: .boolean(false)),
+                EntityField(id: UUID(), name: "Prochaine révision", value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
+            ]
+            items[index].purchasePrice = 189.9
+            items[index].purchaseFrom = "Brico+Loisirs"
+            items[index].warrantyExpires = CalendarDay.today().adding(days: 12)
+            items[index].warrantyDetails = "3 ans, enregistrement Makita"
+            items[index].attachments = [
+                .sample(id: Sample.invoiceID, type: "receipt", title: "Facture Brico.pdf", mimeType: "application/pdf"),
+                .sample(type: "manual", title: "Notice Makita.pdf", mimeType: "application/pdf"),
+                .sample(type: "warranty", title: "Garantie 3 ans.pdf", mimeType: "application/pdf"),
+            ]
+        }
+        self.items = items
+        func leaves(_ parent: UUID) -> [TreeItem] {
+            items.filter { $0.parent?.id == parent }.map { TreeItem(id: $0.id, name: $0.name, type: "item", children: []) }
+        }
+        treeItems = [
+            TreeItem(id: garage.id, name: garage.name, type: "location", children: [
+                TreeItem(id: workbench.id, name: workbench.name, type: "location", children: leaves(workbench.id)),
+            ] + leaves(garage.id)),
+            TreeItem(id: kitchen.id, name: kitchen.name, type: "location", children: leaves(kitchen.id)),
+        ]
+    }
+
+    private func respond<T>(_ value: T) async throws -> T {
+        if latency > .zero { try await Task.sleep(for: latency) }
+        if let error { throw error }
+        return value
+    }
+
+    func entities(_ query: EntityQuery) async throws -> EntityListResult {
+        queries.append(query)
+        var matching = items
+        if let search = query.search, !search.isEmpty {
+            // Like the server: names and tag names match.
+            matching = matching.filter { item in
+                item.name.localizedStandardContains(search) || item.tags.contains { $0.name.localizedStandardContains(search) }
+            }
+        }
+        if !query.tagIDs.isEmpty {
+            matching = matching.filter { item in
+                query.matchAllTags
+                    ? query.tagIDs.allSatisfy { id in item.tags.contains { $0.id == id } }
+                    : item.tags.contains { query.tagIDs.contains($0.id) }
+            }
+        }
+        if !query.parentIDs.isEmpty {
+            matching = matching.filter { $0.parent.map { query.parentIDs.contains($0.id) } ?? false }
+        }
+        let size = query.pageSize ?? matching.count
+        let page = max(1, query.page ?? 1)
+        let slice = matching.dropFirst((page - 1) * size).prefix(size)
+        return try await respond(EntityListResult(
+            page: page, pageSize: size, total: matching.count, totalPrice: nil, items: slice.map(\.summary)
+        ))
+    }
+
+    func entity(id: UUID) async throws -> Entity {
+        guard let item = items.first(where: { $0.id == id }) else { throw HomeboxError.server(status: 404, message: "not found") }
+        return try await respond(item)
+    }
+
+    func entities(assetID: AssetID) async throws -> EntityListResult {
+        let matching = items.filter { $0.assetId == assetID }
+        return try await respond(EntityListResult(page: 1, pageSize: matching.count, total: matching.count, items: matching.map(\.summary)))
+    }
+
+    func entityTypes() async throws -> [EntityType] { try await respond(types) }
+    func tags() async throws -> [Tag] { try await respond(tagList) }
+    func tree(withItems: Bool) async throws -> [TreeItem] { try await respond(treeItems) }
+    func status() async throws -> APISummary { throw HomeboxError.transport("offline preview") }
+
+    var currency: String? = "CHF"
+    func group() async throws -> HomeboxGroup {
+        try await respond(HomeboxGroup(id: UUID(), name: "Maison", currency: currency))
+    }
+
+    /// The same columns as `GET /v1/entities/export` (subset).
+    func exportCSV() async throws -> Data {
+        var lines = ["HB.url,HB.name,HB.asset_id,HB.warranty_expires,HB.lifetime_warranty"]
+        for item in items {
+            let name = "\"" + item.name.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+            lines.append("/item/\(item.id.uuidString.lowercased()),\(name),\(item.assetId?.description ?? ""),\(item.warrantyExpires?.description ?? ""),\(item.lifetimeWarranty)")
+        }
+        return try await respond(Data((lines.joined(separator: "\r\n") + "\r\n").utf8))
+    }
+
+    private(set) var deletedTags: [UUID] = []
+
+    func createTag(_ body: TagCreate) async throws -> Tag {
+        let tag = Tag.sample(name: body.name, color: body.color)
+        tagList.append(tag)
+        return try await respond(tag)
+    }
+
+    func updateTag(_ body: TagUpdate) async throws -> Tag {
+        guard let index = tagList.firstIndex(where: { $0.id == body.id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        tagList[index].name = body.name
+        tagList[index].color = body.color
+        return try await respond(tagList[index])
+    }
+
+    func deleteTag(id: UUID) async throws {
+        if let error { throw error }
+        deletedTags.append(id)
+        tagList.removeAll { $0.id == id }
+        for index in items.indices { items[index].tags.removeAll { $0.id == id } }
+    }
+
+    func createEntity(_ body: EntityCreate) async throws -> Entity {
+        created.append(body)
+        let parent = body.parentId.flatMap { id in items.first { $0.id == id } }
+        let type = types.first { $0.id == body.entityTypeId } ?? Sample.itemType
+        let entity = Entity.sample(name: body.name, quantity: body.quantity, type: type, parent: parent, description: body.description)
+        if type.isLocation {
+            let node = TreeItem(id: entity.id, name: entity.name, type: "location")
+            if let parentID = body.parentId { treeItems = Self.insert(node, under: parentID, in: treeItems) } else { treeItems.append(node) }
+        } else {
+            items.append(entity)
+        }
+        return try await respond(entity)
+    }
+
+    private static func insert(_ node: TreeItem, under parentID: UUID, in tree: [TreeItem]) -> [TreeItem] {
+        tree.map { item in
+            var item = item
+            if item.id == parentID { item.children.append(node) } else { item.children = insert(node, under: parentID, in: item.children) }
+            return item
+        }
+    }
+
+    func updateEntity(_ body: EntityUpdate) async throws -> Entity {
+        updates.append(body)
+        guard let index = items.firstIndex(where: { $0.id == body.id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        items[index].name = body.name
+        items[index].quantity = body.quantity
+        items[index].description = body.description
+        items[index].purchasePrice = body.purchasePrice
+        items[index].purchaseFrom = body.purchaseFrom
+        items[index].purchaseDate = body.purchaseDate
+        items[index].lifetimeWarranty = body.lifetimeWarranty
+        items[index].warrantyExpires = body.warrantyExpires
+        items[index].warrantyDetails = body.warrantyDetails
+        items[index].fields = body.fields.map { field in
+            var field = field
+            if field.id == nil { field.id = UUID() }
+            return field
+        }
+        return try await respond(items[index])
+    }
+
+    func patchEntity(_ body: EntityPatch) async throws -> Entity {
+        patches.append(body)
+        if let error { throw error }
+        guard let index = items.firstIndex(where: { $0.id == body.id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        if let quantity = body.quantity { items[index].quantity = quantity }
+        if let tagIDs = body.tagIds { items[index].tags = tagList.filter { tagIDs.contains($0.id) } }
+        return try await respond(items[index])
+    }
+
+    func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {
+        uploads.append((entityID, upload))
+        if failUploads { throw HomeboxError.server(status: 500, message: "upload failed") }
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        let hasPrimary = items[index].attachments.contains { $0.type == "photo" && $0.primary }
+        items[index].attachments.append(.sample(
+            type: upload.type ?? "attachment",
+            title: upload.filename,
+            mimeType: upload.mimeType,
+            primary: upload.type == "photo" && (upload.primary || !hasPrimary)
+        ))
+        files[items[index].attachments.last!.id] = upload.data
+        return try await respond(items[index])
+    }
+
+    private(set) var attachmentUpdates: [(UUID, AttachmentUpdate)] = []
+    private(set) var deletedAttachments: [UUID] = []
+    /// Bytes served by `downloadAttachment`, by attachment ID.
+    var files: [UUID: Data] = [:]
+
+    func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity {
+        attachmentUpdates.append((attachmentID, body))
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        for i in items[index].attachments.indices {
+            if items[index].attachments[i].id == attachmentID {
+                items[index].attachments[i].type = body.type
+                items[index].attachments[i].primary = body.type == "photo" && body.primary
+            } else if body.primary, items[index].attachments[i].type == "photo" {
+                items[index].attachments[i].primary = false
+            }
+        }
+        return try await respond(items[index])
+    }
+
+    func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws {
+        if let error { throw error }
+        deletedAttachments.append(attachmentID)
+        guard let index = items.firstIndex(where: { $0.id == entityID }) else { throw HomeboxError.server(status: 404, message: nil) }
+        items[index].attachments.removeAll { $0.id == attachmentID }
+    }
+
+    func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?) {
+        let attachment = items.first { $0.id == entityID }?.attachments.first { $0.id == attachmentID }
+        guard let attachment else { throw HomeboxError.server(status: 404, message: "not found") }
+        return try await respond((files[attachmentID] ?? Data("%PDF-1.4\n".utf8), attachment.mimeType))
+    }
+
+    nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
+        URL(string: "https://picsum.photos/seed/\(attachmentID.uuidString.prefix(8))/600/400")!
+    }
+}
+
+private let sampleDate = Date(timeIntervalSince1970: 1_764_000_000)
+
+extension EntityType {
+    static func sample(name: String, isLocation: Bool) -> EntityType {
+        decodeSample(["id": UUID().uuidString, "name": name, "description": "", "isLocation": isLocation, "icon": ""])
+    }
+}
+
+extension Attachment {
+    static func sample(id: UUID = UUID(), type: String, title: String, mimeType: String? = nil, primary: Bool = false) -> Attachment {
+        var json: [String: Any] = ["id": id.uuidString, "type": type, "primary": primary, "path": "", "title": title]
+        if let mimeType { json["mimeType"] = mimeType }
+        return decodeSample(json)
+    }
+}
+
+extension Tag {
+    static func sample(name: String, color: String = "") -> Tag {
+        decodeSample(["id": UUID().uuidString, "name": name, "description": "", "color": color, "icon": ""])
+    }
+}
+
+extension Entity {
+    static func sample(
+        id: UUID = UUID(),
+        name: String,
+        quantity: Double = 1,
+        type: EntityType = MockInventoryAPI.Sample.itemType,
+        parent: Entity? = nil,
+        tags: [Tag] = [],
+        assetId: AssetID? = nil,
+        purchaseDate: CalendarDay? = nil,
+        description: String = ""
+    ) -> Entity {
+        var json: [String: Any] = [
+            "id": id.uuidString, "name": name, "description": description, "quantity": quantity,
+            "insured": false, "archived": false, "assetId": assetId?.description ?? "",
+            "tags": [], "attachments": [], "fields": [],
+            "syncChildEntityLocations": false, "serialNumber": "", "modelNumber": "", "manufacturer": "",
+            "lifetimeWarranty": false, "warrantyExpires": "", "warrantyDetails": "",
+            "purchasePrice": 0, "purchaseDate": purchaseDate?.description ?? "", "purchaseFrom": "",
+            "soldDate": "", "soldTo": "", "soldPrice": 0, "soldNotes": "", "notes": "",
+        ]
+        json["entityType"] = encodeSample(type)
+        if let parent { json["parent"] = encodeSample(parent.summary) }
+        if !tags.isEmpty { json["tags"] = tags.map(encodeSample) }
+        return decodeSample(json)
+    }
+
+    /// The list representation of this entity.
+    var summary: EntitySummary {
+        var json: [String: Any] = [
+            "id": id.uuidString, "name": name, "description": description, "quantity": quantity,
+            "insured": insured, "archived": archived, "assetId": assetId?.description ?? "",
+            "purchasePrice": purchasePrice, "tags": tags.map(encodeSample),
+        ]
+        if let entityType { json["entityType"] = encodeSample(entityType) }
+        if let parent { json["parent"] = encodeSample(parent) }
+        return decodeSample(json)
+    }
+}
+
+private func encodeSample<T: Encodable>(_ value: T) -> Any {
+    let data = try! HomeboxCoding.makeEncoder().encode(value)
+    return try! JSONSerialization.jsonObject(with: data)
+}
+
+private func decodeSample<T: Decodable>(_ json: [String: Any]) -> T {
+    var json = json
+    let stamp = sampleDate.formatted(.iso8601)
+    json["createdAt"] = json["createdAt"] ?? stamp
+    json["updatedAt"] = json["updatedAt"] ?? stamp
+    let data = try! JSONSerialization.data(withJSONObject: json)
+    return try! HomeboxCoding.makeDecoder().decode(T.self, from: data)
+}
+
+extension View {
+    /// Logged-in session and inventory backed by `MockInventoryAPI`.
+    func previewEnvironment(_ api: MockInventoryAPI = MockInventoryAPI()) -> some View {
+        let session = SessionModel.preview(api: api)
+        let store = InventoryStore()
+        return environment(session)
+            .environment(store)
+            .environment(AddSheetPresenter())
+            .task { try? await store.load(api: api) }
+    }
+}
+#endif

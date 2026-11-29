@@ -32,10 +32,30 @@ Tests du package :
 cd HomeboxKit && swift test
 ```
 
+Tests de l'app (view models) :
+
+```bash
+xcodebuild test -project SwiftBox.xcodeproj -scheme SwiftBox -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+Mode démo (build Debug) : lancer l'app avec l'argument `-demo` pour parcourir des données factices sans serveur.
+
 Après modification de `project.yml` : `xcodegen generate`.
 
-Serveur en HTTP sur le réseau local (`.local`, adresse IP) : autorisé. Pour un accès hors du réseau local, utilisez HTTPS.
+Serveur en HTTP sur le réseau local (`.local`, adresse IP) : autorisé par `NSAllowsLocalNetworking`. Pour un accès hors du réseau local, utilisez HTTPS ou Tailscale.
+
 Umbrel : le proxy d'authentification d'Umbrel se place devant le port de l'app ; l'API n'est pas joignable directement par une app tierce sans le contourner (voir les issues).
+
+### Accès à distance avec Tailscale
+
+- Adresse du serveur : `http://<machine>.<tailnet>.ts.net:7745` (MagicDNS) ou `http://100.x.y.z:7745`.
+- Les adresses IP `100.x` sont déjà couvertes par `NSAllowsLocalNetworking`. Les noms `*.ts.net` ne le sont pas : `project.yml` ajoute donc une seule exception ATS, `NSExceptionDomains` → `ts.net` (sous-domaines inclus, HTTP autorisé). Le trafic dans un tailnet est chiffré par WireGuard. Aucun `NSAllowsArbitraryLoads` : tout autre domaine reste en HTTPS obligatoire.
+- Encore mieux : `tailscale serve` publie Homebox en HTTPS (`https://<machine>.<tailnet>.ts.net`), sans exception ATS.
+- Le bouton **Tester** (écran de connexion et Réglages) appelle `/api/v1/status` et affiche la version du serveur.
+
+### Hors ligne
+
+Les objets, emplacements, étiquettes, fiches consultées et miniatures sont gardés dans `Application Support/SwiftBoxCache/<serveur>/` (exclu des sauvegardes iCloud). Au lancement, l'app affiche ce cache puis rafraîchit. Si le serveur est injoignable, un bandeau « Hors ligne — données du … » s'affiche et les modifications sont désactivées. Les changements de quantité (− / +) sont mis en file et envoyés au retour du réseau : la dernière valeur l'emporte. Le cache est effacé à la déconnexion.
 
 ## English
 

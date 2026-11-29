@@ -230,6 +230,15 @@ public struct EntityField: Codable, Hashable, Sendable {
     public var textValue: String
     public var numberValue: Int
     public var booleanValue: Bool
+
+    public init(id: UUID? = nil, type: String, name: String, textValue: String = "", numberValue: Int = 0, booleanValue: Bool = false) {
+        self.id = id
+        self.type = type
+        self.name = name
+        self.textValue = textValue
+        self.numberValue = numberValue
+        self.booleanValue = booleanValue
+    }
 }
 
 /// `GET /v1/entities`.
@@ -240,6 +249,14 @@ public struct EntityListResult: Codable, Hashable, Sendable {
     public var total: Int
     public var totalPrice: Double?
     public var items: [EntitySummary]
+
+    public init(page: Int, pageSize: Int, total: Int, totalPrice: Double? = nil, items: [EntitySummary]) {
+        self.page = page
+        self.pageSize = pageSize
+        self.total = total
+        self.totalPrice = totalPrice
+        self.items = items
+    }
 }
 
 /// `GET /v1/entities/tree`.
@@ -249,6 +266,13 @@ public struct TreeItem: Codable, Hashable, Sendable, Identifiable {
     /// `location` or `item`.
     public var type: String
     public var children: [TreeItem]
+
+    public init(id: UUID, name: String, type: String, children: [TreeItem] = []) {
+        self.id = id
+        self.name = name
+        self.type = type
+        self.children = children
+    }
 }
 
 // MARK: - Errors

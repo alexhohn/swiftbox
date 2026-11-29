@@ -1,0 +1,39 @@
+import Foundation
+import HomeboxKit
+
+/// The part of the Homebox API the inventory screens use. `APIClient`
+/// conforms; previews and tests use `MockInventoryAPI`.
+@MainActor
+protocol InventoryAPI: AnyObject {
+    func entities(_ query: EntityQuery) async throws -> EntityListResult
+    func entity(id: UUID) async throws -> Entity
+    func entities(assetID: AssetID) async throws -> EntityListResult
+    func entityTypes() async throws -> [EntityType]
+    func tags() async throws -> [Tag]
+    func tree(withItems: Bool) async throws -> [TreeItem]
+    func createEntity(_ body: EntityCreate) async throws -> Entity
+    func updateEntity(_ body: EntityUpdate) async throws -> Entity
+    func patchEntity(_ body: EntityPatch) async throws -> Entity
+    func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity
+    func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity
+    func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws
+    func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?)
+    func status() async throws -> APISummary
+    func group() async throws -> HomeboxGroup
+    func exportCSV() async throws -> Data
+    func createTag(_ body: TagCreate) async throws -> Tag
+    func updateTag(_ body: TagUpdate) async throws -> Tag
+    func deleteTag(id: UUID) async throws
+    nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL
+}
+
+extension APIClient: InventoryAPI {}
+
+/// Cached reads, for showing data before (or without) the network.
+/// Only `CachingInventoryAPI` has a cache; everything else returns `nil`.
+@MainActor
+protocol CachedReads {
+    func cachedEntities(_ query: EntityQuery) -> EntityListResult?
+    func cachedEntity(id: UUID) -> Entity?
+    func cachedInventory() -> (types: [EntityType], tags: [Tag], tree: [TreeItem])?
+}

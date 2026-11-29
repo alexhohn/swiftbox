@@ -3,12 +3,54 @@ import Foundation
 public enum HomeboxError: Error, Sendable, Equatable, LocalizedError {
     case invalidServerURL(String)
     case unauthorized(message: String?)
+    /// Any other HTTP error status (403, 404, 5xx…).
     case server(status: Int, message: String?)
     /// The server answered with something that is not the Homebox API,
     /// typically an HTML login page from a reverse proxy (Umbrel, Authelia…).
     case notHomeboxAPI(status: Int, contentType: String?, finalURL: URL?)
     case decoding(String)
+    /// The request did not reach the server (no network, timeout, DNS…).
+    case network(code: Int, details: String)
     case transport(String)
+
+    /// Coarse category, for user-facing messages and retry decisions.
+    public enum Kind: Sendable, Equatable {
+        case network, sessionExpired, forbidden, notFound, serverError, decoding
+        case notHomebox, invalidURL, other
+    }
+
+    public var kind: Kind {
+        switch self {
+        case .invalidServerURL: .invalidURL
+        case .unauthorized: .sessionExpired
+        case .server(let status, _):
+            switch status {
+            case 403: .forbidden
+            case 404: .notFound
+            case 500...599: .serverError
+            default: .other
+            }
+        case .notHomeboxAPI: .notHomebox
+        case .decoding: .decoding
+        case .network: .network
+        case .transport: .other
+        }
+    }
+
+    /// The server could not be reached: show cached data.
+    public var isOffline: Bool { kind == .network }
+
+    /// URL errors that mean "no connection to the server".
+    static let networkCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost,
+        .timedOut, .dnsLookupFailed, .internationalRoamingOff, .dataNotAllowed, .secureConnectionFailed,
+    ]
+
+    static func from(_ error: URLError) -> HomeboxError {
+        networkCodes.contains(error.code)
+            ? .network(code: error.code.rawValue, details: error.localizedDescription)
+            : .transport(error.localizedDescription)
+    }
 
     public var errorDescription: String? {
         switch self {
@@ -24,10 +66,30 @@ public enum HomeboxError: Error, Sendable, Equatable, LocalizedError {
                 + ". A reverse proxy or an authentication page may be in front of it."
         case .decoding(let details):
             return "Unexpected response format: \(details)"
-        case .transport(let details):
+        case .network(_, let details), .transport(let details):
             return details
         }
     }
+}
+
+/// Retries of idempotent GET requests on network errors and 502/503/504,
+/// with exponential backoff.
+public struct RetryPolicy: Sendable {
+    public var maxRetries: Int
+    public var baseDelay: Duration
+
+    public init(maxRetries: Int = 2, baseDelay: Duration = .milliseconds(400)) {
+        self.maxRetries = maxRetries
+        self.baseDelay = baseDelay
+    }
+
+    public static let none = RetryPolicy(maxRetries: 0)
+
+    func delay(forAttempt attempt: Int) -> Duration {
+        baseDelay * (1 << attempt)
+    }
+
+    static func isRetryable(status: Int) -> Bool { [502, 503, 504].contains(status) }
 }
 
 /// Supplies the raw session token (without `Bearer `) for each request.
@@ -39,12 +101,19 @@ public final class APIClient: Sendable {
     private let session: URLSession
     private let tokenProvider: TokenProvider
     private let decoder = HomeboxCoding.makeDecoder()
+    public let retryPolicy: RetryPolicy
 
     /// - Parameter serverURL: the Homebox root (e.g. `https://homebox.example.com`),
     ///   with or without a trailing `/api`.
-    public init(serverURL: URL, session: URLSession = .shared, tokenProvider: @escaping TokenProvider = { nil }) {
+    public init(
+        serverURL: URL,
+        session: URLSession = .shared,
+        retryPolicy: RetryPolicy = RetryPolicy(),
+        tokenProvider: @escaping TokenProvider = { nil }
+    ) {
         self.baseURL = APIClient.apiBase(for: serverURL)
         self.session = session
+        self.retryPolicy = retryPolicy
         self.tokenProvider = tokenProvider
     }
 
@@ -115,6 +184,95 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
     }
 
+    /// `GET /v1/groups`: the current collection (name, currency).
+    public func group() async throws -> HomeboxGroup {
+        try await send(.get("/v1/groups"))
+    }
+
+    /// `GET /v1/entities/export`: every item as CSV (includes warranty dates,
+    /// which the list endpoint does not return).
+    public func exportCSV() async throws -> Data {
+        let token = await tokenProvider()
+        var request = makeURLRequest(.get("/v1/entities/export"), token: token)
+        request.setValue("text/csv", forHTTPHeaderField: "Accept")
+        let (data, http) = try await perform(request)
+        guard (200..<300).contains(http.statusCode) else { throw httpError(http, data: data) }
+        return data
+    }
+
+    /// `POST /v1/tags`.
+    public func createTag(_ body: TagCreate) async throws -> Tag {
+        try await send(.json("POST", "/v1/tags", body: body))
+    }
+
+    /// `PUT /v1/tags/{id}`.
+    public func updateTag(_ body: TagUpdate) async throws -> Tag {
+        try await send(.json("PUT", "/v1/tags/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `DELETE /v1/tags/{id}` (204). Items keep existing, without this tag.
+    public func deleteTag(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/tags/\(id.uuidString.lowercased())"))
+    }
+
+    /// Replaces the tags of an entity (`PATCH /v1/entities/{id}` with `tagIds`).
+    public func setTags(_ tagIDs: [UUID], on entityID: UUID) async throws -> Entity {
+        try await patchEntity(EntityPatch(id: entityID, tagIds: tagIDs))
+    }
+
+    /// `GET /v1/assets/{id}`: entities with this asset ID (normally one).
+    public func entities(assetID: AssetID) async throws -> EntityListResult {
+        try await send(.get("/v1/assets/\(assetID.description)"))
+    }
+
+    /// `POST /v1/entities`. Returns the created entity (with its asset ID).
+    public func createEntity(_ body: EntityCreate) async throws -> Entity {
+        try await send(.json("POST", "/v1/entities", body: body))
+    }
+
+    /// `PUT /v1/entities/{id}`: replaces every field of the entity.
+    public func updateEntity(_ body: EntityUpdate) async throws -> Entity {
+        try await send(.json("PUT", "/v1/entities/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `PATCH /v1/entities/{id}`: changes only the fields set in `body`.
+    public func patchEntity(_ body: EntityPatch) async throws -> Entity {
+        try await send(.json("PATCH", "/v1/entities/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `POST /v1/entities/{id}/attachments` (multipart). Returns the updated entity.
+    public func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {
+        let boundary = "SwiftBox-\(UUID().uuidString)"
+        var request = Request(method: "POST", path: "/v1/entities/\(entityID.uuidString.lowercased())/attachments")
+        request.body = upload.multipartBody(boundary: boundary)
+        request.contentType = "multipart/form-data; boundary=\(boundary)"
+        return try await send(request)
+    }
+
+    private func attachmentPath(_ entityID: UUID, _ attachmentID: UUID) -> String {
+        "/v1/entities/\(entityID.uuidString.lowercased())/attachments/\(attachmentID.uuidString.lowercased())"
+    }
+
+    /// `PUT …/attachments/{id}`: change the type or make a photo primary.
+    public func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity {
+        try await send(.json("PUT", attachmentPath(entityID, attachmentID), body: body))
+    }
+
+    /// `DELETE …/attachments/{id}` (204).
+    public func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: attachmentPath(entityID, attachmentID)))
+    }
+
+    /// Downloads an attachment's file. Returns its bytes and the server's MIME type.
+    public func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?) {
+        let token = await tokenProvider()
+        var request = makeURLRequest(.get(attachmentPath(entityID, attachmentID)), token: token)
+        request.setValue("*/*", forHTTPHeaderField: "Accept")
+        let (data, http) = try await perform(request)
+        guard (200..<300).contains(http.statusCode) else { throw httpError(http, data: data) }
+        return (data, http.value(forHTTPHeaderField: "Content-Type"))
+    }
+
     /// URL of an attachment file, authenticated with the attachment token
     /// (usable directly by `AsyncImage`, which cannot set headers).
     public func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
@@ -129,6 +287,7 @@ public final class APIClient: Sendable {
         var path: String
         var query: [URLQueryItem] = []
         var body: Data?
+        var contentType = "application/json"
 
         static func get(_ path: String, query: [URLQueryItem] = []) -> Request {
             Request(method: "GET", path: path, query: query)
@@ -136,6 +295,10 @@ public final class APIClient: Sendable {
 
         static func post<B: Encodable>(_ path: String, body: B?) -> Request {
             Request(method: "POST", path: path, body: body.flatMap { try? HomeboxCoding.makeEncoder().encode($0) })
+        }
+
+        static func json<B: Encodable>(_ method: String, _ path: String, body: B) -> Request {
+            Request(method: method, path: path, body: try? HomeboxCoding.makeEncoder().encode(body))
         }
     }
 
@@ -153,7 +316,7 @@ public final class APIClient: Sendable {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body = request.body {
             urlRequest.httpBody = body
-            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            urlRequest.setValue(request.contentType, forHTTPHeaderField: "Content-Type")
         }
         if let token, !token.isEmpty {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -161,20 +324,44 @@ public final class APIClient: Sendable {
         return urlRequest
     }
 
+    /// Sends a request; GET requests are retried per `retryPolicy`.
+    func perform(_ urlRequest: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let retries = urlRequest.httpMethod == "GET" ? retryPolicy.maxRetries : 0
+        var attempt = 0
+        while true {
+            do {
+                let (data, response) = try await session.data(for: urlRequest)
+                guard let http = response as? HTTPURLResponse else {
+                    throw HomeboxError.transport("Not an HTTP response")
+                }
+                if attempt < retries, RetryPolicy.isRetryable(status: http.statusCode) {
+                    try await Task.sleep(for: retryPolicy.delay(forAttempt: attempt))
+                    attempt += 1
+                    continue
+                }
+                return (data, http)
+            } catch let error as URLError {
+                if error.code == .cancelled { throw CancellationError() }
+                let mapped = HomeboxError.from(error)
+                guard attempt < retries, mapped.isOffline else { throw mapped }
+                try await Task.sleep(for: retryPolicy.delay(forAttempt: attempt))
+                attempt += 1
+            }
+        }
+    }
+
+    /// Error for a non-2xx response.
+    func httpError(_ http: HTTPURLResponse, data: Data) -> HomeboxError {
+        let body = try? decoder.decode(APIErrorBody.self, from: data)
+        return http.statusCode == 401
+            ? .unauthorized(message: body?.error)
+            : .server(status: http.statusCode, message: body?.error)
+    }
+
     func send<T: Decodable>(_ request: Request, authenticated: Bool = true) async throws -> T {
         let token = authenticated ? await tokenProvider() : nil
         let urlRequest = makeURLRequest(request, token: token)
-
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: urlRequest)
-        } catch let error as URLError {
-            throw HomeboxError.transport(error.localizedDescription)
-        }
-        guard let http = response as? HTTPURLResponse else {
-            throw HomeboxError.transport("Not an HTTP response")
-        }
+        let (data, http) = try await perform(urlRequest)
 
         let contentType = http.value(forHTTPHeaderField: "Content-Type")
         let isJSON = contentType?.lowercased().contains("json") ?? false
