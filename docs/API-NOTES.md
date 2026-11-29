@@ -21,4 +21,4 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 
 Umbrel : `http://umbrel.local:7745/api/v1/status` répond par une redirection 302 vers `umbrel.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 
-Pièces jointes : `imageId` = id de la photo principale, `thumbnailId` = id de sa miniature (WebP). L'objet `thumbnail` imbriqué dans `attachments[]` est une entité ent brute en **snake_case** (`created_at`, `mime_type`, `edges`), contrairement au reste de l'API ; HomeboxKit l'ignore.
+Pièces jointes : `imageId` = id de la photo principale, `thumbnailId` = id de sa miniature (WebP), présent seulement dans les listes, pas dans `GET /v1/entities/{id}`. L'objet `thumbnail` imbriqué dans `attachments[]` est une entité ent brute en **snake_case** (`created_at`, `mime_type`, `edges`), contrairement au reste de l'API ; HomeboxKit l'ignore.

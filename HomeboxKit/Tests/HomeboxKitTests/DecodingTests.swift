@@ -169,6 +169,6 @@ struct AttachmentDecodingTests {
         #expect(photo.primary)
         #expect(photo.mimeType == "image/png")
         #expect(entity.imageId == photo.id)
-        #expect(entity.thumbnailId != nil)
+        #expect(entity.thumbnailId == nil) // only list summaries carry thumbnailId
     }
 }
