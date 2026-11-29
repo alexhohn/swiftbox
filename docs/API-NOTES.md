@@ -18,6 +18,8 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Erreurs | `validate.ErrorResponse` | `{"error": "..."}` (401 : `"unauthorized"`) | `APIErrorBody` |
 | Pièces jointes | — | `?access_token=<attachmentToken>` (le jeton de session est refusé en query) | `APIClient.attachmentURL` |
 | Tableaux en query (`tags`, `parentIds`…) | array | clés répétées `tags=a&tags=b` | `EntityQuery` |
+| `GET /v1/assets/{id}` | — | `{"page":-1,"pageSize":-1,"total":N,"items":[…]}` ; `id` accepte `000-123` ou `123` ; asset inconnu → 200 avec `items: []` (pas 404) | `APIClient.entities(assetID:)` |
+| Étiquettes QR | — | `<base>/a/000-123` (asset), `<base>/item/<uuid>`, `<base>/location/<uuid>` ; `<base>` = URL configurée du serveur, peut contenir un chemin | `ScannedCode.parse` |
 
 Umbrel : `http://umbrel.local:7745/api/v1/status` répond par une redirection 302 vers `umbrel.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

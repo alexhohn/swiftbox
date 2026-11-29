@@ -8,7 +8,7 @@ import Observation
 final class ItemEditorModel {
     enum Mode {
         /// `locationID` preselects a location (e.g. "add here" from a location).
-        case create(locationID: UUID?)
+        case create(locationID: UUID?, barcode: String? = nil)
         case edit(Entity)
     }
 
@@ -35,11 +35,11 @@ final class ItemEditorModel {
         self.mode = mode
         self.lastLocation = lastLocation
         switch mode {
-        case .create(let preset):
+        case .create(let preset, let barcode):
             name = ""
             quantity = 1
             initialQuantity = 1
-            description = ""
+            description = barcode.map { String(localized: "Barcode: \($0)") } ?? ""
             tagIDs = []
             // Forget a remembered location that no longer exists.
             let remembered = lastLocation.locationID.flatMap { id in

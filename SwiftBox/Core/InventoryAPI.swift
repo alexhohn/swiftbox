@@ -7,6 +7,7 @@ import HomeboxKit
 protocol InventoryAPI: AnyObject {
     func entities(_ query: EntityQuery) async throws -> EntityListResult
     func entity(id: UUID) async throws -> Entity
+    func entities(assetID: AssetID) async throws -> EntityListResult
     func entityTypes() async throws -> [EntityType]
     func tags() async throws -> [Tag]
     func tree(withItems: Bool) async throws -> [TreeItem]

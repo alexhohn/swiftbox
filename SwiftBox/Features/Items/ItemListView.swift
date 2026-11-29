@@ -5,10 +5,15 @@ import SwiftUI
 struct ItemListView: View {
     @Environment(InventoryStore.self) private var store
     @Environment(AddSheetPresenter.self) private var presenter
+    @Environment(SessionModel.self) private var session
     @State private var rootFilter: UUID?
+    @State private var path: [Route] = []
+    @State private var showScanner = false
+    @State private var isResolving = false
+    @State private var scanMessage: String?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere) {
                 if !store.locations.roots.isEmpty {
                     LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
@@ -18,15 +23,55 @@ struct ItemListView: View {
             .inventoryDestinations()
             .toolbar {
                 ToolbarItem(id: "items.scan", placement: .topBarLeading) {
-                    // TODO: barcode / QR scanning (VisionKit DataScannerViewController).
-                    Button("Scan", systemImage: "barcode.viewfinder") {}
-                        .disabled(true)
-                        .help("Scanning arrives in a later version")
+                    Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
+                        .disabled(isResolving)
                 }
                 ToolbarItem(id: "items.add", placement: .primaryAction) {
                     Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
                 }
             }
+            .overlay {
+                if isResolving {
+                    ProgressView("Looking up…")
+                        .padding()
+                        .glassBackground(in: .rect(cornerRadius: 16))
+                }
+            }
+            .sheet(isPresented: $showScanner) {
+                ScannerView { code in Task { await open(code) } }
+            }
+            .alert(
+                "Scan",
+                isPresented: Binding(get: { scanMessage != nil }, set: { if !$0 { scanMessage = nil } }),
+                presenting: scanMessage
+            ) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { Text($0) }
+        }
+    }
+}
+
+extension ItemListView {
+    /// Opens what a scanned code points to.
+    private func open(_ code: ScannedCode) async {
+        isResolving = true
+        defer { isResolving = false }
+        var outcome: ScanOutcome?
+        if let message = await session.run({ outcome = try await ScanResolver.resolve(code, api: $0) }) {
+            scanMessage = message
+            return
+        }
+        switch outcome {
+        case .open(let route):
+            path = [route]
+        case .createItem(let barcode):
+            // Let the scanner sheet finish closing before presenting the editor.
+            try? await Task.sleep(for: .milliseconds(400))
+            presenter.present(.item(locationID: nil, barcode: barcode))
+        case .message(let message):
+            scanMessage = message
+        case nil:
+            break
         }
     }
 }
