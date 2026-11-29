@@ -1,0 +1,63 @@
+{
+  "id": "19342d0d-3f25-49b5-bbf3-6ed560523094",
+  "name": "Garage",
+  "description": "Main garage",
+  "quantity": 0,
+  "insured": false,
+  "archived": false,
+  "createdAt": "2026-11-29T14:55:54.907284+01:00",
+  "updatedAt": "2026-11-29T14:55:54.907284+01:00",
+  "purchasePrice": 0,
+  "entityType": {
+    "id": "c921e559-7c1a-4a6c-b800-c94334ba45f5",
+    "name": "Location",
+    "description": "",
+    "isLocation": true,
+    "icon": "",
+    "createdAt": "2026-11-29T14:55:54.831538+01:00",
+    "updatedAt": "2026-11-29T14:55:54.831539+01:00"
+  },
+  "tags": [],
+  "assetId": "000-001",
+  "syncChildEntityLocations": false,
+  "serialNumber": "",
+  "modelNumber": "",
+  "manufacturer": "",
+  "lifetimeWarranty": false,
+  "warrantyExpires": "",
+  "warrantyDetails": "",
+  "purchaseDate": "",
+  "purchaseFrom": "",
+  "soldDate": "",
+  "soldTo": "",
+  "soldPrice": 0,
+  "soldNotes": "",
+  "notes": "",
+  "attachments": [],
+  "fields": [],
+  "children": [
+    {
+      "id": "bc62163e-6101-4163-bb70-d2f9ce55af3b",
+      "assetId": "000-002",
+      "name": "Shelf A",
+      "description": "",
+      "quantity": 0,
+      "insured": false,
+      "archived": false,
+      "createdAt": "2026-11-29T14:55:54.90907+01:00",
+      "updatedAt": "2026-11-29T14:55:54.90907+01:00",
+      "purchasePrice": 0,
+      "entityType": {
+        "id": "c921e559-7c1a-4a6c-b800-c94334ba45f5",
+        "name": "Location",
+        "description": "",
+        "isLocation": true,
+        "icon": "",
+        "createdAt": "2026-11-29T14:55:54.831538+01:00",
+        "updatedAt": "2026-11-29T14:55:54.831539+01:00"
+      },
+      "tags": [],
+      "soldDate": ""
+    }
+  ]
+}

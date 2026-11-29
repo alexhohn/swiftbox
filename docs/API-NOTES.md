@@ -1,0 +1,24 @@
+# Homebox API — écarts avec l'OpenAPI / differences from the OpenAPI spec
+
+Constatés sur un serveur Homebox réel (build nightly, commit `4d19c9e4`, novembre 2026 ; dernière release annoncée : v0.27.1).
+Observed against a real Homebox server (nightly build, Nov 2026; latest release advertised: v0.27.1).
+
+| Point | Swagger | Réalité / Actual | Géré dans HomeboxKit |
+|---|---|---|---|
+| `POST /v1/users/login` → `token` | string | Préfixé `"Bearer "` | `TokenResponse.rawToken` retire le préfixe ; le Keychain stocke le jeton brut |
+| `GET /v1/users/refresh` | réponse vide | `{"raw", "attachmentToken", "expiresAt"}` — clé `raw`, **sans** `Bearer`, expiration 7 jours (vs 28 avec `stayLoggedIn`) | `RefreshResponse` |
+| Horodatages | `string` | RFC 3339, fraction de seconde variable (0–9 chiffres), décalage `+01:00` | décodeur ISO 8601 tolérant |
+| Dates (`purchaseDate`, `warrantyExpires`, `soldDate`) | `string` | `"YYYY-MM-DD"` ou `""` si vide | `CalendarDay?` (`""` → `nil`) |
+| `assetId` | `string` | `"000-003"`, `""` si absent ; au-delà de 999 999 : `"123-4567"` | `AssetID?` |
+| `TagSummary.parentId` | nullable | UUID nul `00000000-…` au lieu de `null`, même pour une étiquette enfant | UUID nul → `nil` |
+| `APISummary.versions` | array | `null` | optionnel |
+| `EntityListResult.page` | integer | `-1` si `page` non fourni | — |
+| `parent` imbriqué dans une liste | `EntitySummary` | sans `entityType` | optionnel |
+| `latest.date` | string | format Go (`2026-10-23 18:27:49 +0000 UTC`), pas RFC 3339 | gardé en `String` |
+| Erreurs | `validate.ErrorResponse` | `{"error": "..."}` (401 : `"unauthorized"`) | `APIErrorBody` |
+| Pièces jointes | — | `?access_token=<attachmentToken>` (le jeton de session est refusé en query) | `APIClient.attachmentURL` |
+| Tableaux en query (`tags`, `parentIds`…) | array | clés répétées `tags=a&tags=b` | `EntityQuery` |
+
+Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
+
+Pièces jointes : `imageId` = id de la photo principale, `thumbnailId` = id de sa miniature (WebP), présent seulement dans les listes, pas dans `GET /v1/entities/{id}`. L'objet `thumbnail` imbriqué dans `attachments[]` est une entité ent brute en **snake_case** (`created_at`, `mime_type`, `edges`), contrairement au reste de l'API ; HomeboxKit l'ignore.

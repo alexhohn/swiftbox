@@ -1,0 +1,117 @@
+{
+  "parent": {
+    "id": "60d8d5e7-5179-4d79-bf47-4133374a6755",
+    "assetId": "000-004",
+    "name": "Cuisine",
+    "description": "",
+    "quantity": 0,
+    "insured": false,
+    "archived": false,
+    "createdAt": "2026-11-29T15:19:32.841539+01:00",
+    "updatedAt": "2026-11-29T15:19:32.841539+01:00",
+    "purchasePrice": 0,
+    "entityType": {
+      "id": "207822ef-c8c4-402b-bc85-15adea5428bb",
+      "name": "Location",
+      "description": "",
+      "isLocation": true,
+      "icon": "",
+      "createdAt": "2026-11-29T15:19:32.763205+01:00",
+      "updatedAt": "2026-11-29T15:19:32.763205+01:00"
+    },
+    "tags": [],
+    "soldDate": ""
+  },
+  "location": {
+    "id": "60d8d5e7-5179-4d79-bf47-4133374a6755",
+    "assetId": "000-004",
+    "name": "Cuisine",
+    "description": "",
+    "quantity": 0,
+    "insured": false,
+    "archived": false,
+    "createdAt": "2026-11-29T15:19:32.841539+01:00",
+    "updatedAt": "2026-11-29T15:19:32.841539+01:00",
+    "purchasePrice": 0,
+    "entityType": {
+      "id": "207822ef-c8c4-402b-bc85-15adea5428bb",
+      "name": "Location",
+      "description": "",
+      "isLocation": true,
+      "icon": "",
+      "createdAt": "2026-11-29T15:19:32.763205+01:00",
+      "updatedAt": "2026-11-29T15:19:32.763205+01:00"
+    },
+    "tags": [],
+    "soldDate": ""
+  },
+  "id": "e187df9a-2c64-44b7-8b26-e2bcb3c01c5b",
+  "name": "Machine à café",
+  "description": "Machine expresso avec broyeur",
+  "quantity": 1,
+  "insured": false,
+  "archived": false,
+  "createdAt": "2026-11-29T15:19:32.897684+01:00",
+  "updatedAt": "2026-11-29T15:19:32.897684+01:00",
+  "purchasePrice": 0,
+  "entityType": {
+    "id": "eb9ad0e2-5afc-40f9-8d46-96b29a110d31",
+    "name": "Item",
+    "description": "",
+    "isLocation": false,
+    "icon": "",
+    "createdAt": "2026-11-29T15:19:32.765021+01:00",
+    "updatedAt": "2026-11-29T15:19:32.765021+01:00"
+  },
+  "tags": [
+    {
+      "id": "559ec57c-b949-4501-8fd7-431d7ba1a9d7",
+      "parentId": "00000000-0000-0000-0000-000000000000",
+      "name": "Électroménager",
+      "description": "",
+      "color": "#B45309",
+      "icon": "",
+      "createdAt": "2026-11-29T15:19:32.845048+01:00",
+      "updatedAt": "2026-11-29T15:19:32.845048+01:00"
+    }
+  ],
+  "imageId": "754ba256-f560-4352-b6f9-b687e9153f4f",
+  "assetId": "000-012",
+  "syncChildEntityLocations": false,
+  "serialNumber": "",
+  "modelNumber": "",
+  "manufacturer": "",
+  "lifetimeWarranty": false,
+  "warrantyExpires": "",
+  "warrantyDetails": "",
+  "purchaseDate": "",
+  "purchaseFrom": "",
+  "soldDate": "",
+  "soldTo": "",
+  "soldPrice": 0,
+  "soldNotes": "",
+  "notes": "",
+  "attachments": [
+    {
+      "id": "754ba256-f560-4352-b6f9-b687e9153f4f",
+      "createdAt": "2026-11-29T15:19:32.914293+01:00",
+      "updatedAt": "2026-11-29T15:19:32.990528+01:00",
+      "type": "photo",
+      "primary": true,
+      "path": "fdd464d2-39e2-4308-b9e3-3eb526cfc22c/documents/14bbfa4f797770b7ea5d11a6dae9338454f2af59035820737a57dca659a484ee",
+      "title": "cafe.png",
+      "mimeType": "image/png",
+      "thumbnail": {
+        "id": "addedb4e-7da4-48fc-a55a-183ca525052c",
+        "created_at": "2026-11-29T15:19:32.990472+01:00",
+        "updated_at": "2026-11-29T15:19:32.990472+01:00",
+        "type": "thumbnail",
+        "title": "cafe.png-thumb",
+        "path": "fdd464d2-39e2-4308-b9e3-3eb526cfc22c/documents/71b17d996e9d9f84c5a9b831c94d90915c3dab4ea934441f9d798a1e1471da7e",
+        "mime_type": "image/webp",
+        "edges": {}
+      }
+    }
+  ],
+  "fields": []
+}
