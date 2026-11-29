@@ -42,6 +42,6 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 - [ ] Privacy "nutrition label": **Data Not Collected**
 - [ ] Privacy policy URL: `docs/PRIVACY.md` published (e.g. GitHub Pages)
 - [ ] Support URL (e.g. the GitHub repository's Issues page)
-- [ ] Screenshots (6.9" and 6.5" iPhone; 13" iPad since the app supports iPad), taken in demo mode
+- [ ] Screenshots: iPhone 6.9" and 6.5" (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
 - [ ] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project

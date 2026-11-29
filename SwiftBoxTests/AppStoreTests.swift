@@ -64,3 +64,11 @@ struct DemoModeTests {
         #expect(url.scheme == "swiftbox-demo")
     }
 }
+
+@Suite("Devices")
+struct DeviceFamilyTests {
+    @Test func iPhoneOnly() {
+        // UIDeviceFamily 1 = iPhone; 2 (iPad) is not shipped in 1.0.
+        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1])
+    }
+}
