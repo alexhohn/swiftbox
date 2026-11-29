@@ -2,6 +2,56 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    " · ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · "
+          }
+        }
+      }
+    },
+    "%lld days left": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days left"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encore %lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Encore %lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items": {
       "localizations": {
         "en": {
@@ -38,6 +88,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "0.00": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0,00"
           }
         }
       }
@@ -555,6 +615,26 @@
         }
       }
     },
+    "Last day today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier jour aujourd'hui"
+          }
+        }
+      }
+    },
+    "Lifetime Warranty": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie à vie"
+          }
+        }
+      }
+    },
     "Location": {
       "localizations": {
         "fr": {
@@ -785,6 +865,26 @@
         }
       }
     },
+    "No Warranty Ending Soon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune garantie bientôt expirée"
+          }
+        }
+      }
+    },
+    "No warranty ends in the next 30 days.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune garantie ne se termine dans les 30 prochains jours."
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "fr": {
@@ -905,12 +1005,42 @@
         }
       }
     },
+    "Purchase and Warranty": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat et garantie"
+          }
+        }
+      }
+    },
     "Purchase Date": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Date d'achat"
+          }
+        }
+      }
+    },
+    "Purchase Price": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prix d'achat"
+          }
+        }
+      }
+    },
+    "Purchased From": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheté chez"
           }
         }
       }
@@ -1091,6 +1221,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Sold For": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendu pour"
+          }
+        }
+      }
+    },
+    "Sold On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendu le"
+          }
+        }
+      }
+    },
+    "Sold To": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendu à"
           }
         }
       }
@@ -1334,6 +1494,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garantie"
+          }
+        }
+      }
+    },
+    "Warranty Details": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails de la garantie"
+          }
+        }
+      }
+    },
+    "Warranty Ending Soon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie bientôt expirée"
+          }
+        }
+      }
+    },
+    "Warranty Expired (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie expirée (%@)"
+          }
+        }
+      }
+    },
+    "Warranty Expires": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de la garantie"
+          }
+        }
+      }
+    },
+    "Warranty until %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie jusqu'au %@"
           }
         }
       }

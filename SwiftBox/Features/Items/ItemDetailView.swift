@@ -148,13 +148,10 @@ struct ItemDetailView: View {
                         Label("Asset ID", systemImage: "barcode")
                     }
                 }
-                if let date = entity.purchaseDate?.date {
-                    LabeledContent {
-                        Text(date, format: .dateTime.day().month(.wide).year())
-                    } label: {
-                        Label("Purchase Date", systemImage: "calendar")
-                    }
-                }
+            }
+
+            if entity.hasPurchaseOrWarrantyInfo {
+                PurchaseWarrantySection(entity: entity, currency: store.currencyCode)
             }
 
             if !entity.description.isEmpty {
@@ -206,6 +203,82 @@ struct ItemDetailView: View {
                 }
             }
         }
+    }
+}
+
+/// "Purchase and warranty", with a warranty badge.
+struct PurchaseWarrantySection: View {
+    let entity: Entity
+    let currency: String
+    var today = CalendarDay.today()
+
+    var body: some View {
+        Section("Purchase and Warranty") {
+            let status = entity.warrantyStatus(today: today)
+            if status != .none {
+                WarrantyBadge(status: status, today: today)
+            }
+            if entity.purchasePrice != 0 {
+                LabeledContent("Purchase Price", value: Money.format(entity.purchasePrice, currency: currency))
+            }
+            if !entity.purchaseFrom.isEmpty {
+                LabeledContent("Purchased From", value: entity.purchaseFrom)
+            }
+            if let date = entity.purchaseDate?.date {
+                LabeledContent("Purchase Date") { Text(date, format: .dateTime.day().month(.wide).year()) }
+            }
+            if !entity.warrantyDetails.isEmpty {
+                LabeledContent("Warranty Details") {
+                    Text(entity.warrantyDetails).multilineTextAlignment(.trailing)
+                }
+            }
+            if let sold = entity.soldDate?.date {
+                LabeledContent("Sold On") { Text(sold, format: .dateTime.day().month(.wide).year()) }
+            }
+            if entity.soldPrice != 0 {
+                LabeledContent("Sold For", value: Money.format(entity.soldPrice, currency: currency))
+            }
+            if !entity.soldTo.isEmpty {
+                LabeledContent("Sold To", value: entity.soldTo)
+            }
+        }
+    }
+}
+
+/// « Garantie jusqu'au … », « Garantie à vie » or « Garantie expirée ».
+struct WarrantyBadge: View {
+    let status: WarrantyStatus
+    let today: CalendarDay
+
+    var body: some View {
+        switch status {
+        case .none:
+            EmptyView()
+        case .lifetime:
+            badge(Text("Lifetime Warranty"), systemImage: "infinity", color: .accentColor)
+        case .until(let end):
+            let soon = status.expiresSoon(today: today)
+            badge(
+                Text("Warranty until \(end.date ?? .now, format: .dateTime.day().month(.wide).year())"),
+                systemImage: soon ? "exclamationmark.shield" : "checkmark.shield",
+                color: soon ? .orange : .accentColor
+            )
+        case .expired(let end):
+            badge(
+                Text("Warranty Expired (\(end.date ?? .now, format: .dateTime.day().month(.abbreviated).year()))"),
+                systemImage: "xmark.shield",
+                color: .secondary
+            )
+        }
+    }
+
+    private func badge(_ text: Text, systemImage: String, color: Color) -> some View {
+        Label { text } icon: { Image(systemName: systemImage) }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(color.opacity(0.14), in: .capsule)
     }
 }
 

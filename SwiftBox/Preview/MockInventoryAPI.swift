@@ -54,6 +54,10 @@ final class MockInventoryAPI: InventoryAPI {
                 EntityField(id: UUID(), name: "Prêtée", value: .boolean(false)),
                 EntityField(id: UUID(), name: "Prochaine révision", value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
             ]
+            items[index].purchasePrice = 189.9
+            items[index].purchaseFrom = "Brico+Loisirs"
+            items[index].warrantyExpires = CalendarDay.today().adding(days: 12)
+            items[index].warrantyDetails = "3 ans, enregistrement Makita"
             items[index].attachments = [
                 .sample(id: Sample.invoiceID, type: "receipt", title: "Facture Brico.pdf", mimeType: "application/pdf"),
                 .sample(type: "manual", title: "Notice Makita.pdf", mimeType: "application/pdf"),
@@ -120,6 +124,21 @@ final class MockInventoryAPI: InventoryAPI {
     func tree(withItems: Bool) async throws -> [TreeItem] { try await respond(treeItems) }
     func status() async throws -> APISummary { throw HomeboxError.transport("offline preview") }
 
+    var currency: String? = "CHF"
+    func group() async throws -> HomeboxGroup {
+        try await respond(HomeboxGroup(id: UUID(), name: "Maison", currency: currency))
+    }
+
+    /// The same columns as `GET /v1/entities/export` (subset).
+    func exportCSV() async throws -> Data {
+        var lines = ["HB.url,HB.name,HB.asset_id,HB.warranty_expires,HB.lifetime_warranty"]
+        for item in items {
+            let name = "\"" + item.name.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+            lines.append("/item/\(item.id.uuidString.lowercased()),\(name),\(item.assetId?.description ?? ""),\(item.warrantyExpires?.description ?? ""),\(item.lifetimeWarranty)")
+        }
+        return try await respond(Data((lines.joined(separator: "\r\n") + "\r\n").utf8))
+    }
+
     private(set) var deletedTags: [UUID] = []
 
     func createTag(_ body: TagCreate) async throws -> Tag {
@@ -170,6 +189,12 @@ final class MockInventoryAPI: InventoryAPI {
         items[index].name = body.name
         items[index].quantity = body.quantity
         items[index].description = body.description
+        items[index].purchasePrice = body.purchasePrice
+        items[index].purchaseFrom = body.purchaseFrom
+        items[index].purchaseDate = body.purchaseDate
+        items[index].lifetimeWarranty = body.lifetimeWarranty
+        items[index].warrantyExpires = body.warrantyExpires
+        items[index].warrantyDetails = body.warrantyDetails
         items[index].fields = body.fields.map { field in
             var field = field
             if field.id == nil { field.id = UUID() }

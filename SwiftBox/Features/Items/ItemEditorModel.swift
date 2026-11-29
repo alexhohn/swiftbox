@@ -47,6 +47,31 @@ final class ItemEditorModel {
     }
     var fields: [EditableField] = []
 
+    // Purchase and warranty
+    var purchasePrice: Double?
+    var purchaseFrom = ""
+    var purchaseDate: CalendarDay?
+    var lifetimeWarranty = false
+    var warrantyExpires: CalendarDay?
+    var warrantyDetails = ""
+
+    /// True when the purchase / warranty section holds anything.
+    var hasPurchaseOrWarranty: Bool {
+        (purchasePrice ?? 0) != 0 || !purchaseFrom.isEmpty || purchaseDate != nil
+            || lifetimeWarranty || warrantyExpires != nil || !warrantyDetails.isEmpty
+    }
+
+    /// Writes the purchase and warranty fields into an update.
+    func applyPurchaseAndWarranty(to update: inout EntityUpdate) {
+        update.purchasePrice = max(0, purchasePrice ?? 0)
+        update.purchaseFrom = purchaseFrom.trimmingCharacters(in: .whitespacesAndNewlines)
+        update.purchaseDate = purchaseDate
+        update.lifetimeWarranty = lifetimeWarranty
+        // A lifetime warranty has no end date.
+        update.warrantyExpires = lifetimeWarranty ? nil : warrantyExpires
+        update.warrantyDetails = warrantyDetails
+    }
+
     /// A custom field being edited. `id` is local (stable for SwiftUI lists).
     struct EditableField: Identifiable, Equatable {
         let id = UUID()
@@ -100,6 +125,12 @@ final class ItemEditorModel {
             description = entity.description
             tagIDs = Set(entity.tags.map(\.id))
             fields = entity.fields.map { EditableField(serverID: $0.id, name: $0.name, value: $0.value) }
+            purchasePrice = entity.purchasePrice == 0 ? nil : entity.purchasePrice
+            purchaseFrom = entity.purchaseFrom
+            purchaseDate = entity.purchaseDate
+            lifetimeWarranty = entity.lifetimeWarranty
+            warrantyExpires = entity.warrantyExpires
+            warrantyDetails = entity.warrantyDetails
             locationID = (entity.location ?? entity.parent)?.id
         }
     }
@@ -119,7 +150,8 @@ final class ItemEditorModel {
 
     var canSave: Bool {
         !trimmedName.isEmpty && trimmedName.count <= 255 && description.count <= 1000
-            && fields.allSatisfy(\.isValid) && !isSaving
+            && fields.allSatisfy(\.isValid) && (purchasePrice ?? 0) >= 0
+            && purchaseFrom.count <= 255 && !isSaving
     }
 
     func addField(kind: CustomFieldValue.Kind = .text, today: CalendarDay = CalendarDay(date: .now)) {
@@ -206,10 +238,12 @@ final class ItemEditorModel {
                 tagIds: tagIDs.sorted { $0.uuidString < $1.uuidString }
             ))
             if let locationID { lastLocation.locationID = locationID }
-            // EntityCreate has no fields: add them with a PUT on the new item.
-            if !fields.isEmpty {
+            // EntityCreate has no custom fields, purchase or warranty: add
+            // them with a PUT on the new item.
+            if !fields.isEmpty || hasPurchaseOrWarranty {
                 var update = EntityUpdate(entity: saved)
                 update.setFields(fields.map(\.entityField), original: [])
+                applyPurchaseAndWarranty(to: &update)
                 saved = try await api.updateEntity(update)
             }
         case .edit(let entity):
@@ -222,6 +256,7 @@ final class ItemEditorModel {
             if locationID != originalLocation { update.move(to: locationID) }
             update.tagIds = tagIDs.sorted { $0.uuidString < $1.uuidString }
             update.setFields(fields.map(\.entityField), original: entity.fields)
+            applyPurchaseAndWarranty(to: &update)
             saved = try await api.updateEntity(update)
         }
 

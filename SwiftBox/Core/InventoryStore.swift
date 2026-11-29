@@ -10,6 +10,8 @@ final class InventoryStore {
     private(set) var entityTypes: [EntityType] = []
     private(set) var tags: [Tag] = []
     private(set) var locations: LocationIndex = .empty
+    /// ISO 4217 code of the collection (`GET /v1/groups`), CHF if unknown.
+    private(set) var currencyCode = "CHF"
     private(set) var hasLoaded = false
     private(set) var isLoading = false
     var errorMessage: String?
@@ -39,6 +41,10 @@ final class InventoryStore {
         let loadedTypes = try await api.entityTypes()
         let loadedTags = try await api.tags()
         let loadedTree = try await api.tree(withItems: true)
+        // Optional: an older server or a failure must not block the inventory.
+        if let currency = try? await api.group().currency, !currency.isEmpty {
+            currencyCode = currency.uppercased()
+        }
         entityTypes = loadedTypes
         self.tags = loadedTags
         locations = LocationIndex(tree: loadedTree)
@@ -108,4 +114,44 @@ struct TagNameRequired: LocalizedError {
 /// Colors offered for tags (Homebox stores any `#RRGGBB`).
 enum TagPalette {
     static let colors = ["#0F766E", "#2563EB", "#7C3AED", "#DB2777", "#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#64748B"]
+}
+
+/// Items whose warranty ends within 30 days, from the CSV export (the list
+/// endpoint returns no warranty dates and cannot filter on them).
+@MainActor
+@Observable
+final class WarrantyReminderModel {
+    private(set) var rows: [WarrantyRow] = []
+    private(set) var isLoading = false
+    private(set) var hasLoaded = false
+    var errorMessage: String?
+    let days: Int
+
+    init(days: Int = 30) {
+        self.days = days
+    }
+
+    func load(api: any InventoryAPI, today: CalendarDay = .today()) async throws {
+        isLoading = true
+        defer { isLoading = false }
+        let all = WarrantyRow.parse(csv: try await api.exportCSV())
+        rows = all
+            .filter { $0.status(today: today).expiresSoon(today: today, within: days) }
+            .sorted { ($0.expires ?? today) < ($1.expires ?? today) }
+        hasLoaded = true
+        errorMessage = nil
+    }
+
+    /// Days left (0 = last day today).
+    static func daysLeft(until end: CalendarDay, today: CalendarDay, calendar: Calendar = .current) -> Int {
+        guard let from = calendar.date(from: today.dateComponents), let to = calendar.date(from: end.dateComponents) else { return 0 }
+        return calendar.dateComponents([.day], from: from, to: to).day ?? 0
+    }
+}
+
+enum Money {
+    /// "CHF 129.90" / "129,90 $US", in the collection currency.
+    static func format(_ amount: Double, currency: String, locale: Locale = .current) -> String {
+        amount.formatted(.currency(code: currency).locale(locale))
+    }
 }
