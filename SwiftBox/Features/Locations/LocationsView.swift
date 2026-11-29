@@ -5,7 +5,7 @@ import SwiftUI
 struct LocationsView: View {
     @Environment(SessionModel.self) private var session
     @Environment(InventoryStore.self) private var store
-    @State private var showNewLocation = false
+    @Environment(AddSheetPresenter.self) private var presenter
 
     private var tree: [LocationNode] { LocationNode.tree(from: store.locations) }
 
@@ -22,13 +22,10 @@ struct LocationsView: View {
             .navigationTitle("Locations")
             .inventoryDestinations()
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New Location", systemImage: "plus") { showNewLocation = true }
+                ToolbarItem(id: "locations.add", placement: .primaryAction) {
+                    Button("New Location", systemImage: "plus") { presenter.presentAdd(for: .locations) }
                         .disabled(!store.hasLoaded)
                 }
-            }
-            .sheet(isPresented: $showNewLocation) {
-                LocationEditorView(parentID: nil)
             }
             .refreshable { await load() }
         }
@@ -84,8 +81,7 @@ struct LocationRow: View {
 struct LocationDetailView: View {
     let id: UUID
     @Environment(InventoryStore.self) private var store
-    @State private var showEditor = false
-    @State private var showNewLocation = false
+    @Environment(AddSheetPresenter.self) private var presenter
 
     private var name: String { store.locations[id]?.name ?? "" }
 
@@ -111,18 +107,12 @@ struct LocationDetailView: View {
         }
         .navigationTitle(name)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(id: "location.add", placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
-                    Button("Add Item Here", systemImage: "shippingbox") { showEditor = true }
-                    Button("New Sub-location", systemImage: "mappin.and.ellipse") { showNewLocation = true }
+                    Button("Add Item Here", systemImage: "shippingbox") { presenter.present(.item(locationID: id)) }
+                    Button("New Sub-location", systemImage: "mappin.and.ellipse") { presenter.present(.location(parentID: id)) }
                 }
             }
-        }
-        .sheet(isPresented: $showEditor) {
-            ItemEditorView(mode: .create(locationID: id))
-        }
-        .sheet(isPresented: $showNewLocation) {
-            LocationEditorView(parentID: id)
         }
     }
 }
