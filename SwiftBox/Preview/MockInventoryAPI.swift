@@ -94,9 +94,23 @@ final class MockInventoryAPI: InventoryAPI {
     func createEntity(_ body: EntityCreate) async throws -> Entity {
         created.append(body)
         let parent = body.parentId.flatMap { id in items.first { $0.id == id } }
-        let entity = Entity.sample(name: body.name, quantity: body.quantity, parent: parent, description: body.description)
-        items.append(entity)
+        let type = types.first { $0.id == body.entityTypeId } ?? Sample.itemType
+        let entity = Entity.sample(name: body.name, quantity: body.quantity, type: type, parent: parent, description: body.description)
+        if type.isLocation {
+            let node = TreeItem(id: entity.id, name: entity.name, type: "location")
+            if let parentID = body.parentId { treeItems = Self.insert(node, under: parentID, in: treeItems) } else { treeItems.append(node) }
+        } else {
+            items.append(entity)
+        }
         return try await respond(entity)
+    }
+
+    private static func insert(_ node: TreeItem, under parentID: UUID, in tree: [TreeItem]) -> [TreeItem] {
+        tree.map { item in
+            var item = item
+            if item.id == parentID { item.children.append(node) } else { item.children = insert(node, under: parentID, in: item.children) }
+            return item
+        }
     }
 
     func updateEntity(_ body: EntityUpdate) async throws -> Entity {
@@ -203,6 +217,7 @@ extension View {
         let store = InventoryStore()
         return environment(session)
             .environment(store)
+            .environment(AddSheetPresenter())
             .task { try? await store.load(api: api) }
     }
 }

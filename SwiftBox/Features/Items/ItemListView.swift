@@ -4,8 +4,8 @@ import SwiftUI
 /// "Items" tab: searchable list with quick filters by root location.
 struct ItemListView: View {
     @Environment(InventoryStore.self) private var store
+    @Environment(AddSheetPresenter.self) private var presenter
     @State private var rootFilter: UUID?
-    @State private var showEditor = false
 
     var body: some View {
         NavigationStack {
@@ -17,18 +17,15 @@ struct ItemListView: View {
             .navigationTitle("Items")
             .inventoryDestinations()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(id: "items.scan", placement: .topBarLeading) {
                     // TODO: barcode / QR scanning (VisionKit DataScannerViewController).
                     Button("Scan", systemImage: "barcode.viewfinder") {}
                         .disabled(true)
                         .help("Scanning arrives in a later version")
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add Item", systemImage: "plus") { showEditor = true }
+                ToolbarItem(id: "items.add", placement: .primaryAction) {
+                    Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
                 }
-            }
-            .sheet(isPresented: $showEditor) {
-                ItemEditorView(mode: .create(locationID: nil))
             }
         }
     }
