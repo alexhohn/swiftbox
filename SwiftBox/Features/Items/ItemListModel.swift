@@ -22,6 +22,8 @@ final class ItemListModel {
         var locationIDs: [UUID] = []
         /// Non-location entity types (empty: not known yet, filtered client-side).
         var itemTypeIDs: [UUID] = []
+        /// Items with any of these tags.
+        var tagIDs: [UUID] = []
     }
 
     init(pageSize: Int = 50) {
@@ -34,6 +36,7 @@ final class ItemListModel {
         var query = EntityQuery(search: filter.search, page: page, pageSize: pageSize)
         query.parentIDs = filter.locationIDs
         query.entityTypeIDs = filter.itemTypeIDs
+        query.tagIDs = filter.tagIDs
         query.orderBy = "name"
         return query
     }

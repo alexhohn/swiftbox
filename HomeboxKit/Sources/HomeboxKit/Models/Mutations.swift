@@ -199,3 +199,41 @@ public struct AttachmentUpload: Sendable {
         return body
     }
 }
+
+/// `POST /v1/tags` body (`repo.TagCreate`).
+public struct TagCreate: Codable, Hashable, Sendable {
+    public var name: String
+    public var description: String
+    /// `#RRGGBB`, or `""` for no color.
+    public var color: String
+    public var icon: String
+    public var parentId: UUID?
+
+    public init(name: String, description: String = "", color: String = "", icon: String = "", parentId: UUID? = nil) {
+        self.name = name
+        self.description = description
+        self.color = color
+        self.icon = icon
+        self.parentId = parentId
+    }
+}
+
+/// `PUT /v1/tags/{id}` body (`repo.TagUpdate`): every field is replaced, so
+/// start from `init(tag:)` to keep the parent, icon and description.
+public struct TagUpdate: Codable, Hashable, Sendable {
+    public var id: UUID
+    public var name: String
+    public var description: String
+    public var color: String
+    public var icon: String
+    public var parentId: UUID?
+
+    public init(tag: Tag) {
+        id = tag.id
+        name = tag.name
+        description = tag.description
+        color = tag.color
+        icon = tag.icon
+        parentId = tag.parentId
+    }
+}

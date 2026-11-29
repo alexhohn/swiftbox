@@ -7,6 +7,7 @@ import HomeboxKit
 protocol InventoryAPI: AnyObject {
     func entities(_ query: EntityQuery) async throws -> EntityListResult
     func entity(id: UUID) async throws -> Entity
+    func entities(assetID: AssetID) async throws -> EntityListResult
     func entityTypes() async throws -> [EntityType]
     func tags() async throws -> [Tag]
     func tree(withItems: Bool) async throws -> [TreeItem]
@@ -15,6 +16,9 @@ protocol InventoryAPI: AnyObject {
     func patchEntity(_ body: EntityPatch) async throws -> Entity
     func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity
     func status() async throws -> APISummary
+    func createTag(_ body: TagCreate) async throws -> Tag
+    func updateTag(_ body: TagUpdate) async throws -> Tag
+    func deleteTag(id: UUID) async throws
     nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL
 }
 

@@ -251,35 +251,89 @@ struct LocationPickerView: View {
     }
 }
 
-/// Multi-selection of tags.
+/// Multi-selection of tags, with search and creation on the fly.
 struct TagPickerView: View {
+    @Environment(SessionModel.self) private var session
     @Environment(InventoryStore.self) private var store
     @Binding var selection: Set<UUID>
+    @State private var search = ""
+    @State private var isCreating = false
+    @State private var errorMessage: String?
+
+    private var trimmed: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var visibleTags: [Tag] {
+        trimmed.isEmpty ? store.sortedTags : store.sortedTags.filter { $0.name.localizedStandardContains(trimmed) }
+    }
+
+    /// Offer "Create" unless a tag already has exactly this name.
+    private var canCreate: Bool {
+        !trimmed.isEmpty && !store.tags.contains {
+            $0.name.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        }
+    }
 
     var body: some View {
-        List(store.sortedTags) { tag in
-            Button {
-                if selection.contains(tag.id) { selection.remove(tag.id) } else { selection.insert(tag.id) }
-            } label: {
-                HStack {
-                    Circle()
-                        .fill(Color(hex: tag.color) ?? .accentColor)
-                        .frame(width: 10, height: 10)
-                    Text(tag.name).foregroundStyle(.primary)
-                    Spacer()
-                    if selection.contains(tag.id) {
-                        Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
+        List {
+            if canCreate {
+                Section {
+                    Button(action: create) {
+                        HStack {
+                            Label("Create “\(trimmed)”", systemImage: "plus.circle.fill")
+                            if isCreating { Spacer(); ProgressView() }
+                        }
                     }
+                    .disabled(isCreating)
                 }
             }
-            .accessibilityAddTraits(selection.contains(tag.id) ? .isSelected : [])
-        }
-        .overlay {
-            if store.tags.isEmpty {
-                ContentUnavailableView("No Tags", systemImage: "tag", description: Text("Tags you create in Homebox appear here."))
+            if let errorMessage {
+                Label(errorMessage, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+            }
+            Section {
+                ForEach(visibleTags) { tag in
+                    Button {
+                        if selection.contains(tag.id) { selection.remove(tag.id) } else { selection.insert(tag.id) }
+                    } label: {
+                        HStack {
+                            Circle()
+                                .fill(Color(hex: tag.color) ?? .accentColor)
+                                .frame(width: 10, height: 10)
+                            Text(tag.name).foregroundStyle(.primary)
+                            Spacer()
+                            if selection.contains(tag.id) {
+                                Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
+                            }
+                        }
+                    }
+                    .accessibilityAddTraits(selection.contains(tag.id) ? .isSelected : [])
+                }
             }
         }
+        .overlay {
+            if store.tags.isEmpty && trimmed.isEmpty {
+                ContentUnavailableView("No Tags", systemImage: "tag", description: Text("Type a name above to create a tag."))
+            }
+        }
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or create a tag")
+        .onSubmit(of: .search) { if canCreate { create() } }
         .navigationTitle("Tags")
+    }
+
+    private func create() {
+        guard let api = session.api, !isCreating else { return }
+        let name = trimmed
+        isCreating = true
+        errorMessage = nil
+        Task {
+            defer { isCreating = false }
+            do {
+                let tag = try await store.createTag(name: name, api: api)
+                selection.insert(tag.id)
+                search = ""
+            } catch {
+                errorMessage = await session.message(for: error)
+            }
+        }
     }
 }
 
