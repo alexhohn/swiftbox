@@ -11,7 +11,6 @@ struct ItemDetailView: View {
     @State private var showDuplicate = false
     @State private var showLabel = false
     @State private var showQRCode = false
-    @State private var qrImage: UIImage?
     @State private var supportsLabels = false
     @State private var confirmDelete = false
     @State private var duplicateOptions = DuplicateOptions()
@@ -47,21 +46,7 @@ struct ItemDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if model.entity != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button("Edit", systemImage: "pencil") { isEditing = true }
-                        Button("Duplicate", systemImage: "doc.on.doc") { showDuplicate = true }
-                        if supportsLabels {
-                            Button("Label", systemImage: "tag") { showLabel = true }
-                        }
-                        Button("QR Code", systemImage: "qrcode") { loadQRCode() }
-                        Divider()
-                        Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                    } label: {
-                        Label("Actions", systemImage: "ellipsis.circle")
-                    }
-                    .disabledWhenOffline()
-                }
+                ToolbarItem(placement: .primaryAction) { actionsMenu }
             }
         }
         .sheet(isPresented: $isEditing) {
@@ -99,37 +84,7 @@ struct ItemDetailView: View {
                 LabelPrintView(item: entity)
             }
         }
-        .sheet(isPresented: $showQRCode) {
-            NavigationStack {
-                VStack(spacing: 16) {
-                    if let qrImage {
-                        Image(uiImage: qrImage)
-                            .resizable()
-                            .interpolation(.none)
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, minHeight: 240)
-                            .padding()
-                            .background(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary))
-                            .accessibilityIdentifier("item.qr.image")
-                    }
-                    Text("Scan this code with the Homebox app to open this item.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding()
-                .navigationTitle("QR Code")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showQRCode = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium])
-        }
+        .sheet(isPresented: $showQRCode) { qrCodeSheet }
         .sheet(item: $maintenanceEditing) { target in
             MaintenanceEditorView(target: target) { input in
                 guard let api = session.api else { return }
@@ -176,18 +131,51 @@ struct ItemDetailView: View {
         } message: { Text($0) }
     }
 
-    private func loadQRCode() {
-        guard let entity = model.entity else { return }
-        // Demo mode has no server URL; the code is still generated so the
-        // sheet can be tried without a Homebox installation.
-        let server = session.serverURL ?? URL(string: "https://homebox.local")!
-        let link = server.appending(path: "item/\(entity.id.uuidString.lowercased())")
-        guard let image = QRCodeImage.make(from: link.absoluteString) else {
-            model.errorMessage = String(localized: "Could not generate the QR code.")
-            return
+    @ViewBuilder
+    private var qrCodeSheet: some View {
+        NavigationStack {
+            Group {
+                if let itemURL {
+                    QRCodeSheet(url: itemURL)
+                }
+            }
+            .navigationTitle("QR Code")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showQRCode = false }
+                }
+            }
         }
-        qrImage = image
-        showQRCode = true
+        .presentationDetents([.medium])
+    }
+
+    @ViewBuilder
+    private var actionsMenu: some View {
+        Menu {
+            Button("Edit", systemImage: "pencil") { isEditing = true }
+                .disabledWhenOffline()
+            Button("Duplicate", systemImage: "doc.on.doc") { showDuplicate = true }
+                .disabledWhenOffline()
+            if supportsLabels {
+                Button("Label", systemImage: "tag") { showLabel = true }
+                    .disabledWhenOffline()
+            }
+            Button("QR Code", systemImage: "qrcode") { showQRCode = true }
+            Divider()
+            Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                .disabledWhenOffline()
+        } label: {
+            Label("Actions", systemImage: "ellipsis.circle")
+        }
+    }
+
+    /// The server URL is absent in demo mode; a placeholder still produces a
+    /// scannable code for the sample item.
+    private var itemURL: String? {
+        guard let entity = model.entity else { return nil }
+        let server = session.serverURL ?? URL(string: "https://homebox.local")!
+        return server.appending(path: "item/\(entity.id.uuidString.lowercased())").absoluteString
     }
 
     /// Downloads the file, then opens it in QuickLook.
@@ -299,6 +287,11 @@ struct ItemDetailView: View {
                         increment: { changeQuantity(by: 1) }
                     )
                 }
+
+                Button { showQRCode = true } label: {
+                    Label("QR Code", systemImage: "qrcode")
+                }
+                .accessibilityIdentifier("item.showQRCode")
             }
 
             Section {
@@ -579,6 +572,41 @@ struct TagChips: View {
                 }
             }
         }
+    }
+}
+
+/// The sheet opens first, then draws the code: no network call and no race
+/// with the toolbar menu dismissal.
+struct QRCodeSheet: View {
+    let url: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Group {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.none)
+                        .scaledToFit()
+                        .accessibilityIdentifier("item.qr.image")
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 240)
+            .padding()
+            .background(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary))
+
+            Text("Scan this code with the Homebox app to open this item.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+        .task { image = QRCodeImage.make(from: url) }
     }
 }
 
