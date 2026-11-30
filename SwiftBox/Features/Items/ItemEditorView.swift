@@ -20,6 +20,7 @@ struct ItemEditorView: View {
     @State private var knownFieldNames: [String] = []
     @State private var knownFieldValues: [String: [String]] = [:]
     @State private var showProductSearch = false
+    @State private var lookupBarcode = ""
     var onSave: (Entity) -> Void
 
     init(mode: ItemEditorModel.Mode, onSave: @escaping (Entity) -> Void = { _ in }) {
@@ -34,14 +35,19 @@ struct ItemEditorView: View {
 
                 photosSection
 
-                if let barcode = model.barcode {
+                if model.isNew {
                     Section {
                         Button("Look Up Product", systemImage: "barcode.viewfinder") {
                             showProductSearch = true
                         }
-                        LabeledContent("Barcode", value: barcode)
+                        if let barcode = model.barcode {
+                            LabeledContent("Barcode", value: barcode)
+                        } else {
+                            TextField("Barcode", text: $lookupBarcode)
+                                .keyboardType(.numberPad)
+                        }
                     } footer: {
-                        Text("Search a connected product database to fill this item from its barcode.")
+                        Text("Enter or scan a barcode to fill this item from a product database.")
                     }
                 }
 
@@ -71,7 +77,7 @@ struct ItemEditorView: View {
                     Picker("Item Type", selection: $model.typeID) {
                         Text("None").tag(nil as UUID?)
                         ForEach(typeOptions) { type in
-                            Text(type.name).tag(type.id as UUID?)
+                            Label(type.name, systemImage: type.displayIcon).tag(type.id as UUID?)
                         }
                     }
                     NavigationLink {
@@ -155,10 +161,8 @@ struct ItemEditorView: View {
                 importFiles(result)
             }
             .sheet(isPresented: $showProductSearch) {
-                if let barcode = model.barcode {
-                    ProductSearchView(barcode: barcode) { product in
-                        model.apply(product)
-                    }
+                ProductSearchView(barcode: model.barcode ?? lookupBarcode) { product in
+                    model.apply(product)
                 }
             }
             .photosPicker(isPresented: $showLibraryPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)

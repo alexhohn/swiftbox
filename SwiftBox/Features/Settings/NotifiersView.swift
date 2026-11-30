@@ -14,18 +14,28 @@ struct NotifiersView: View {
     var body: some View {
         List {
             ForEach(notifiers) { notifier in
-                Button { editing = .edit(notifier) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(notifier.name).foregroundStyle(.primary)
-                            Spacer()
-                            if !notifier.isActive {
-                                Text("Inactive").font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Button { editing = .edit(notifier) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(notifier.name).foregroundStyle(.primary)
+                                if !notifier.isActive {
+                                    Text("Inactive").font(.caption).foregroundStyle(.secondary)
+                                }
                             }
+                            Text(notifier.url).font(.caption).foregroundStyle(.secondary)
+                                .lineLimit(2)
                         }
-                        Text(notifier.url).font(.caption).foregroundStyle(.secondary)
-                            .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    Button { Task { await test(notifier) } } label: {
+                        Image(systemName: "bell")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Test")
+                    .disabledWhenOffline()
                 }
                 .swipeActions {
                     Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = notifier }

@@ -112,6 +112,12 @@ public struct EntityType: Codable, Hashable, Sendable, Identifiable {
     public var defaultTemplateId: UUID?
     public var createdAt: Date
     public var updatedAt: Date
+
+    /// Homebox stores an empty string when no icon is set. The fallback keeps
+    /// locations and regular items visually distinct in every picker.
+    public var displayIcon: String {
+        icon.isEmpty ? (isLocation ? "folder" : "shippingbox") : icon
+    }
 }
 
 public struct Tag: Codable, Hashable, Sendable, Identifiable {

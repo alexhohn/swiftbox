@@ -14,7 +14,7 @@ struct EntityTypesView: View {
             ForEach(store.entityTypes) { type in
                 Button { editing = .edit(type) } label: {
                     HStack {
-                        Image(systemName: type.isLocation ? "folder" : "shippingbox")
+                        Image(systemName: type.displayIcon)
                             .foregroundStyle(.tint)
                             .frame(width: 24)
                         VStack(alignment: .leading) {
@@ -135,8 +135,19 @@ struct EntityTypeEditorView: View {
                 Section {
                     TextField("Name", text: $name).font(.headline)
                     Toggle("Is Location", isOn: $isLocation)
-                    TextField("Icon", text: $icon)
+                    NavigationLink {
+                        IconPickerView(selection: $icon)
+                    } label: {
+                        LabeledContent("Icon") {
+                            HStack(spacing: 6) {
+                                Image(systemName: icon.isEmpty ? "shippingbox" : icon)
+                                Text(icon.isEmpty ? "Default" : icon).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    TextField("SF Symbol Name", text: $icon)
                         .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 } header: {
                     Text("Item Type")
                 } footer: {
@@ -195,6 +206,58 @@ struct EntityTypeEditorView: View {
             } else {
                 onSaved()
                 dismiss()
+            }
+        }
+    }
+}
+
+/// A curated set of SF Symbols for item types. Any other symbol name can still
+/// be typed in the editor.
+private struct IconPickerView: View {
+    @Binding var selection: String
+    @Environment(\.dismiss) private var dismiss
+
+    private static let symbols = [
+        "shippingbox", "archivebox", "cube", "cube.transparent", "folder", "paperclip",
+        "wrench", "hammer", "wrench.and.screwdriver", "gearshape", "bolt", "scissors",
+        "paintbrush", "lightbulb", "battery.100", "plug", "key", "bell",
+        "house", "bed.double", "chair", "sofa", "car", "bicycle", "airplane",
+        "laptopcomputer", "desktopcomputer", "phone", "tv", "camera", "headphones",
+        "book", "doc", "photo", "music.note", "gamecontroller", "tshirt", "bag",
+        "tag", "qrcode", "barcode", "calendar", "star", "heart", "flag",
+    ]
+    private let columns = [GridItem(.adaptive(minimum: 64), spacing: 12)]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(Self.symbols, id: \.self) { symbol in
+                    Button {
+                        selection = symbol
+                        dismiss()
+                    } label: {
+                        VStack(spacing: 5) {
+                            Image(systemName: symbol).font(.title2)
+                            Text(symbol).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(selection == symbol ? Color.accentColor.opacity(0.15) : Color.clear)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(symbol)
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Choose Icon")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Default") { selection = "" }
             }
         }
     }
