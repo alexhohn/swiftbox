@@ -38,6 +38,102 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 
 **Données :** aucune collecte. Les données restent entre l'iPhone et le serveur de l'utilisateur.
 
+## App Store copy · Textes à coller
+
+Name / Nom : **SwiftBox** · Category / Catégorie : **Productivity / Productivité** · Age rating : **4+** (already set). No “What's New” text needed for the 1.0.0 initial release.
+
+### English
+
+Subtitle (26/30):
+```
+Inventory for your Homebox
+```
+
+Promotional text (142/170):
+```
+Your Homebox inventory, even offline. Scan labels and barcodes, print QR tags, track warranties and photos — all in sync with your own server.
+```
+
+Description (1277/4000):
+```
+SwiftBox is an iPhone client for Homebox, the free, open-source home inventory server you host yourself. There is no SwiftBox account and no cloud service: your data stays between your device and your server.
+
+BROWSE AND ORGANIZE
+• Items, locations and sub-locations, tags, custom fields, quantities and purchase details
+• Warranty tracking with an expiring-soon filter, maintenance history and bill of materials
+• Photos, documents and label printing (PNG/PDF, Quick Look)
+
+WORK FAST
+• Scan QR codes and barcodes to open an item or look up a product
+• Generate an item QR code on the device — no network needed
+• CSV import with preview, CSV export, item templates and duplication
+
+WORK OFFLINE
+• View cached items and locations without a connection
+• Quantity changes queued and synced automatically when the server returns
+• Multiple servers, multiple collections and a cache per account
+
+MORE
+• Statistics, purchase price history, collection members and invitations
+• Notifiers, backup and restore, profile and API keys
+• Demo mode: try everything with no server and no network request
+
+Privacy: the app collects nothing. The session token is stored in the iOS Keychain; the offline cache is excluded from backups and deleted on logout.
+
+Requires a Homebox server (v0.26+).
+```
+
+Keywords (87/100):
+```
+homebox,inventory,home,organizer,asset,barcode,qr,offline,selfhosted,label,warranty,csv
+```
+
+### Français
+
+Sous-titre (23/30) :
+```
+Inventaire pour Homebox
+```
+
+Texte promotionnel (167/170) :
+```
+Votre inventaire Homebox, même hors ligne. Scannez étiquettes et codes-barres, imprimez des QR, suivez garanties et photos — tout reste synchronisé avec votre serveur.
+```
+
+Description (1414/4000) :
+```
+SwiftBox est un client iPhone pour Homebox, le serveur d'inventaire domestique libre que vous hébergez vous-même. Il n'y a ni compte SwiftBox ni service cloud : vos données circulent uniquement entre votre iPhone et votre serveur.
+
+PARCOURIR ET ORGANISER
+• Objets, emplacements et sous-emplacements, étiquettes, champs personnalisés, quantités et détails d'achat
+• Suivi de la garantie avec filtre « bientôt expirée », historique de maintenance et nomenclature
+• Photos, documents et impression d'étiquettes (PNG/PDF, Quick Look)
+
+ALLER VITE
+• Scan des QR codes et codes-barres pour ouvrir un objet ou chercher un produit
+• QR code d'un objet généré sur l'appareil, sans réseau
+• Import CSV avec aperçu, export CSV, modèles d'objet et duplication
+
+HORS LIGNE
+• Consultation des objets et emplacements mis en cache sans connexion
+• Changements de quantité mis en attente puis synchronisés au retour du serveur
+• Plusieurs serveurs, plusieurs collections et un cache par compte
+
+ET AUSSI
+• Statistiques, historique du prix d'achat, membres et invitations de la collection
+• Notificateurs, sauvegarde et restauration, profil et clés API
+• Mode démo : tout essayer sans serveur et sans requête réseau
+
+Confidentialité : l'app ne collecte aucune donnée. Le jeton de session est dans le Trousseau d'iOS ; le cache hors ligne est exclu des sauvegardes et supprimé à la déconnexion.
+
+Nécessite un serveur Homebox (v0.26+).
+```
+
+Mots-clés (96/100) :
+```
+homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etiquette,garantie,csv
+```
+
 ## URLs to enter in App Store Connect
 
 - **Privacy Policy URL:** `https://alexhohn.github.io/swiftbox/privacy.html`
@@ -48,11 +144,12 @@ The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVA
 ## Checklist before submitting
 
 - [x] Apple Developer Team ID set in `project.yml` (`DEVELOPMENT_TEAM = X5WJECYYEE`)
-- [ ] Final bundle ID registered in App Store Connect (`app.swiftbox.ios`)
-- [ ] App Store Connect record: name "SwiftBox", category Productivity, age rating 4+
+- [x] Final bundle ID registered in App Store Connect (`app.swiftbox.ios`) — verified with the App Store Connect API
+- [x] App Store Connect record: name "SwiftBox", age rating 4+ — verified with the API
+- [ ] Category Productivity and the English/French app info localizations (not filled in yet)
 - [ ] Privacy "nutrition label": **Data Not Collected**
 - [x] Publish `docs/privacy.html` via GitHub Pages (live at the URL above)
-- [ ] Set the Support URL above
+- [ ] Set the Support URL above (the GitHub Issues page is live)
 - [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
 - [x] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project (stated in `README.md`)
