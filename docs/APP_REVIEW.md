@@ -34,14 +34,21 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 
 **Données :** aucune collecte. Les données restent entre l'iPhone et le serveur de l'utilisateur.
 
+## URLs to enter in App Store Connect
+
+- **Privacy Policy URL:** `https://alexhohn.github.io/homebox-ios/privacy.html`
+- **Support URL:** `https://github.com/alexhohn/homebox-ios/issues`
+
+The privacy page is ready in `docs/privacy.html` (same text as `docs/PRIVACY.md`). To publish it: repository Settings › Pages › *Deploy from a branch* › `main` / `/docs` › Save. Check that the URL loads before pasting it into App Store Connect.
+
 ## Checklist before submitting
 
-- [ ] Apple Developer Team ID set in `project.yml` (`DEVELOPMENT_TEAM`), then `xcodegen generate`
-- [ ] Final bundle ID registered (currently `app.swiftbox.ios`)
+- [x] Apple Developer Team ID set in `project.yml` (`DEVELOPMENT_TEAM = X5WJECYYEE`)
+- [ ] Final bundle ID registered in App Store Connect (`app.swiftbox.ios`)
 - [ ] App Store Connect record: name "SwiftBox", category Productivity, age rating 4+
 - [ ] Privacy "nutrition label": **Data Not Collected**
-- [ ] Privacy policy URL: `docs/PRIVACY.md` published (e.g. GitHub Pages)
-- [ ] Support URL (e.g. the GitHub repository's Issues page)
-- [ ] Screenshots: iPhone 6.9" and 6.5" (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
+- [ ] Publish `docs/privacy.html` via GitHub Pages, then set the Privacy Policy URL above
+- [ ] Set the Support URL above
+- [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
-- [ ] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project
+- [x] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project (stated in `README.md`)
