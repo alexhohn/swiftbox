@@ -171,6 +171,22 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     func updateTag(_ body: TagUpdate) async throws -> Tag { try await write { try await base.updateTag(body) } }
     func deleteTag(id: UUID) async throws { try await write { try await base.deleteTag(id: id) } }
 
+    func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
+        try await read(key: "maintenance-\(entityID.uuidString)-\(status.rawValue)") {
+            try await base.maintenance(entityID: entityID, status: status)
+        }
+    }
+    func allMaintenance(status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
+        try await read(key: "maintenance-all-\(status.rawValue)") { try await base.allMaintenance(status: status) }
+    }
+    func createMaintenance(entityID: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        try await write { try await base.createMaintenance(entityID: entityID, input) }
+    }
+    func updateMaintenance(id: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        try await write { try await base.updateMaintenance(id: id, input) }
+    }
+    func deleteMaintenance(id: UUID) async throws { try await write { try await base.deleteMaintenance(id: id) } }
+
     // MARK: Queued quantity changes
 
     /// Entity ID → quantity to send. Persisted, so a relaunch keeps it.

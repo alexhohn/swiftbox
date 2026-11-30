@@ -222,6 +222,16 @@
         }
       }
     },
+    "Add Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une maintenance"
+          }
+        }
+      }
+    },
     "Add Photo": {
       "localizations": {
         "fr": {
@@ -332,6 +342,16 @@
         }
       }
     },
+    "Cannot Load Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger la maintenance"
+          }
+        }
+      }
+    },
     "Cannot reach the server. Check your connection or the server address.": {
       "localizations": {
         "fr": {
@@ -388,6 +408,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté à %@ %@."
+          }
+        }
+      }
+    },
+    "Cost": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coût"
           }
         }
       }
@@ -472,6 +502,16 @@
         }
       }
     },
+    "Delete this maintenance?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette maintenance ?"
+          }
+        }
+      }
+    },
     "Delete this tag?": {
       "localizations": {
         "fr": {
@@ -542,6 +582,26 @@
         }
       }
     },
+    "Done Date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date de réalisation"
+          }
+        }
+      }
+    },
+    "Done on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait le %@"
+          }
+        }
+      }
+    },
     "Each field needs a name (values up to 500 characters).": {
       "localizations": {
         "fr": {
@@ -568,6 +628,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modifier l'objet"
+          }
+        }
+      }
+    },
+    "Edit Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la maintenance"
           }
         }
       }
@@ -805,6 +875,16 @@
         }
       }
     },
+    "Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenance"
+          }
+        }
+      }
+    },
     "Make Main Photo": {
       "localizations": {
         "fr": {
@@ -835,6 +915,16 @@
         }
       }
     },
+    "Mark as Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme fait"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "fr": {
@@ -861,6 +951,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouvel emplacement"
+          }
+        }
+      }
+    },
+    "New Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle maintenance"
           }
         }
       }
@@ -1015,6 +1115,16 @@
         }
       }
     },
+    "Nothing Planned": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de prévu"
+          }
+        }
+      }
+    },
     "Number": {
       "localizations": {
         "fr": {
@@ -1085,6 +1195,26 @@
         }
       }
     },
+    "Overdue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En retard"
+          }
+        }
+      }
+    },
+    "Overdue since %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En retard depuis le %@"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
@@ -1111,6 +1241,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Photos"
+          }
+        }
+      }
+    },
+    "Plan maintenance from an item's screen.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planifiez une maintenance depuis la fiche d'un objet."
+          }
+        }
+      }
+    },
+    "Planned Date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date prévue"
+          }
+        }
+      }
+    },
+    "Planned for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévu le %@"
           }
         }
       }
@@ -1335,6 +1495,16 @@
         }
       }
     },
+    "Set a planned date, a done date, or both.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez une date prévue, une date de réalisation, ou les deux."
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "fr": {
@@ -1434,6 +1604,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez + pour créer une étiquette."
+          }
+        }
+      }
+    },
+    "Task (e.g. Oil change)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâche (ex. vidange)"
           }
         }
       }
@@ -1688,6 +1868,26 @@
         }
       }
     },
+    "Upcoming": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À venir"
+          }
+        }
+      }
+    },
+    "Upcoming Maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenance à venir"
+          }
+        }
+      }
+    },
     "Value": {
       "localizations": {
         "fr": {
@@ -1834,6 +2034,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre session a expiré. Reconnectez-vous."
+          }
+        }
+      }
+    },
+    "·": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "·"
           }
         }
       }

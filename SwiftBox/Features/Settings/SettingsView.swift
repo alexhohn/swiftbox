@@ -65,6 +65,11 @@ struct SettingsView: View {
                     } label: {
                         Label("Tags", systemImage: "tag")
                     }
+                    NavigationLink {
+                        UpcomingMaintenanceView()
+                    } label: {
+                        Label("Upcoming Maintenance", systemImage: "wrench.and.screwdriver")
+                    }
                 }
                 Section {
                     if session.isDemo {
@@ -83,6 +88,7 @@ struct SettingsView: View {
             }
             .statusBanners()
             .navigationTitle("Settings")
+            .inventoryDestinations()
             .confirmationDialog("Log out of this server?", isPresented: $confirmLogout, titleVisibility: .visible) {
                 Button("Log Out", role: .destructive) { Task { await session.logout() } }
             }

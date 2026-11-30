@@ -155,6 +155,10 @@ struct ItemDetailView: View {
                 PurchaseWarrantySection(entity: entity, currency: store.currencyCode)
             }
 
+            if !entity.isLocation {
+                MaintenanceSection(entityID: entity.id)
+            }
+
             if !entity.description.isEmpty {
                 Section("Description") {
                     Text(entity.description)

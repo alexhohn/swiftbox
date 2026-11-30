@@ -93,6 +93,17 @@ final class MockInventoryAPI: InventoryAPI {
         ]
         let api = MockInventoryAPI(items: base.items + extras)
         api.items = base.items + extras
+        let today = CalendarDay.today()
+        if let mower = api.items.first(where: { $0.name == "Tondeuse" }) {
+            api.maintenanceLog[mower.id] = [
+                MaintenanceEntry(name: "Affûter la lame", cost: 25, scheduledDate: today.adding(days: 9)),
+                MaintenanceEntry(name: "Vidange", cost: 18.5, scheduledDate: today.adding(days: -40), completedDate: today.adding(days: -38)),
+            ]
+        }
+        if let bike = api.items.first(where: { $0.name == "Vélo de route" }) {
+            api.maintenanceLog[bike.id] = [MaintenanceEntry(name: "Révision annuelle", cost: 89, scheduledDate: today.adding(days: -3))]
+        }
+        api.maintenanceLog[Sample.drillID] = [MaintenanceEntry(name: "Changer les charbons", scheduledDate: today.adding(days: 60))]
         let photos: [String: (String, [UIColor])] = [
             "Perceuse sans fil": ("wrench.and.screwdriver.fill", [.systemTeal, .systemGreen]),
             "Boîte de vis 4×40": ("shippingbox.fill", [.systemOrange, .systemBrown]),
@@ -189,6 +200,55 @@ final class MockInventoryAPI: InventoryAPI {
         tagList[index].name = body.name
         tagList[index].color = body.color
         return try await respond(tagList[index])
+    }
+
+    /// Maintenance entries, by item.
+    var maintenanceLog: [UUID: [MaintenanceEntry]] = [:]
+
+    func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
+        let entries = (maintenanceLog[entityID] ?? []).filter { status == .both || $0.isCompleted == (status == .completed) }
+        return try await respond(entries)
+    }
+
+    func allMaintenance(status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
+        let entries = maintenanceLog.flatMap { itemID, log in
+            log.map { entry in
+                var entry = entry
+                entry.itemID = itemID
+                entry.itemName = items.first { $0.id == itemID }?.name
+                return entry
+            }
+        }
+        return try await respond(entries.filter { status == .both || $0.isCompleted == (status == .completed) })
+    }
+
+    func createMaintenance(entityID: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        if let error { throw error }
+        let entry = MaintenanceEntry(name: input.name, description: input.description, cost: input.cost,
+                                     scheduledDate: input.scheduledDate, completedDate: input.completedDate)
+        maintenanceLog[entityID, default: []].append(entry)
+        return try await respond(entry)
+    }
+
+    func updateMaintenance(id: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry {
+        if let error { throw error }
+        for (itemID, log) in maintenanceLog {
+            guard let index = log.firstIndex(where: { $0.id == id }) else { continue }
+            var entry = log[index]
+            entry.name = input.name
+            entry.description = input.description
+            entry.cost = input.cost
+            entry.scheduledDate = input.scheduledDate
+            entry.completedDate = input.completedDate
+            maintenanceLog[itemID]![index] = entry
+            return try await respond(entry)
+        }
+        throw HomeboxError.server(status: 404, message: "not found")
+    }
+
+    func deleteMaintenance(id: UUID) async throws {
+        if let error { throw error }
+        for itemID in maintenanceLog.keys { maintenanceLog[itemID]?.removeAll { $0.id == id } }
     }
 
     func deleteTag(id: UUID) async throws {

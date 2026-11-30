@@ -24,6 +24,11 @@ protocol InventoryAPI: AnyObject {
     func createTag(_ body: TagCreate) async throws -> Tag
     func updateTag(_ body: TagUpdate) async throws -> Tag
     func deleteTag(id: UUID) async throws
+    func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry]
+    func allMaintenance(status: MaintenanceStatus) async throws -> [MaintenanceEntry]
+    func createMaintenance(entityID: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry
+    func updateMaintenance(id: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry
+    func deleteMaintenance(id: UUID) async throws
     nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL
 }
 
