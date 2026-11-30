@@ -10,6 +10,7 @@ struct ItemEditorView: View {
 
     @State private var model: ItemEditorModel
     @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var showLibraryPicker = false
     @State private var showCamera = false
     @State private var fieldEditMode: EditMode = .inactive
     @State private var showFileImporter = false
@@ -122,6 +123,7 @@ struct ItemEditorView: View {
             .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
                 importFiles(result)
             }
+            .photosPicker(isPresented: $showLibraryPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)
             .confirmationDialog(
                 "Delete this attachment?",
                 isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
@@ -213,8 +215,8 @@ struct ItemEditorView: View {
                     Menu {
                         Button("Take Photo", systemImage: "camera") { showCamera = true }
                             .disabled(!CameraPicker.isAvailable)
-                        PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images) {
-                            Label("Choose from Library", systemImage: "photo.on.rectangle")
+                        Button("Choose from Library", systemImage: "photo.on.rectangle") {
+                            showLibraryPicker = true
                         }
                     } label: {
                         VStack(spacing: 6) {
