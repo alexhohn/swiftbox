@@ -4,8 +4,8 @@ import Testing
 
 /// Fixtures were captured from a real Homebox server (nightly, Nov 2026)
 /// seeded with fictitious data. Tokens are redacted.
-func fixture(_ name: String) throws -> Data {
-    let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+func fixture(_ name: String, ext: String = "json") throws -> Data {
+    let url = try #require(Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Fixtures"))
     return try Data(contentsOf: url)
 }
 

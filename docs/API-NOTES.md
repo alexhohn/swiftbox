@@ -33,3 +33,38 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 
 Pièces jointes : `imageId` = id de la photo principale, `thumbnailId` = id de sa miniature (WebP), présent seulement dans les listes, pas dans `GET /v1/entities/{id}`. L'objet `thumbnail` imbriqué dans `attachments[]` est une entité ent brute en **snake_case** (`created_at`, `mime_type`, `edges`), contrairement au reste de l'API ; HomeboxKit l'ignore.
+
+## Disposable test server
+
+`scripts/test-server.sh` builds the backend from a local clone of
+sysadminsmedia/homebox (`HOMEBOX_REPO`, default `~/Documents/Code/homebox`)
+and starts it on http://localhost:7799, in the background. SQLite database,
+uploads, API-key pepper and log live in `$HOMEBOX_REPO/.tmp-testserver`
+(excluded from git through `.git/info/exclude`). Register a throwaway account
+with `POST /api/v1/users/register`, then run the opt-in live tests:
+
+    HOMEBOX_IT_URL=http://localhost:7799 HOMEBOX_IT_USER=… HOMEBOX_IT_PASSWORD=… swift test --filter "Live server"
+
+They create items, maintenance entries and imported rows: never point them
+at a real server.
+
+## CSV import and export
+
+- `GET /v1/entities/export`: CSV with every entity, locations included (rows
+  with a `/location/…` URL). Columns `HB.*`.
+- `POST /v1/entities/import`: multipart field `csv`, answers 204 with no
+  counts. The separator is the first of `,` or tab found in the header line;
+  a one-column file is refused. Every row must be as wide as the header.
+  Locations (`HB.location`, `A / B`) and tags (`HB.tags` or `HB.labels`,
+  `;`-separated) are created when missing. A row whose `HB.import_ref` was
+  imported before updates that item instead of creating one.
+- The app checks the file on the device first (`CSVImportPreview`) and
+  compares `totalItems` from `GET /v1/groups/statistics` before and after.
+
+## Statistics
+
+- `GET /v1/groups/statistics`: `totalItems`, `totalLocations`, `totalTags`,
+  `totalItemPrice` (purchase price × quantity), `totalWithWarranty`.
+- `GET /v1/groups/statistics/locations` and `/tags`: `[{id, name, total}]`,
+  purchase price *not* multiplied by quantity, items counted under their
+  direct location only. Both answer `null` instead of `[]` when empty.

@@ -21,6 +21,10 @@ protocol InventoryAPI: AnyObject {
     func status() async throws -> APISummary
     func group() async throws -> HomeboxGroup
     func exportCSV() async throws -> Data
+    func importCSV(_ data: Data, filename: String) async throws
+    func statistics() async throws -> GroupStatistics
+    func locationTotals() async throws -> [OrganizerTotal]
+    func tagTotals() async throws -> [OrganizerTotal]
     func createTag(_ body: TagCreate) async throws -> Tag
     func updateTag(_ body: TagUpdate) async throws -> Tag
     func deleteTag(id: UUID) async throws

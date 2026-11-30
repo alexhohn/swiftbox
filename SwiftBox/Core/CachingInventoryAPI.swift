@@ -85,6 +85,18 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: "export-csv") { try await base.exportCSV() }
     }
 
+    func statistics() async throws -> GroupStatistics {
+        try await read(key: "statistics") { try await base.statistics() }
+    }
+
+    func locationTotals() async throws -> [OrganizerTotal] {
+        try await read(key: "statistics-locations") { try await base.locationTotals() }
+    }
+
+    func tagTotals() async throws -> [OrganizerTotal] {
+        try await read(key: "statistics-tags") { try await base.tagTotals() }
+    }
+
     func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?) {
         if let data = cache.image(attachmentID: attachmentID), connectivity.isOffline {
             return (data, nil)
@@ -170,6 +182,9 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     func createTag(_ body: TagCreate) async throws -> Tag { try await write { try await base.createTag(body) } }
     func updateTag(_ body: TagUpdate) async throws -> Tag { try await write { try await base.updateTag(body) } }
     func deleteTag(id: UUID) async throws { try await write { try await base.deleteTag(id: id) } }
+    func importCSV(_ data: Data, filename: String) async throws {
+        try await write { try await base.importCSV(data, filename: filename) }
+    }
 
     func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
         try await read(key: "maintenance-\(entityID.uuidString)-\(status.rawValue)") {

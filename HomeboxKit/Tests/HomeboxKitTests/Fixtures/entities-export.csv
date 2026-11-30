@@ -1,0 +1,13 @@
+HB.purchase_date,HB.warranty_expires,HB.sold_date,HB.import_ref,HB.parent_import_ref,HB.url,HB.name,HB.description,HB.notes,HB.purchase_from,HB.manufacturer,HB.model_number,HB.serial_number,HB.warranty_details,HB.sold_to,HB.sold_notes,HB.location,HB.tags,HB.asset_id,HB.quantity,HB.purchase_price,HB.sold_price,HB.archived,HB.insured,HB.lifetime_warranty
+,,,,,/location/0293b0bf-76cd-4f18-92c1-3c0fc5eab2a0,Living Room,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/88b6f0fa-3f8c-4af3-a2dd-09c9a7af9971,Garage,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/a8cfd8cc-09eb-42c3-87e5-7c4ca5300877,Kitchen,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/eb14c7ef-875b-417f-98bc-0fcf798c8740,Bedroom,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/62bfb913-8709-4207-9772-52d879350d84,Bathroom,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/1a8606d5-94be-4fa7-9e97-6f65e4c7313b,Office,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/4ec4718d-bcea-4b5f-8cf2-f7e15f0c8e23,Attic,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/location/6da89503-34e9-4918-ab1a-42f49611b004,Basement,,,,,,,,,,,,,1,0,0,false,false,false
+,,,,,/item/23bbb69c-ef24-4a00-bf38-29343628c765,Tondeuse test,,,,,,,,,,,,000-001,1,0,0,false,false,false
+,,,,,/location/2ad6e51a-debc-40fa-bcce-a9333eb0f9ac,Établi,,,,,,,,,,Garage,,,1,0,0,false,false,false
+,,,fx-1,,/item/efa9144b-6e36-47ff-8d31-56a876980887,Perceuse,"Sans fil, 18 V",,,,,,,,,Garage / Établi,Outils; Électrique,000-002,1,129.9,0,false,false,false
+,,,fx-2,,/item/ad23746b-00ea-4138-adf7-9f74f72b6126,Tournevis,,,,,,,,,,Garage,Outils,000-003,4,12,0,false,false,false

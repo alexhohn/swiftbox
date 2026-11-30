@@ -70,6 +70,11 @@ struct SettingsView: View {
                     } label: {
                         Label("Upcoming Maintenance", systemImage: "wrench.and.screwdriver")
                     }
+                    NavigationLink {
+                        CSVTransferView()
+                    } label: {
+                        Label("Import & Export", systemImage: "arrow.up.arrow.down.square")
+                    }
                 }
                 Section {
                     if session.isDemo {

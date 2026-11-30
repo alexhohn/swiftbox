@@ -187,6 +187,54 @@ final class MockInventoryAPI: InventoryAPI {
         return try await respond(Data((lines.joined(separator: "\r\n") + "\r\n").utf8))
     }
 
+    private(set) var imports: [String] = []
+
+    /// Validates like the server, then adds each named row as a root item.
+    func importCSV(_ data: Data, filename: String) async throws {
+        let preview: CSVImportPreview
+        do { preview = try CSVImportPreview.read(data) } catch {
+            throw HomeboxError.server(status: 500, message: "invalid CSV")
+        }
+        imports.append(filename)
+        for name in preview.names where !items.contains(where: { $0.name == name }) {
+            items.append(Entity.sample(name: name, quantity: 1))
+        }
+        try await respond(())
+    }
+
+    /// Same rules as the server: the total multiplies by quantity, the
+    /// per-location and per-tag values do not; items count under their
+    /// direct location.
+    func statistics() async throws -> GroupStatistics {
+        func countLocations(_ nodes: [TreeItem]) -> Int {
+            nodes.reduce(0) { $0 + ($1.type == "location" ? 1 + countLocations($1.children) : 0) }
+        }
+        return try await respond(GroupStatistics(
+            totalItems: items.count,
+            totalLocations: countLocations(treeItems),
+            totalTags: tagList.count,
+            totalItemPrice: items.reduce(0) { $0 + $1.purchasePrice * $1.quantity },
+            totalWithWarranty: items.filter { $0.lifetimeWarranty || $0.warrantyExpires != nil }.count
+        ))
+    }
+
+    func locationTotals() async throws -> [OrganizerTotal] {
+        let index = LocationIndex(tree: treeItems)
+        let totals = index.locationRows.map { row in
+            OrganizerTotal(id: row.id, name: row.name,
+                           total: items.filter { $0.parent?.id == row.id }.reduce(0) { $0 + $1.purchasePrice })
+        }
+        return try await respond(totals.filter { $0.total > 0 })
+    }
+
+    func tagTotals() async throws -> [OrganizerTotal] {
+        let totals = tagList.map { tag in
+            OrganizerTotal(id: tag.id, name: tag.name,
+                           total: items.filter { $0.tags.contains { $0.id == tag.id } }.reduce(0) { $0 + $1.purchasePrice })
+        }
+        return try await respond(totals.filter { $0.total > 0 })
+    }
+
     private(set) var deletedTags: [UUID] = []
 
     func createTag(_ body: TagCreate) async throws -> Tag {

@@ -2047,6 +2047,296 @@
           }
         }
       }
+    },
+    "%lld rows (items and locations)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lignes (objets et emplacements)"
+          }
+        }
+      }
+    },
+    "A CSV file made by your server, in the Homebox format: it can be opened in a spreadsheet or imported again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier CSV préparé par votre serveur, au format Homebox : il s’ouvre dans un tableur et peut être réimporté."
+          }
+        }
+      }
+    },
+    "Choose a CSV File…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un fichier CSV…"
+          }
+        }
+      }
+    },
+    "Export Inventory": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter l’inventaire"
+          }
+        }
+      }
+    },
+    "File": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier"
+          }
+        }
+      }
+    },
+    "For Example": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple"
+          }
+        }
+      }
+    },
+    "Homebox CSV format, with HB.name, HB.location, HB.tags… columns. Nothing is sent before you confirm.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format CSV de Homebox, avec les colonnes HB.name, HB.location, HB.tags… Rien n’est envoyé avant votre confirmation."
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer"
+          }
+        }
+      }
+    },
+    "Import %lld rows?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer %lld lignes ?"
+          }
+        }
+      }
+    },
+    "Import & Export": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import et export"
+          }
+        }
+      }
+    },
+    "Import finished": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import terminé"
+          }
+        }
+      }
+    },
+    "Import…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer…"
+          }
+        }
+      }
+    },
+    "Items are added to this collection, with any missing locations and tags. Rows with an import reference update the item imported with it before. This cannot be undone from the app.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les objets sont ajoutés à cette collection, avec les emplacements et étiquettes manquants. Les lignes avec une référence d’import mettent à jour l’objet importé auparavant avec cette référence. L’app ne peut pas annuler l’import."
+          }
+        }
+      }
+    },
+    "Items in Collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objets dans la collection"
+          }
+        }
+      }
+    },
+    "New Items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux objets"
+          }
+        }
+      }
+    },
+    "Ready to Import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt à importer"
+          }
+        }
+      }
+    },
+    "Result": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultat"
+          }
+        }
+      }
+    },
+    "Row %lld has %lld columns instead of %lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ligne %1$lld a %2$lld colonnes au lieu de %3$lld."
+          }
+        }
+      }
+    },
+    "Rows": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lignes"
+          }
+        }
+      }
+    },
+    "Rows Sent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lignes envoyées"
+          }
+        }
+      }
+    },
+    "Share %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager %@"
+          }
+        }
+      }
+    },
+    "The file could not be read.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le fichier."
+          }
+        }
+      }
+    },
+    "The other rows updated items imported before, or were locations.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les autres lignes ont mis à jour des objets déjà importés, ou décrivaient des emplacements."
+          }
+        }
+      }
+    },
+    "This file has column names but no items.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier contient les noms de colonnes, mais aucun objet."
+          }
+        }
+      }
+    },
+    "This file is empty or is not a text file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier est vide ou n’est pas un fichier texte."
+          }
+        }
+      }
+    },
+    "This is not a Homebox CSV: the HB.name column is missing. Start from an export of your inventory.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un CSV Homebox : la colonne HB.name manque. Partez d’un export de votre inventaire."
+          }
+        }
+      }
+    },
+    "With Import Reference": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec référence d’import"
+          }
+        }
+      }
+    },
+    "CSV Import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "CSV Export": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
     }
   }
 }

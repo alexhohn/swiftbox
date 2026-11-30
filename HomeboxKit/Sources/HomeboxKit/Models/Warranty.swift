@@ -114,7 +114,7 @@ public struct WarrantyRow: Hashable, Sendable, Identifiable {
 
 /// Minimal RFC 4180 reader (quoted fields, doubled quotes, CRLF, newlines in quotes).
 enum CSV {
-    static func parse(_ text: String) -> [[String]] {
+    static func parse(_ text: String, separator: Unicode.Scalar = ",") -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
         var field = ""
@@ -136,9 +136,9 @@ enum CSV {
                 }
                 continue
             }
+            if c == separator { row.append(field); field = ""; continue }
             switch c {
             case "\"": inQuotes = true
-            case ",": row.append(field); field = ""
             case "\r": continue
             case "\n":
                 row.append(field); field = ""

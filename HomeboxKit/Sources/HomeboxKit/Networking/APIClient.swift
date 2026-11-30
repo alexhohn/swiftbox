@@ -200,6 +200,43 @@ public final class APIClient: Sendable {
         return data
     }
 
+    /// `POST /v1/entities/import` (204): creates the items of a Homebox CSV,
+    /// with their locations and tags, or updates those whose `HB.import_ref`
+    /// was imported before. Multipart field `csv`. Check the file with
+    /// `CSVImportPreview.read` first: the server reports no counts.
+    public func importCSV(_ data: Data, filename: String = "import.csv") async throws {
+        let boundary = "SwiftBox-\(UUID().uuidString)"
+        let safeName = filename.replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\n", with: "")
+        var body = Data()
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"csv\"; filename=\"\(safeName)\"\r\nContent-Type: text/csv\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        var request = Request(method: "POST", path: "/v1/entities/import")
+        request.body = body
+        request.contentType = "multipart/form-data; boundary=\(boundary)"
+        let _: Empty = try await send(request)
+    }
+
+    // MARK: Statistics
+
+    /// `GET /v1/groups/statistics`.
+    public func statistics() async throws -> GroupStatistics {
+        try await send(.get("/v1/groups/statistics"))
+    }
+
+    /// `GET /v1/groups/statistics/locations`: value per location. The server
+    /// sends `null` instead of `[]` when there is nothing to count.
+    public func locationTotals() async throws -> [OrganizerTotal] {
+        let totals: [OrganizerTotal]? = try await send(.get("/v1/groups/statistics/locations"))
+        return totals ?? []
+    }
+
+    /// `GET /v1/groups/statistics/tags`: value per tag (`null` when empty).
+    public func tagTotals() async throws -> [OrganizerTotal] {
+        let totals: [OrganizerTotal]? = try await send(.get("/v1/groups/statistics/tags"))
+        return totals ?? []
+    }
+
     // MARK: Maintenance
 
     /// `GET /v1/entities/{id}/maintenance?status=…`.
