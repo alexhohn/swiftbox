@@ -10,7 +10,7 @@ struct AppStoreTests {
     @Test func infoPlist() {
         #expect(info("CFBundleDisplayName") as? String == "SwiftBox")
         #expect(info("CFBundleShortVersionString") as? String == "1.0.0")
-        #expect(info("CFBundleVersion") as? String == "8") // 1 to 7 were uploaded to TestFlight
+        #expect(info("CFBundleVersion") as? String == "9") // 1 to 8 were uploaded to TestFlight
         #expect(info("ITSAppUsesNonExemptEncryption") as? Bool == false)
         #expect(info("LSApplicationCategoryType") as? String == "public.app-category.productivity")
         #expect((info("NSCameraUsageDescription") as? String)?.isEmpty == false)

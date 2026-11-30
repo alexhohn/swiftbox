@@ -4247,6 +4247,16 @@
           }
         }
       }
+    },
+    "Could not generate the QR code.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de générer le code QR."
+          }
+        }
+      }
     }
   }
 }

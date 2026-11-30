@@ -17,6 +17,7 @@
 		1DD5403096397E263CE619DA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4A64D48280F28564C72D6038 /* Assets.xcassets */; };
 		22C8A3EA3E71B7B986E7B3FE /* AttachmentEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7A7710AF50515E54A9A83C /* AttachmentEditorTests.swift */; };
 		28CD673AE54FED939241C9B7 /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B09E4E6C21F0584C4D7CC54 /* Route.swift */; };
+		2BDE73AF6FAA6475627D41B9 /* QRCodeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB2D50283ABEFD09551B63D /* QRCodeImage.swift */; };
 		2C4F9351FF16AAD934FBBA5B /* ProfileSecurityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D9426A516F2FF8432591A8 /* ProfileSecurityView.swift */; };
 		337C2E11C18F3E5D0B2CC022 /* WarrantyPurchaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D44AD824B6011855BE748F /* WarrantyPurchaseTests.swift */; };
 		363886E7C5B2FAB6B5CB4F5D /* ItemEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B705B97F8F971673A9EE13F /* ItemEditorView.swift */; };
@@ -29,6 +30,7 @@
 		4E991E2D7CDACF308BE88E43 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */; };
 		4F1A54D4E422B3F52483D705 /* InventoryAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5009DC6C592694B7C0B5B029 /* InventoryAPI.swift */; };
 		4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */; };
+		503456562519C62D29129E40 /* QRCodeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */; };
 		526D9F6F463651433C7941D2 /* InventoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F00E29CD436F401BA39CFE /* InventoryStore.swift */; };
 		545A4D557521B682B6491136 /* LabelPrintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C21AE75BCC59DFB8E9C8BEE /* LabelPrintView.swift */; };
 		572E7DC48CF3CE3D31A95BD4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 16F3D1994BC482FCA2734970 /* Localizable.xcstrings */; };
@@ -57,6 +59,7 @@
 		A8FCD7DF21E7AEB9D65DBDDD /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B428FEAFC6E0FD18305679B8 /* SettingsView.swift */; };
 		AF106755024FF6CF2669210A /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA93870154BF8ED1F437D0B8 /* LoginView.swift */; };
 		B5D8C5780AAB6624280DB886 /* ViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */; };
+		B7FD8F501465080CD0EC1D1D /* QRCodeImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88DF9AD905C828E2BC42E286 /* QRCodeImageTests.swift */; };
 		BE0D37ADD7D43E4A18AC6822 /* LocationsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C409DA401BD8200E1ED64DF1 /* LocationsModel.swift */; };
 		C5438D21C4586914B6C6D78A /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25F3D322880061110EBD7AD /* Formatting.swift */; };
 		C60C55A098DE7016AEF55FB7 /* MaintenanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D17FCC27820733D29F9F3A /* MaintenanceModels.swift */; };
@@ -105,6 +108,7 @@
 		0DF5F2A3324ADD6DE5033A1F /* ItemEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorModel.swift; sourceTree = "<group>"; };
 		16F3D1994BC482FCA2734970 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		19D11FD30DEE85E125FC4216 /* LastLocationStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastLocationStore.swift; sourceTree = "<group>"; };
+		1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeUITests.swift; sourceTree = "<group>"; };
 		1CC17C3775D5B998D5F35B80 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1DC29AEC57819C3FA8686B10 /* SwiftBoxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftBoxApp.swift; sourceTree = "<group>"; };
 		1E1DB7D6C06A3ABD8D4AE742 /* ScanResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResolver.swift; sourceTree = "<group>"; };
@@ -136,6 +140,7 @@
 		72A80F14E9FE36BD83A223E9 /* ServerFeaturesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerFeaturesTests.swift; sourceTree = "<group>"; };
 		8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResolverTests.swift; sourceTree = "<group>"; };
 		848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		88DF9AD905C828E2BC42E286 /* QRCodeImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeImageTests.swift; sourceTree = "<group>"; };
 		8B09E4E6C21F0584C4D7CC54 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
 		8C21AE75BCC59DFB8E9C8BEE /* LabelPrintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelPrintView.swift; sourceTree = "<group>"; };
 		8D3736FB03E87645A1BAA758 /* TagManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagManagerView.swift; sourceTree = "<group>"; };
@@ -164,6 +169,7 @@
 		DFD7850273DDC42767228F18 /* MaintenanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceTests.swift; sourceTree = "<group>"; };
 		E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
 		E73944E455F30F076D1392DA /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		EDB2D50283ABEFD09551B63D /* QRCodeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeImage.swift; sourceTree = "<group>"; };
 		EFD846A821489AD8FE941492 /* NotifiersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifiersView.swift; sourceTree = "<group>"; };
 		F1CFCE0802460FB73EB4102B /* ErrorMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorMessages.swift; sourceTree = "<group>"; };
 		F1EE0F20BFEE39FE6B9A06C0 /* CollectionTemplateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionTemplateTests.swift; sourceTree = "<group>"; };
@@ -203,6 +209,7 @@
 		30311EBAD21BAE63EE52FA3D /* SwiftBoxUITests */ = {
 			isa = PBXGroup;
 			children = (
+				1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */,
 				CE74D97B3423A134E7067F8B /* SettingsAccountsUITests.swift */,
 			);
 			path = SwiftBoxUITests;
@@ -368,6 +375,7 @@
 				07D503785E93E1C43250EAD6 /* LabelTests.swift */,
 				DFD7850273DDC42767228F18 /* MaintenanceTests.swift */,
 				A6C04D61C3CE227C3951C28F /* OfflineTests.swift */,
+				88DF9AD905C828E2BC42E286 /* QRCodeImageTests.swift */,
 				8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */,
 				72A80F14E9FE36BD83A223E9 /* ServerFeaturesTests.swift */,
 				58E77F53C607BBD6EA203060 /* StatisticsTests.swift */,
@@ -408,6 +416,7 @@
 				45F00E29CD436F401BA39CFE /* InventoryStore.swift */,
 				19D11FD30DEE85E125FC4216 /* LastLocationStore.swift */,
 				39798FB3076ADE2822145CE1 /* OfflineCache.swift */,
+				EDB2D50283ABEFD09551B63D /* QRCodeImage.swift */,
 				8B09E4E6C21F0584C4D7CC54 /* Route.swift */,
 			);
 			path = Core;
@@ -578,6 +587,7 @@
 				C6BE7ED9EE0F5CDD0FE1AEDF /* LabelTests.swift in Sources */,
 				A33E12D749C27A813F8F9388 /* MaintenanceTests.swift in Sources */,
 				9FB9882A95EA052368500930 /* OfflineTests.swift in Sources */,
+				B7FD8F501465080CD0EC1D1D /* QRCodeImageTests.swift in Sources */,
 				4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */,
 				596114EE85E6B910A865D4E8 /* ServerFeaturesTests.swift in Sources */,
 				164A4DE51EBE198D10315D15 /* StatisticsTests.swift in Sources */,
@@ -629,6 +639,7 @@
 				6126F5A41311325472B358EA /* OfflineCache.swift in Sources */,
 				948E6A81A02757E04FCF870F /* ProductSearchView.swift in Sources */,
 				2C4F9351FF16AAD934FBBA5B /* ProfileSecurityView.swift in Sources */,
+				2BDE73AF6FAA6475627D41B9 /* QRCodeImage.swift in Sources */,
 				28CD673AE54FED939241C9B7 /* Route.swift in Sources */,
 				07E32DF5115E752D9EC01285 /* ScanResolver.swift in Sources */,
 				CC6B248EA3197FDE7540E3BD /* ScannerView.swift in Sources */,
@@ -646,6 +657,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				503456562519C62D29129E40 /* QRCodeUITests.swift in Sources */,
 				FE573DC7738F26FF1C5F5568 /* SettingsAccountsUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -701,7 +713,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = X5WJECYYEE;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -778,7 +790,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = X5WJECYYEE;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

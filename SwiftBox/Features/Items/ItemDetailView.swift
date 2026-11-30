@@ -54,9 +54,7 @@ struct ItemDetailView: View {
                         if supportsLabels {
                             Button("Label", systemImage: "tag") { showLabel = true }
                         }
-                        Button("QR Code", systemImage: "qrcode") {
-                            Task { await loadQRCode() }
-                        }
+                        Button("QR Code", systemImage: "qrcode") { loadQRCode() }
                         Divider()
                         Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
@@ -109,9 +107,12 @@ struct ItemDetailView: View {
                             .resizable()
                             .interpolation(.none)
                             .scaledToFit()
+                            .frame(maxWidth: .infinity, minHeight: 240)
                             .padding()
                             .background(.white)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary))
+                            .accessibilityIdentifier("item.qr.image")
                     }
                     Text("Scan this code with the Homebox app to open this item.")
                         .font(.footnote)
@@ -175,18 +176,14 @@ struct ItemDetailView: View {
         } message: { Text($0) }
     }
 
-    private func loadQRCode() async {
-        guard let entity = model.entity,
-              let server = session.serverURL else { return }
+    private func loadQRCode() {
+        guard let entity = model.entity else { return }
+        // Demo mode has no server URL; the code is still generated so the
+        // sheet can be tried without a Homebox installation.
+        let server = session.serverURL ?? URL(string: "https://homebox.local")!
         let link = server.appending(path: "item/\(entity.id.uuidString.lowercased())")
-        var data: Data?
-        let message = await session.run { data = try await $0.qrcode(data: link.absoluteString) }
-        if let message {
-            model.errorMessage = message
-            return
-        }
-        guard let data, let image = UIImage(data: data) else {
-            model.errorMessage = String(localized: "The server did not return a QR image.")
+        guard let image = QRCodeImage.make(from: link.absoluteString) else {
+            model.errorMessage = String(localized: "Could not generate the QR code.")
             return
         }
         qrImage = image
