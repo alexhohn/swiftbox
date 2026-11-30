@@ -4,7 +4,7 @@
 
 SwiftBox is a client for **Homebox**, a free, open-source home inventory server that people host themselves (on a NAS, a Raspberry Pi, a home server). The app has no backend of its own and no account with us: users connect to their own Homebox server with the account they created on it.
 
-**How to review without a server.** On the login screen, tap **"Try with Demo Data"** (at the bottom). The app opens with a sample inventory kept in memory. Everything can be tried: browsing items and locations, search, tags, item details, editing, quantities, custom fields, warranty filter. In demo mode the app makes no network request at all, and a "Demo mode" pill is shown above the tab bar. To leave it: Settings › Leave Demo Mode.
+**How to review without a server.** On the login screen, tap **"Try with Demo Data"** (at the bottom). The app opens with a sample inventory kept in memory. Everything can be tried: browsing items and locations, search, tags, item details, editing, quantities, custom fields, warranty filter, maintenance, CSV import/export, statistics, label printing, item templates, collection members and invitations, product lookup from a barcode and QR codes. In demo mode the app makes no network request at all, and a "Demo mode" pill is shown above the tab bar. To leave it: Settings › Leave Demo Mode.
 
 If you prefer a real server, Homebox runs in one command: `docker run -p 7745:7745 ghcr.io/sysadminsmedia/homebox:latest`, then create an account in the web interface at `http://<host>:7745` and use the same address in the app.
 
@@ -26,7 +26,7 @@ If you prefer a real server, Homebox runs in one command: `docker run -p 7745:77
 
 SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libre que chacun héberge chez soi. L'app n'a pas de serveur à nous ni de compte chez nous : l'utilisateur se connecte à son propre serveur Homebox.
 
-**Tester sans serveur :** sur l'écran de connexion, toucher **« Essayer avec des données de démo »**. L'app s'ouvre sur un inventaire fictif en mémoire, sans aucune requête réseau, avec une pastille « Mode démo ». Pour en sortir : Réglages › Quitter le mode démo.
+**Tester sans serveur :** sur l'écran de connexion, toucher **« Essayer avec des données de démo »**. L'app s'ouvre sur un inventaire fictif en mémoire, sans aucune requête réseau, avec une pastille « Mode démo ». Tout est essayable : objets et emplacements, recherche, étiquettes, fiche et édition d'objet, quantités, champs personnalisés, garantie, maintenance, import/export CSV, statistiques, impression d'étiquettes, modèles d'objet, membres et invitations, recherche de produit par code-barres et codes QR. Pour en sortir : Réglages › Quitter le mode démo.
 
 **Autorisations :** appareil photo (photos des objets, scan des étiquettes QR et des codes-barres, scan de documents), photothèque (ajout de photos existantes), réseau local (accès au serveur à la maison).
 
@@ -47,7 +47,7 @@ The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVA
 - [ ] Final bundle ID registered in App Store Connect (`app.swiftbox.ios`)
 - [ ] App Store Connect record: name "SwiftBox", category Productivity, age rating 4+
 - [ ] Privacy "nutrition label": **Data Not Collected**
-- [ ] Publish `docs/privacy.html` via GitHub Pages, then set the Privacy Policy URL above
+- [x] Publish `docs/privacy.html` via GitHub Pages (live at the URL above)
 - [ ] Set the Support URL above
 - [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
