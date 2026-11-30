@@ -35,10 +35,21 @@ struct ItemEditorView: View {
                     TextField("Name", text: $model.name)
                         .font(.headline)
                         .submitLabel(.done)
-                    Stepper(value: $model.quantity, in: 1...1_000_000) {
-                        LabeledContent("Quantity") {
-                            Text(model.quantity, format: .number).monospacedDigit()
+                    LabeledContent("Quantity") {
+                        HStack(spacing: 8) {
+                            TextField("Quantity", value: $model.quantity, format: .number.grouping(.never))
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 88)
+                                .monospacedDigit()
+                            Stepper("Quantity", value: $model.quantity, in: 1...1_000_000)
+                                .labelsHidden()
                         }
+                    }
+                } footer: {
+                    if !model.quantityIsValid {
+                        Text("Quantity must be between 1 and 1,000,000.")
                     }
                 }
 

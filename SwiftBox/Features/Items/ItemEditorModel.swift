@@ -148,10 +148,14 @@ final class ItemEditorModel {
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// The text field accepts digits only; the stepper already enforced this
+    /// range before the keypad was added.
+    var quantityIsValid: Bool { (1...1_000_000).contains(quantity) }
+
     var canSave: Bool {
         !trimmedName.isEmpty && trimmedName.count <= 255 && description.count <= 1000
             && fields.allSatisfy(\.isValid) && (purchasePrice ?? 0) >= 0
-            && purchaseFrom.count <= 255 && !isSaving
+            && purchaseFrom.count <= 255 && quantityIsValid && !isSaving
     }
 
     func addField(kind: CustomFieldValue.Kind = .text, today: CalendarDay = CalendarDay(date: .now)) {

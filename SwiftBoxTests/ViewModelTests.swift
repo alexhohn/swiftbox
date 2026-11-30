@@ -158,6 +158,33 @@ struct ItemEditorModelTests {
         #expect(model.trimmedName == "Tournevis")
     }
 
+    @Test func typedQuantityMustBeInRange() {
+        let model = ItemEditorModel(mode: .create(locationID: nil), lastLocation: isolatedDefaults())
+        model.name = "Vis"
+        #expect(model.quantityIsValid)
+        #expect(model.canSave)
+
+        model.quantity = 0
+        #expect(!model.quantityIsValid)
+        #expect(!model.canSave)
+
+        model.quantity = 1_000_001
+        #expect(!model.canSave)
+
+        model.quantity = 1_000_000
+        #expect(model.canSave)
+    }
+
+    @Test func typedQuantityIsSaved() async throws {
+        let api = MockInventoryAPI()
+        let model = ItemEditorModel(mode: .create(locationID: nil), lastLocation: isolatedDefaults())
+        model.name = "Vis"
+        model.quantity = 42
+        _ = try await model.save(api: api)
+        let body = try #require(api.created.first)
+        #expect(body.quantity == 42)
+    }
+
     @Test func createUploadsPhotosAndRemembersLocation() async throws {
         let api = MockInventoryAPI()
         let last = isolatedDefaults()
