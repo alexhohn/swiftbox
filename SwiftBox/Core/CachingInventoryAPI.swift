@@ -12,10 +12,16 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     let cache: OfflineCache
     let connectivity: ConnectivityModel
 
-    init(base: any InventoryAPI, cache: OfflineCache, connectivity: ConnectivityModel) {
+    /// How long to wait before retrying a queued change when the server was
+    /// unreachable (short in tests).
+    private let retryDelay: Duration
+    private var retryTask: Task<Void, Never>?
+
+    init(base: any InventoryAPI, cache: OfflineCache, connectivity: ConnectivityModel, retryDelay: Duration = .seconds(5)) {
         self.base = base
         self.cache = cache
         self.connectivity = connectivity
+        self.retryDelay = retryDelay
         pending = cache.load([UUID: Double].self, key: OfflineCache.pendingKey)?.value ?? [:]
         connectivity.pendingChanges = pending.count
     }
@@ -229,6 +235,8 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
 
     private func queue(quantity: Double, for id: UUID) -> Entity {
         pending[id] = quantity
+        cache.patchCachedLists(entityID: id, quantity: quantity)
+        scheduleRetry()
         guard var entity = cachedEntity(id: id) else {
             // Should not happen: the detail screen was loaded, so it is cached.
             pending[id] = nil
@@ -239,22 +247,43 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         return entity
     }
 
+    /// A server can become unreachable while the network path stays up (VPN,
+    /// Tailscale, sleeping server). Retry the queue until it is accepted, so
+    /// the user does not have to pull to refresh to trigger a request.
+    private func scheduleRetry() {
+        guard !pending.isEmpty, retryTask == nil else { return }
+        retryTask = Task { [weak self] in
+            defer { self?.retryTask = nil }
+            while let self, !self.pending.isEmpty, !Task.isCancelled {
+                try? await Task.sleep(for: self.retryDelay)
+                await self.flushPendingIfNeeded()
+            }
+        }
+    }
+
     /// Sends queued quantities. Kept in the queue on network errors; dropped
     /// when the server refuses (e.g. the item was deleted meanwhile).
     func flushPendingIfNeeded() async {
         guard !pending.isEmpty, !isFlushing else { return }
         isFlushing = true
         defer { isFlushing = false }
+        var sent = 0
         for (id, quantity) in pending {
             do {
                 let entity = try await base.patchEntity(EntityPatch(id: id, quantity: quantity))
                 cache.save(entity, key: OfflineCache.key(entity: id))
                 pending[id] = nil
+                sent += 1
             } catch let error as HomeboxError where error.isOffline {
+                scheduleRetry()
                 return
             } catch {
                 pending[id] = nil
             }
+        }
+        if sent > 0 {
+            connectivity.requestSucceeded()
+            connectivity.bumpInventoryRevision()
         }
     }
 }

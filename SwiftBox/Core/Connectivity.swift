@@ -14,6 +14,9 @@ final class ConnectivityModel {
     private(set) var lastSync: Date?
     /// Quantity changes waiting for the network.
     var pendingChanges = 0
+    /// Bumped when queued offline changes reach the server, so visible lists
+    /// and detail screens can reload without a manual refresh.
+    private(set) var inventoryRevision = 0
 
     /// Called when the network comes back (to replay queued changes).
     var onReconnect: (() -> Void)?
@@ -41,6 +44,8 @@ final class ConnectivityModel {
             onReconnect?()
         }
     }
+
+    func bumpInventoryRevision() { inventoryRevision += 1 }
 
     func requestSucceeded(at date: Date = .now) {
         let wasOffline = serverUnreachable

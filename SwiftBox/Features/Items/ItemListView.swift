@@ -9,6 +9,7 @@ struct ItemListView: View {
     @State private var rootFilter: UUID?
     @State private var tagFilter: UUID?
     @State private var warrantyFilter = false
+    @State private var search = ""
     @State private var path: [Route] = []
     @State private var showScanner = false
     @State private var isResolving = false
@@ -20,7 +21,7 @@ struct ItemListView: View {
                 if warrantyFilter {
                     ExpiringWarrantyList(isOn: $warrantyFilter)
                 } else {
-                    ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter) {
+                    ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter, search: $search) {
                         if !store.locations.roots.isEmpty {
                             LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
                         }
@@ -79,6 +80,12 @@ extension ItemListView {
             // Let the scanner sheet finish closing before presenting the editor.
             try? await Task.sleep(for: .milliseconds(400))
             presenter.present(.item(locationID: nil, barcode: barcode))
+        case .showMatches(let barcode):
+            rootFilter = nil
+            tagFilter = nil
+            warrantyFilter = false
+            search = barcode
+            scanMessage = String(localized: "Several items contain this barcode. Here are the matches.")
         case .message(let message):
             scanMessage = message
         case nil:
@@ -99,15 +106,19 @@ struct ItemsList<Header: View>: View {
     var locationScope: LocationScope
     /// Tag filter set from the chips or from a search suggestion.
     var tagFilter: Binding<UUID?> = .constant(nil)
+    /// Search shared with the parent (e.g. after a barcode scan).
+    var search: Binding<String>? = nil
     @ViewBuilder var header: () -> Header
 
     @Environment(SessionModel.self) private var session
     @Environment(InventoryStore.self) private var store
     @State private var model = ItemListModel()
-    @State private var search = ""
+    @State private var ownSearch = ""
+
+    private var activeSearch: Binding<String> { search ?? $ownSearch }
 
     private var filter: ItemListModel.Filter {
-        var filter = ItemListModel.Filter(search: search, itemTypeIDs: store.itemTypeIDs)
+        var filter = ItemListModel.Filter(search: activeSearch.wrappedValue, itemTypeIDs: store.itemTypeIDs)
         if let tag = tagFilter.wrappedValue { filter.tagIDs = [tag] }
         if case .subtree(let id) = locationScope {
             filter.locationIDs = store.locations.locationIDs(inSubtreeOf: id)
@@ -135,21 +146,21 @@ struct ItemsList<Header: View>: View {
         }
         .listStyle(.plain)
         .overlay { overlay }
-        .searchable(text: $search, prompt: "Search items")
+        .searchable(text: activeSearch, prompt: "Search items")
         .searchSuggestions {
             // The server already matches tag names in the search; these
             // suggestions turn a tag name into an exact tag filter.
-            ForEach(TagSearch.suggestions(for: search, in: store.tags)) { tag in
+            ForEach(TagSearch.suggestions(for: activeSearch.wrappedValue, in: store.tags)) { tag in
                 Button {
                     tagFilter.wrappedValue = tag.id
-                    search = ""
+                    activeSearch.wrappedValue = ""
                 } label: {
                     Label(tag.name, systemImage: "tag")
                 }
             }
         }
-        .task(id: TaskKey(filter: filter, revision: store.revision)) {
-            if !search.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
+        .task(id: TaskKey(filter: filter, revision: store.revision, inventory: session.connectivity.inventoryRevision)) {
+            if !activeSearch.wrappedValue.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             guard !Task.isCancelled else { return }
             await reload()
         }
@@ -162,6 +173,8 @@ struct ItemsList<Header: View>: View {
     private struct TaskKey: Equatable {
         var filter: ItemListModel.Filter
         var revision: Int
+        /// Bumped when queued offline quantities reach the server.
+        var inventory: Int
     }
 
     private func reload() async {
@@ -186,8 +199,8 @@ struct ItemsList<Header: View>: View {
                 }
             } else if !model.hasLoaded {
                 ProgressView()
-            } else if !search.isEmpty {
-                ContentUnavailableView.search(text: search)
+            } else if !activeSearch.wrappedValue.isEmpty {
+                ContentUnavailableView.search(text: activeSearch.wrappedValue)
             } else {
                 ContentUnavailableView(
                     "No Items",

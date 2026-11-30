@@ -122,6 +122,32 @@ struct OfflineTests {
         #expect(try await base.entity(id: Sample.drillID).quantity == 3)
     }
 
+    @Test func queuedQuantityReplaysAutomaticallyWhenServerReturns() async throws {
+        let cache = makeCache()
+        let connectivity = ConnectivityModel(monitorNetwork: false)
+        let base = MockInventoryAPI()
+        let api = CachingInventoryAPI(base: base, cache: cache, connectivity: connectivity, retryDelay: .milliseconds(10))
+        _ = try await api.entities(EntityQuery())
+        _ = try await api.entity(id: Sample.drillID)
+
+        base.error = offline
+        _ = try await api.patchEntity(EntityPatch(id: Sample.drillID, quantity: 4))
+        #expect(api.pending == [Sample.drillID: 4])
+        // A reload while still offline keeps the local quantity.
+        let offlineList = try await api.entities(EntityQuery())
+        #expect(offlineList.items.first { $0.id == Sample.drillID }?.quantity == 4)
+
+        base.error = nil
+        for _ in 0..<100 where !api.pending.isEmpty {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        // The first attempts failed while offline; the replay succeeded.
+        #expect(base.patches.count >= 2)
+        #expect(base.patches.last?.quantity == 4)
+        #expect(api.pending.isEmpty)
+        #expect(connectivity.inventoryRevision > 0)
+    }
+
     @Test func readsSendQueuedChangesFirst() async throws {
         let (api, base, connectivity) = make()
         _ = try await api.entity(id: Sample.drillID)

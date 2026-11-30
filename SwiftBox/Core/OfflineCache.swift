@@ -85,6 +85,22 @@ final class OfflineCache: @unchecked Sendable {
         lock.withLock { try? FileManager.default.removeItem(at: url(key)) }
     }
 
+    /// Keeps every cached item list in sync with a quantity changed offline,
+    /// so a reload before reconnecting does not show the old value again.
+    func patchCachedLists(entityID: UUID, quantity: Double) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "json" && file.deletingPathExtension().lastPathComponent.hasPrefix("items-") {
+            let key = file.deletingPathExtension().lastPathComponent
+            guard var result = load(EntityListResult.self, key: key)?.value else { continue }
+            var changed = false
+            for index in result.items.indices where result.items[index].id == entityID {
+                result.items[index].quantity = quantity
+                changed = true
+            }
+            if changed { save(result, key: key) }
+        }
+    }
+
     // MARK: Images
 
     private func imageURL(_ attachmentID: UUID) -> URL {

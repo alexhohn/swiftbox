@@ -58,6 +58,31 @@ struct ScanResolverTests {
         #expect(model.isNew)
     }
 
+    @Test func productBarcodeOpensTheMatchingItem() async throws {
+        let api = MockInventoryAPI()
+        api.items.append(Entity.sample(id: Sample.invoiceID, name: "3017620422003"))
+        #expect(try await resolve("3017620422003", api: api) == .open(.item(Sample.invoiceID)))
+    }
+
+    @Test func productBarcodeWithSeveralMatchesShowsTheResults() async throws {
+        let api = MockInventoryAPI()
+        api.items.append(Entity.sample(id: Sample.invoiceID, name: "3017620422003"))
+        api.items.append(Entity.sample(id: Sample.kitchenID, name: "3017620422003 spare"))
+        #expect(try await resolve("3017620422003", api: api) == .showMatches(barcode: "3017620422003"))
+    }
+
+    @Test func productBarcodeDoesNotOpenALocation() async throws {
+        let api = MockInventoryAPI()
+        api.items.append(Entity.sample(id: Sample.kitchenID, name: "3017620422003", type: Sample.locationType))
+        #expect(try await resolve("3017620422003", api: api) == .createItem(barcode: "3017620422003"))
+    }
+
+    @Test func barcodeLookupFailureStillProposesANewItem() async throws {
+        let api = MockInventoryAPI()
+        api.error = HomeboxError.transport("offline")
+        #expect(try await resolve("3017620422003", api: api) == .createItem(barcode: "3017620422003"))
+    }
+
     @Test func foreignAndUnknownCodes() async throws {
         guard case .message = try await resolve("https://www.example.com/promo") else { Issue.record("url"); return }
         guard case .message = try await resolve("bonjour") else { Issue.record("text"); return }

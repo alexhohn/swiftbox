@@ -1025,6 +1025,16 @@
         }
       }
     },
+    "Several items contain this barcode. Here are the matches.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plusieurs objets contiennent ce code-barres. Voici les résultats."
+          }
+        }
+      }
+    },
     "No Locations": {
       "localizations": {
         "fr": {

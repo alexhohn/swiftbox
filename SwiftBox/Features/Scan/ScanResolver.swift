@@ -5,6 +5,8 @@ import HomeboxKit
 enum ScanOutcome: Equatable {
     case open(Route)
     case createItem(barcode: String)
+    /// Several items contain the barcode: let the user pick from the results.
+    case showMatches(barcode: String)
     case message(String)
 }
 
@@ -29,6 +31,15 @@ enum ScanResolver {
             }
 
         case .product(let barcode):
+            // Homebox has no dedicated barcode field: an EAN can only point to
+            // an item if it was entered in a searched field (name, serial,
+            // model, notes or a custom field). A failed lookup must never
+            // prevent creating a new item.
+            if let result = try? await api.entities(EntityQuery(search: barcode)) {
+                let matches = result.items.filter { !$0.isLocation }
+                if matches.count == 1 { return .open(.item(matches[0].id)) }
+                if matches.count > 1 { return .showMatches(barcode: barcode) }
+            }
             return .createItem(barcode: barcode)
 
         case .unsupportedURL:

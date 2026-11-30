@@ -50,6 +50,11 @@ struct ItemDetailView: View {
         }
         .quickLookPreview($previewURL)
         .task { if model.entity == nil { await load() } }
+        .onChange(of: session.connectivity.inventoryRevision) { _, _ in
+            // A quantity saved offline has just reached the server.
+            guard !model.isSavingQuantity else { return }
+            Task { await load() }
+        }
         .refreshable { await load() }
         .alert(
             "Error",
