@@ -25,6 +25,13 @@ struct SettingsView: View {
                     if session.collections.count > 1 {
                         collectionSection
                     }
+                    Section("Collection") {
+                        NavigationLink {
+                            CollectionMembersView()
+                        } label: {
+                            Label("Members & Invitations", systemImage: "person.2")
+                        }
+                    }
                     Section("Server") {
                         if let url = session.serverURL {
                             LabeledContent("Address") {
@@ -68,6 +75,11 @@ struct SettingsView: View {
                     }
                 }
                 Section("Inventory") {
+                    NavigationLink {
+                        TemplatesView()
+                    } label: {
+                        Label("Item Templates", systemImage: "doc.text")
+                    }
                     NavigationLink {
                         TagManagerView()
                     } label: {

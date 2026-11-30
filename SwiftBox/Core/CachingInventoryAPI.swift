@@ -81,6 +81,22 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: OfflineCache.groupKey) { try await base.group() }
     }
 
+    func groupMembers() async throws -> [GroupMember] {
+        try await read(key: "group-members") { try await base.groupMembers() }
+    }
+
+    func groupInvitations() async throws -> [GroupInvitation] {
+        try await read(key: "group-invitations") { try await base.groupInvitations() }
+    }
+
+    func itemTemplates() async throws -> [EntityTemplateSummary] {
+        try await read(key: "item-templates") { try await base.itemTemplates() }
+    }
+
+    func itemTemplate(id: UUID) async throws -> EntityTemplate {
+        try await read(key: "item-template-\(id.uuidString)") { try await base.itemTemplate(id: id) }
+    }
+
     func entityPath(id: UUID) async throws -> [EntityPath] {
         try await read(key: "entity-path-\(id.uuidString)") { try await base.entityPath(id: id) }
     }
@@ -242,6 +258,28 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     func deleteTag(id: UUID) async throws { try await write { try await base.deleteTag(id: id) } }
     func importCSV(_ data: Data, filename: String) async throws {
         try await write { try await base.importCSV(data, filename: filename) }
+    }
+
+    func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation {
+        try await write { try await base.createGroupInvitation(body) }
+    }
+
+    func acceptGroupInvitation(token: String) async throws -> GroupInvitationAcceptance {
+        try await write { try await base.acceptGroupInvitation(token: token) }
+    }
+
+    func deleteGroupInvitation(id: UUID) async throws {
+        try await write { try await base.deleteGroupInvitation(id: id) }
+    }
+
+    func removeGroupMember(id: UUID) async throws {
+        try await write { try await base.removeGroupMember(id: id) }
+    }
+
+    func createItem(from templateID: UUID, creation: TemplateItemCreation) async throws -> Entity {
+        let entity = try await write { try await base.createItem(from: templateID, creation: creation) }
+        cache.save(entity, key: OfflineCache.key(entity: entity.id))
+        return entity
     }
 
     func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry] {

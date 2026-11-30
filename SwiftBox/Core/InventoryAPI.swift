@@ -25,6 +25,15 @@ protocol InventoryAPI: AnyObject {
     func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?)
     func status() async throws -> APISummary
     func group() async throws -> HomeboxGroup
+    func groupMembers() async throws -> [GroupMember]
+    func groupInvitations() async throws -> [GroupInvitation]
+    func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation
+    func acceptGroupInvitation(token: String) async throws -> GroupInvitationAcceptance
+    func deleteGroupInvitation(id: UUID) async throws
+    func removeGroupMember(id: UUID) async throws
+    func itemTemplates() async throws -> [EntityTemplateSummary]
+    func itemTemplate(id: UUID) async throws -> EntityTemplate
+    func createItem(from templateID: UUID, creation: TemplateItemCreation) async throws -> Entity
     func exportCSV() async throws -> Data
     func importCSV(_ data: Data, filename: String) async throws
     func statistics() async throws -> GroupStatistics

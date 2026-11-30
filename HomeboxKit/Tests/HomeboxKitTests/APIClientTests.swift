@@ -303,6 +303,95 @@ struct APIClientTests {
         #expect(request.url?.path() == "/api/v1/labelmaker/item/\(id.uuidString.lowercased())")
         #expect(request.value(forHTTPHeaderField: "Accept") == "image/png")
     }
+
+    @Test func groupMembersAndInvitationsUseTheExpectedRoutes() async throws {
+        let invitationID = UUID(uuidString: "9D8F2B27-14F1-4F5D-9E74-28365B5D48B7")!
+        let memberID = UUID(uuidString: "A716B5E5-D3BA-4258-9A19-C4CF18203E46")!
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/groups/members":
+                return .init(status: 200, body: Data(#"""
+                [{"id":"A716B5E5-D3BA-4258-9A19-C4CF18203E46","name":"Al","email":"al@example.com"}]
+                """#.utf8))
+            case "/api/v1/groups/invitations":
+                if request.httpMethod == "POST" {
+                    return .init(status: 201, body: Data(#"""
+                    {"id":"9D8F2B27-14F1-4F5D-9E74-28365B5D48B7","token":"secret-token",
+                     "expiresAt":"2026-12-01T00:00:00Z","uses":3}
+                    """#.utf8))
+                }
+                return .init(status: 200, body: Data("[]".utf8))
+            case "/api/v1/groups/invitations/secret-token":
+                return .init(status: 200, body: Data(#"""
+                {"id":"9D8F2B27-14F1-4F5D-9E74-28365B5D48B7","name":"Family"}
+                """#.utf8))
+            case "/api/v1/groups/invitations/\(invitationID.uuidString.lowercased())":
+                return .init(status: 204, body: Data())
+            case "/api/v1/groups/members/\(memberID.uuidString.lowercased())":
+                return .init(status: 204, body: Data())
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        let members = try await client.groupMembers()
+        #expect(members.first?.name == "Al")
+        let invitation = try await client.createGroupInvitation(GroupInvitationCreation(uses: 3))
+        #expect(invitation.token == "secret-token")
+        #expect(try await client.groupInvitations().isEmpty)
+        let accepted = try await client.acceptGroupInvitation(token: "secret-token")
+        #expect(accepted.name == "Family")
+        try await client.deleteGroupInvitation(id: invitationID)
+        try await client.removeGroupMember(id: memberID)
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let create = try #require(requests.first { $0.url?.path() == "/api/v1/groups/invitations" && $0.httpMethod == "POST" })
+        #expect(try JSONDecoder().decode(GroupInvitationCreation.self, from: #require(body(of: create))) == GroupInvitationCreation(uses: 3))
+        #expect(requests.first { $0.url?.path() == "/api/v1/groups/invitations/\(invitationID.uuidString.lowercased())" }?.httpMethod == "DELETE")
+        #expect(requests.first { $0.url?.path() == "/api/v1/groups/members/\(memberID.uuidString.lowercased())" }?.httpMethod == "DELETE")
+    }
+
+    @Test func itemTemplatesCreateItemsFromTheTemplateRoute() async throws {
+        let templateID = UUID(uuidString: "3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F")!
+        let locationID = UUID(uuidString: "B1F7B295-2E6D-4F0E-AB4C-72E6D38AAE6B")!
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/templates":
+                return .init(status: 200, body: Data(#"""
+                [{"id":"3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F","name":"Tool","description":"",
+                  "createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}]
+                """#.utf8))
+            case "/api/v1/templates/\(templateID.uuidString.lowercased())":
+                return .init(status: 200, body: Data(#"""
+                {"id":"3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F","name":"Tool","description":"A drill",
+                 "notes":"","defaultName":"Drill","defaultDescription":"Cordless","defaultManufacturer":"Bosch",
+                 "defaultModelNumber":"GBH","defaultQuantity":2,
+                 "defaultLocation":{"id":"B1F7B295-2E6D-4F0E-AB4C-72E6D38AAE6B","name":"Garage"},
+                 "defaultTags":[],"defaultWarrantyDetails":"","defaultInsured":false,
+                 "defaultLifetimeWarranty":false,"fields":[],"includePurchaseFields":false,
+                 "includeSoldFields":false,"includeWarrantyFields":false,
+                 "createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case "/api/v1/templates/\(templateID.uuidString.lowercased())/create-item":
+                return .init(status: 201, body: try! fixture("entity-item"))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        let templates = try await client.itemTemplates()
+        #expect(templates.first?.name == "Tool")
+        let template = try await client.itemTemplate(id: templateID)
+        #expect(template.defaultManufacturer == "Bosch")
+        #expect(template.defaultLocation?.name == "Garage")
+        let creation = TemplateItemCreation(name: "New drill", parentId: id, locationId: locationID)
+        _ = try await client.createItem(from: templateID, creation: creation)
+        let request = try #require(MockURLProtocol.lock.withLock { MockURLProtocol.requests.last })
+        #expect(request.url?.path() == "/api/v1/templates/\(templateID.uuidString.lowercased())/create-item")
+        #expect(try JSONDecoder().decode(TemplateItemCreation.self, from: #require(body(of: request))) == creation)
+    }
 }
 
 @Suite("Keychain")

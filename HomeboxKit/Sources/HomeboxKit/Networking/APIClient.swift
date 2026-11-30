@@ -200,6 +200,55 @@ public final class APIClient: Sendable {
         try await send(.get("/v1/groups"))
     }
 
+    // MARK: Groups and members
+
+    /// `GET /v1/groups/members`.
+    public func groupMembers() async throws -> [GroupMember] {
+        try await send(.get("/v1/groups/members"))
+    }
+
+    /// `POST /v1/groups/invitations`. The token is only returned once.
+    public func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation {
+        try await send(.post("/v1/groups/invitations", body: body))
+    }
+
+    /// `GET /v1/groups/invitations`.
+    public func groupInvitations() async throws -> [GroupInvitation] {
+        try await send(.get("/v1/groups/invitations"))
+    }
+
+    /// `POST /v1/groups/invitations/{id}` accepts an invitation by token.
+    public func acceptGroupInvitation(token: String) async throws -> GroupInvitationAcceptance {
+        try await send(.post("/v1/groups/invitations/\(token)", body: Optional<Empty>.none))
+    }
+
+    /// `DELETE /v1/groups/invitations/{id}` revokes an invitation.
+    public func deleteGroupInvitation(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/groups/invitations/\(id.uuidString.lowercased())"))
+    }
+
+    /// `DELETE /v1/groups/members/{userID}` removes a member from the current collection.
+    public func removeGroupMember(id userID: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/groups/members/\(userID.uuidString.lowercased())"))
+    }
+
+    // MARK: Item templates
+
+    /// `GET /v1/templates`.
+    public func itemTemplates() async throws -> [EntityTemplateSummary] {
+        try await send(.get("/v1/templates"))
+    }
+
+    /// `GET /v1/templates/{id}`.
+    public func itemTemplate(id: UUID) async throws -> EntityTemplate {
+        try await send(.get("/v1/templates/\(id.uuidString.lowercased())"))
+    }
+
+    /// `POST /v1/templates/{id}/create-item`.
+    public func createItem(from templateID: UUID, creation: TemplateItemCreation) async throws -> Entity {
+        try await send(.post("/v1/templates/\(templateID.uuidString.lowercased())/create-item", body: creation))
+    }
+
     /// `GET /v1/entities/export`: every item as CSV (includes warranty dates,
     /// which the list endpoint does not return).
     public func exportCSV() async throws -> Data {

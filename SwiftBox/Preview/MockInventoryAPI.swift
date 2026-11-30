@@ -17,6 +17,9 @@ final class MockInventoryAPI: InventoryAPI {
         static let invoiceID = UUID(uuidString: "5A1E0F2B-77C4-4D2B-9A55-0B1E7C3D9F10")!
         static let toolsTag = Tag.sample(name: "Outils", color: "#0F766E")
         static let warrantyTag = Tag.sample(name: "Sous garantie", color: "#B45309")
+        static let itemTemplateID = UUID(uuidString: "3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F")!
+        static let memberID = UUID(uuidString: "A716B5E5-D3BA-4258-9A19-C4CF18203E46")!
+        static let invitationID = UUID(uuidString: "9D8F2B27-14F1-4F5D-9E74-28365B5D48B7")!
     }
 
     var types: [EntityType] = [Sample.itemType, Sample.locationType]
@@ -34,6 +37,11 @@ final class MockInventoryAPI: InventoryAPI {
     private(set) var deletedEntities: [UUID] = []
     private(set) var duplicates: [(UUID, DuplicateOptions)] = []
     private(set) var labelRenders: [(UUID, LabelRenderRequest)] = []
+    private(set) var templateItemsCreated: [(UUID, TemplateItemCreation)] = []
+    private(set) var invitationCreations: [GroupInvitationCreation] = []
+    private(set) var acceptedInvitations: [String] = []
+    private(set) var removedMembers: [UUID] = []
+    private(set) var revokedInvitations: [UUID] = []
     private(set) var uploads: [(UUID, AttachmentUpload)] = []
     private(set) var queries: [EntityQuery] = []
 
@@ -257,6 +265,94 @@ final class MockInventoryAPI: InventoryAPI {
     var currency: String? = "CHF"
     func group() async throws -> HomeboxGroup {
         try await respond(HomeboxGroup(id: UUID(), name: "Maison", currency: currency))
+    }
+
+    // MARK: Members and invitations
+
+    private var memberList: [GroupMember] {
+        [decodeSample([
+            "id": Sample.memberID.uuidString, "name": "Al", "email": "al@example.com",
+        ])]
+    }
+
+    private var invitationList: [GroupInvitation] {
+        [decodeSample([
+            "id": Sample.invitationID.uuidString, "token": "demo-token",
+            "expiresAt": "2026-12-01T00:00:00Z", "uses": 3,
+        ])]
+    }
+
+    func groupMembers() async throws -> [GroupMember] { try await respond(memberList) }
+
+    func groupInvitations() async throws -> [GroupInvitation] { try await respond(invitationList) }
+
+    func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation {
+        invitationCreations.append(body)
+        let invitation: GroupInvitation = decodeSample([
+            "id": UUID().uuidString, "token": "new-token", "uses": body.uses,
+        ])
+        return try await respond(invitation)
+    }
+
+    func acceptGroupInvitation(token: String) async throws -> GroupInvitationAcceptance {
+        acceptedInvitations.append(token)
+        return try await respond(decodeSample([
+            "id": UUID().uuidString, "name": "Nouvelle collection",
+        ]) as GroupInvitationAcceptance)
+    }
+
+    func deleteGroupInvitation(id: UUID) async throws {
+        revokedInvitations.append(id)
+        try await respond(())
+    }
+
+    func removeGroupMember(id: UUID) async throws {
+        removedMembers.append(id)
+        try await respond(())
+    }
+
+    // MARK: Item templates
+
+    private var templateList: [EntityTemplateSummary] {
+        [decodeSample([
+            "id": Sample.itemTemplateID.uuidString, "name": "Perceuse",
+            "description": "Modèle pour les outils sans fil",
+        ])]
+    }
+
+    func itemTemplates() async throws -> [EntityTemplateSummary] { try await respond(templateList) }
+
+    func itemTemplate(id: UUID) async throws -> EntityTemplate {
+        guard id == Sample.itemTemplateID else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        let template: EntityTemplate = decodeSample([
+            "id": id.uuidString, "name": "Perceuse", "description": "Modèle pour les outils sans fil",
+            "notes": "Batteries incluses", "defaultName": "Perceuse sans fil",
+            "defaultDescription": "Outil sans fil", "defaultManufacturer": "Makita",
+            "defaultModelNumber": "18 V", "defaultQuantity": 1,
+            "defaultLocation": ["id": Sample.workbenchID.uuidString, "name": "Établi"],
+            "defaultTags": [["id": Sample.toolsTag.id.uuidString, "name": Sample.toolsTag.name]],
+            "defaultWarrantyDetails": "", "defaultInsured": false, "defaultLifetimeWarranty": false,
+            "fields": [], "includePurchaseFields": true, "includeSoldFields": false,
+            "includeWarrantyFields": true,
+        ])
+        return try await respond(template)
+    }
+
+    func createItem(from templateID: UUID, creation: TemplateItemCreation) async throws -> Entity {
+        templateItemsCreated.append((templateID, creation))
+        guard templateList.contains(where: { $0.id == templateID }) else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        let parent = items.first { $0.id == Sample.workbenchID }
+        var entity = Entity.sample(
+            name: creation.name, quantity: creation.quantity ?? 1, parent: parent,
+            tags: tagList.filter { creation.tagIds.contains($0.id) },
+            description: creation.description ?? ""
+        )
+        items.append(entity)
+        return try await respond(entity)
     }
 
     /// The same columns as `GET /v1/entities/export` (subset).
