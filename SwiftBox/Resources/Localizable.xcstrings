@@ -2337,6 +2337,136 @@
           }
         }
       }
+    },
+    "Statistics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiques"
+          }
+        }
+      }
+    },
+    "Total Value": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur totale"
+          }
+        }
+      }
+    },
+    "Value by Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur par emplacement"
+          }
+        }
+      }
+    },
+    "Value by Tag": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur par étiquette"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres"
+          }
+        }
+      }
+    },
+    "Cannot Load Statistics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les statistiques"
+          }
+        }
+      }
+    },
+    "No purchase price recorded in a location yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun prix d’achat saisi pour un objet rangé dans un emplacement."
+          }
+        }
+      }
+    },
+    "No purchase price recorded on a tagged item yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun prix d’achat saisi pour un objet étiqueté."
+          }
+        }
+      }
+    },
+    "Values are purchase prices. The total counts each unit; the charts count each item once, under the location it is directly in.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les valeurs sont les prix d’achat. Le total compte chaque exemplaire ; les graphiques comptent chaque objet une fois, dans l’emplacement où il est rangé directement."
+          }
+        }
+      }
+    },
+    "%lld item(s) under warranty": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item under warranty"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items under warranty"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objet sous garantie"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objets sous garantie"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

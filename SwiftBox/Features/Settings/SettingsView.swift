@@ -71,6 +71,11 @@ struct SettingsView: View {
                         Label("Upcoming Maintenance", systemImage: "wrench.and.screwdriver")
                     }
                     NavigationLink {
+                        StatisticsView()
+                    } label: {
+                        Label("Statistics", systemImage: "chart.bar.xaxis")
+                    }
+                    NavigationLink {
                         CSVTransferView()
                     } label: {
                         Label("Import & Export", systemImage: "arrow.up.arrow.down.square")

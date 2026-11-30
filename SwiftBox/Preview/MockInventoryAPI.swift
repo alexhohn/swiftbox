@@ -93,6 +93,14 @@ final class MockInventoryAPI: InventoryAPI {
         ]
         let api = MockInventoryAPI(items: base.items + extras)
         api.items = base.items + extras
+        // Purchase prices, so the statistics have something to show.
+        let prices: [String: Double] = [
+            "Robot pâtissier": 449, "Machine à café": 329, "Couteaux de chef": 65,
+            "Vélo de route": 1290, "Tondeuse": 380, "Niveau à bulle": 24.9, "Rallonge 10 m": 19.9,
+        ]
+        for index in api.items.indices {
+            if let price = prices[api.items[index].name] { api.items[index].purchasePrice = price }
+        }
         let today = CalendarDay.today()
         if let mower = api.items.first(where: { $0.name == "Tondeuse" }) {
             api.maintenanceLog[mower.id] = [
