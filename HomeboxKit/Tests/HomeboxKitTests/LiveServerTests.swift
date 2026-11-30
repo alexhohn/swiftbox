@@ -80,4 +80,32 @@ struct LiveServerTests {
 
         await #expect(throws: HomeboxError.self) { try await c.importCSV(Data("HB.name,HB.location\nVis\n".utf8)) }
     }
+
+    /// Collections: a second group, items created through `X-Tenant`
+    /// stay in it. The server adds the creator to the new group.
+    @Test func collectionsAreSeparate() async throws {
+        let c = try await client()
+        var groups = try await c.groups()
+        if groups.count < 2 {
+            struct NewGroup: Encodable { let name: String }
+            let _: HomeboxGroup = try await c.send(.json("POST", "/v1/groups", body: NewGroup(name: "Atelier (test)")))
+            groups = try await c.groups()
+        }
+        #expect(groups.count >= 2)
+        let user = try await c.currentUser()
+        let other = try #require(groups.first { $0.id != user.defaultGroupId })
+
+        let env = ProcessInfo.processInfo.environment
+        let auth = AuthService(store: InMemoryTokenStore())
+        try await auth.login(serverURL: try APIClient.normalizeServerURL(env["HOMEBOX_IT_URL"]!),
+                             username: env["HOMEBOX_IT_USER"] ?? "", password: env["HOMEBOX_IT_PASSWORD"] ?? "")
+        let scoped = try await auth.makeClient(tenantID: other.id)
+        #expect(try await scoped.group().id == other.id)
+        let name = "Objet de collection \(UUID().uuidString.prefix(6))"
+        let item = try await scoped.createEntity(EntityCreate(name: name))
+        #expect(try await scoped.entities(EntityQuery(search: name)).items.map(\.id) == [item.id])
+        #expect(try await c.entities(EntityQuery(search: name)).items.isEmpty)
+        // Photos of that collection are fetched with `tenant=` too.
+        #expect(scoped.attachmentURL(entityID: item.id, attachmentID: UUID(), attachmentToken: "x").absoluteString.contains("tenant="))
+    }
 }

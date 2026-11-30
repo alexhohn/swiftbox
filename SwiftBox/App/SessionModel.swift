@@ -24,6 +24,21 @@ final class SessionModel {
     let connectivity: ConnectivityModel
     /// Shown on the login screen after the session ended (e.g. expired).
     var loginMessage: String?
+    /// Server and login to prefill after a session expired.
+    private(set) var loginPrefill: (server: String, username: String)?
+
+    /// Saved accounts (several servers, or several logins on one server).
+    private(set) var accounts: [SavedAccount] = []
+    private(set) var activeAccountID: String?
+    var activeAccount: SavedAccount? { accounts.first { $0.id == activeAccountID } }
+    /// Collections (Homebox groups) of the active account; the picker shows
+    /// when there are several.
+    private(set) var collections: [HomeboxGroup] = []
+    /// The collection the inventory screens show.
+    private(set) var currentCollection: HomeboxGroup?
+    /// Changes on every account or collection switch: the main view is
+    /// rebuilt with an empty inventory.
+    private(set) var activationID = UUID()
 
     /// Short timeouts: an unreachable server should switch to the offline
     /// cache quickly, not after the 60 s default.
@@ -34,53 +49,156 @@ final class SessionModel {
         return URLSession(configuration: configuration)
     }()
 
-    private let auth: AuthService
-    private static let lastServerKey = "lastServerURL"
+    /// The active account's token.
+    private var auth: AuthService
+    private let accountStore: AccountStore
+    private let makeAuth: (String) -> AuthService
+    private var auths: [String: AuthService] = [:]
+    static let keychainService = "app.swiftbox.session"
 
+    /// - Parameters:
+    ///   - auth: one session for every account (tests and previews). By
+    ///     default each account has its own Keychain item.
+    ///   - makeAuth: the session of each account ID (tests).
     init(
-        auth: AuthService = AuthService(store: KeychainTokenStore(service: "app.swiftbox.session"), urlSession: SessionModel.urlSession),
+        auth: AuthService? = nil,
+        makeAuth: ((String) -> AuthService)? = nil,
+        accounts: AccountStore? = nil,
         connectivity: ConnectivityModel = ConnectivityModel()
     ) {
-        self.auth = auth
+        if let auth {
+            self.makeAuth = { _ in auth }
+        } else if let makeAuth {
+            self.makeAuth = makeAuth
+        } else {
+            self.makeAuth = { id in
+                AuthService(store: KeychainTokenStore(service: SessionModel.keychainService, account: id), urlSession: SessionModel.urlSession)
+            }
+        }
+        accountStore = accounts ?? AccountStore()
+        self.auth = self.makeAuth(accountStore.activeID ?? SavedAccount.legacyID)
         self.connectivity = connectivity
+        self.accounts = accountStore.accounts
+        self.activeAccountID = accountStore.activeID
         connectivity.onReconnect = { [weak self] in
             Task { await self?.cachingAPI?.flushPendingIfNeeded() }
         }
     }
 
-    var lastServerURL: String {
-        UserDefaults.standard.string(forKey: Self.lastServerKey) ?? ""
+    var lastServerURL: String { accountStore.lastServerURL }
+
+    private func authService(for id: String) -> AuthService {
+        if let auth = auths[id] { return auth }
+        let auth = makeAuth(id)
+        auths[id] = auth
+        return auth
+    }
+
+    private func syncAccounts() {
+        accounts = accountStore.accounts
+        activeAccountID = accountStore.activeID
     }
 
     func restore() async {
         guard state == .loading else { return }
-        guard await auth.isLoggedIn else {
+        await adoptLegacySessionIfNeeded()
+        guard let account = accountStore.active else {
             state = .loggedOut
+            return
+        }
+        await open(account)
+        if state == .loading { state = .loggedOut }
+    }
+
+    /// Before multi-server support the token was the Keychain item
+    /// `"default"`: list it as the first account.
+    private func adoptLegacySessionIfNeeded() async {
+        guard accountStore.accounts.isEmpty else { return }
+        let legacy = authService(for: SavedAccount.legacyID)
+        guard let stored = await legacy.currentSession else { return }
+        accountStore.save(SavedAccount(id: SavedAccount.legacyID, serverURL: stored.serverURL, username: ""))
+        accountStore.activate(SavedAccount.legacyID)
+        syncAccounts()
+    }
+
+    /// Opens a saved account: renews its token if needed, falls back to its
+    /// offline cache when the server cannot be reached, and goes to the
+    /// login screen (prefilled) when its session is over.
+    private func open(_ account: SavedAccount) async {
+        let auth = authService(for: account.id)
+        guard await auth.isLoggedIn else {
+            await sessionEnded(for: account, auth: auth)
             return
         }
         do {
             try await auth.refreshIfNeeded()
-            try await activate()
+            try await activate(account, auth: auth)
         } catch HomeboxError.unauthorized {
-            await auth.invalidate()
-            state = .loggedOut
+            await sessionEnded(for: account, auth: auth)
         } catch {
             // Offline or server unreachable: keep the session and show the cache.
-            try? await activate(fetchUser: false)
+            try? await activate(account, auth: auth, fetchUser: false)
             if let error = error as? HomeboxError, error.isOffline {
                 connectivity.requestFailedOffline(cachedAt: nil)
             }
         }
     }
 
-    func login(server: String, username: String, password: String) async throws {
-        let url = try APIClient.normalizeServerURL(server)
-        try await auth.login(serverURL: url, username: username, password: password)
-        UserDefaults.standard.set(url.absoluteString, forKey: Self.lastServerKey)
-        try await activate()
+    private func sessionEnded(for account: SavedAccount, auth: AuthService) async {
+        await auth.invalidate()
+        accountStore.activate(account.id)
+        syncAccounts()
+        self.auth = auth
+        resetSessionState()
+        loginPrefill = (account.serverURL.absoluteString, account.username)
+        if state != .loading {
+            loginMessage = String(localized: "Your session on \(account.serverLabel) has expired. Please log in again.")
+        }
+        state = .loggedOut
     }
 
-    /// Logs out on the server and deletes the token from the Keychain.
+    private func resetSessionState() {
+        cachingAPI = nil
+        client = nil
+        attachmentToken = nil
+        user = nil
+        serverURL = nil
+        collections = []
+        currentCollection = nil
+    }
+
+    /// Logs in and makes that account the active one. The same server and
+    /// login reuse their saved account; anything else adds one. On failure
+    /// the current session stays as it was.
+    func login(server: String, username: String, password: String) async throws {
+        let url = try APIClient.normalizeServerURL(server)
+        let id = accountStore.idForLogin(serverURL: url, username: username)
+        let newAuth = authService(for: id)
+        try await newAuth.login(serverURL: url, username: username, password: password)
+        accountStore.lastServerURL = url.absoluteString
+        var account = accountStore.account(id: id) ?? SavedAccount(id: id, serverURL: url, username: username)
+        account.serverURL = url
+        account.username = username
+        try await activate(account, auth: newAuth)
+    }
+
+    /// Switches to another saved account.
+    func switchAccount(to id: String) async {
+        guard id != activeAccountID || state != .loggedIn, let account = accountStore.account(id: id) else { return }
+        await open(account)
+    }
+
+    /// Shows another collection of the active account (`X-Tenant`).
+    func switchCollection(to group: HomeboxGroup) async throws {
+        guard var account = activeAccount, group.id != currentCollection?.id else { return }
+        // The default collection keeps `nil`, so its cache stays where it was.
+        account.tenantID = group.id == user?.defaultGroupId ? nil : group.id
+        account.tenantName = group.name
+        try await activate(account, auth: auth)
+    }
+
+    /// Logs out the active account (server, Keychain, cache) and opens the
+    /// next saved one, if any.
     func logout() async {
         if isDemo {
             // Leave the demo: nothing to tell the server, nothing stored.
@@ -89,13 +207,34 @@ final class SessionModel {
             state = .loggedOut
             return
         }
-        await auth.logout()
-        cachingAPI?.cache.clear()
-        cachingAPI = nil
-        client = nil
-        attachmentToken = nil
-        user = nil
-        state = .loggedOut
+        guard let account = activeAccount else {
+            await auth.logout()
+            resetSessionState()
+            state = .loggedOut
+            return
+        }
+        await remove(account)
+        resetSessionState()
+        loginPrefill = nil
+        if let next = accountStore.accounts.first {
+            await open(next)
+        } else {
+            state = .loggedOut
+        }
+    }
+
+    /// Logs out a saved account that is not the active one.
+    func removeAccount(id: String) async {
+        guard id != activeAccountID, let account = accountStore.account(id: id) else { return }
+        await remove(account)
+    }
+
+    private func remove(_ account: SavedAccount) async {
+        await authService(for: account.id).logout()
+        auths[account.id] = nil
+        OfflineCache.removeAll(for: account)
+        accountStore.remove(id: account.id)
+        syncAccounts()
     }
 
     /// Authenticated URL of an attachment (photo or thumbnail), for `AsyncImage`.
@@ -148,10 +287,8 @@ final class SessionModel {
         guard previewAPI == nil else { return }
         await auth.invalidate()
         loginMessage = String(localized: "Your session has expired. Please log in again.")
-        cachingAPI = nil
-        client = nil
-        attachmentToken = nil
-        user = nil
+        if let account = activeAccount { loginPrefill = (account.serverURL.absoluteString, account.username) }
+        resetSessionState()
         state = .loggedOut
     }
 
@@ -184,22 +321,58 @@ final class SessionModel {
         return model
     }
 
-    private func activate(fetchUser: Bool = true) async throws {
-        let client = try await auth.makeClient()
-        self.client = client
-        let stored = await auth.currentSession
-        serverURL = stored?.serverURL
-        attachmentToken = stored?.attachmentToken
-        let cache = OfflineCache.forServer(stored?.serverURL ?? client.baseURL)
-        cachingAPI = CachingInventoryAPI(base: client, cache: cache, connectivity: connectivity)
+    /// Builds the client and cache of an account (and collection), then
+    /// makes it the active one. Nothing changes if fetching the user fails.
+    private func activate(_ account: SavedAccount, auth: AuthService, fetchUser: Bool = true) async throws {
+        let client = try await auth.makeClient(tenantID: account.tenantID)
+        let cache = OfflineCache.forAccount(account)
+        let user: User?
         if fetchUser {
-            let user = try await client.currentUser()
-            self.user = user
-            cache.save(user, key: "user")
+            user = try await client.currentUser()
         } else {
             user = cache.load(User.self, key: "user")?.value
         }
+        let stored = await auth.currentSession
+
+        self.auth = auth
+        self.client = client
+        serverURL = stored?.serverURL ?? account.serverURL
+        attachmentToken = stored?.attachmentToken
+        cachingAPI = CachingInventoryAPI(base: client, cache: cache, connectivity: connectivity)
+        if fetchUser, let user { cache.save(user, key: "user") }
+        self.user = user
+
+        var account = account
+        account.name = user?.name ?? account.name
+        account.email = user?.email ?? account.email
+        accountStore.save(account)
+        accountStore.activate(account.id)
+        syncAccounts()
+
+        collections = cache.load([HomeboxGroup].self, key: OfflineCache.collectionsKey)?.value ?? []
+        currentCollection = cache.load(HomeboxGroup.self, key: OfflineCache.groupKey)?.value
         loginMessage = nil
+        loginPrefill = nil
+        activationID = UUID()
         state = .loggedIn
+        if fetchUser { await loadCollections() }
+    }
+
+    /// Lists the account's collections (cached for offline use).
+    func loadCollections() async {
+        guard let client, let cache = cachingAPI?.cache else { return }
+        if let groups = try? await client.groups() {
+            collections = groups.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            cache.save(collections, key: OfflineCache.collectionsKey)
+        }
+        if let group = try? await client.group() {
+            currentCollection = group
+            cache.save(group, key: OfflineCache.groupKey)
+            if var account = activeAccount, account.tenantName != group.name, account.tenantID != nil {
+                account.tenantName = group.name
+                accountStore.save(account)
+                syncAccounts()
+            }
+        }
     }
 }

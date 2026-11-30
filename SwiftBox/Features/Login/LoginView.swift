@@ -3,6 +3,9 @@ import SwiftUI
 
 struct LoginView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(\.dismiss) private var dismiss
+    /// Opened from Settings to add a server: shown in a sheet, no demo.
+    var isAddingAccount = false
 
     @State private var server = ""
     @State private var username = ""
@@ -65,7 +68,22 @@ struct LoginView: View {
                         .onSubmit(submit)
                 }
 
-                if let message = session.loginMessage, errorMessage == nil {
+                if !isAddingAccount, !otherAccounts.isEmpty {
+                    Section {
+                        ForEach(otherAccounts) { account in
+                            Button {
+                                Task { await session.switchAccount(to: account.id) }
+                            } label: {
+                                AccountLabel(account: account)
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                    } header: {
+                        Text("Saved Accounts")
+                    }
+                }
+
+                if !isAddingAccount, let message = session.loginMessage, errorMessage == nil {
                     Section {
                         Label(message, systemImage: "clock.badge.exclamationmark")
                             .foregroundStyle(.orange)
@@ -90,6 +108,7 @@ struct LoginView: View {
                     .disabled(!canSubmit)
                 }
 
+                if !isAddingAccount {
                 Section {
                     Button {
                         session.startDemo()
@@ -105,10 +124,30 @@ struct LoginView: View {
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
+                }
             }
-            .navigationTitle("SwiftBox")
-            .onAppear { if server.isEmpty { server = session.lastServerURL } }
+            .navigationTitle(isAddingAccount ? String(localized: "Add Account") : "SwiftBox")
+            .toolbar {
+                if isAddingAccount {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
+                }
+            }
+            .onAppear {
+                if !isAddingAccount, let prefill = session.loginPrefill {
+                    server = prefill.server
+                    username = prefill.username
+                } else if server.isEmpty, !isAddingAccount {
+                    server = session.lastServerURL
+                }
+            }
         }
+    }
+
+    /// Accounts still saved on this iPhone, other than the one being logged in.
+    private var otherAccounts: [SavedAccount] {
+        session.accounts.filter { $0.id != session.activeAccountID }
     }
 
     private func testConnection() {
@@ -129,12 +168,37 @@ struct LoginView: View {
             do {
                 try await session.login(server: server, username: username, password: password)
                 password = ""
+                if isAddingAccount { dismiss() }
             } catch HomeboxError.unauthorized {
                 errorMessage = String(localized: "Incorrect email or password.")
             } catch {
                 errorMessage = ErrorMessages.message(for: error)
             }
         }
+    }
+}
+
+/// "Marie · homebox.local:7745", with the collection when one was picked.
+struct AccountLabel: View {
+    let account: SavedAccount
+    var isActive = false
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(account.name ?? account.email ?? account.username)
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if isActive {
+                Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
+            }
+        }
+        .contentShape(.rect)
+    }
+
+    private var subtitle: String {
+        [account.serverLabel, account.tenantName].compactMap { $0 }.joined(separator: " · ")
     }
 }
 

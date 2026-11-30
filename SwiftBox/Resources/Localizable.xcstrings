@@ -2467,6 +2467,106 @@
           }
         }
       }
+    },
+    "The token and the offline copy for %@ are deleted from this iPhone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeton et la copie hors ligne de %@ sont supprimés de cet iPhone."
+          }
+        }
+      }
+    },
+    "Accounts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptes"
+          }
+        }
+      }
+    },
+    "Each account keeps its own sign-in and offline copy. Swipe to log out of one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque compte garde sa propre connexion et sa copie hors ligne. Balayez un compte pour vous en déconnecter."
+          }
+        }
+      }
+    },
+    "Add Account": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un compte"
+          }
+        }
+      }
+    },
+    "Your Homebox account belongs to several collections. Items, locations and tags shown in the app are those of the chosen one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte Homebox fait partie de plusieurs collections. L’app affiche les objets, emplacements et étiquettes de celle choisie."
+          }
+        }
+      }
+    },
+    "Saved Accounts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptes enregistrés"
+          }
+        }
+      }
+    },
+    "Collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
+          }
+        }
+      }
+    },
+    "Log out of this account?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter de ce compte ?"
+          }
+        }
+      }
+    },
+    "Add Account…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un compte…"
+          }
+        }
+      }
+    },
+    "Your session on %@ has expired. Please log in again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre session sur %@ a expiré. Reconnectez-vous."
+          }
+        }
+      }
     }
   }
 }

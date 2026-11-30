@@ -79,10 +79,11 @@ public actor AuthService {
         session = nil
     }
 
-    /// A client that reads the token from this service on every request.
-    public func makeClient() throws -> APIClient {
+    /// A client that reads the token from this service on every request,
+    /// scoped to a collection when `tenantID` is set.
+    public func makeClient(tenantID: UUID? = nil) throws -> APIClient {
         guard let serverURL = session?.serverURL else { throw HomeboxError.unauthorized(message: "Not logged in") }
-        return APIClient(serverURL: serverURL, session: urlSession) { [weak self] in
+        return APIClient(serverURL: serverURL, session: urlSession, tenantID: tenantID) { [weak self] in
             await self?.session?.token
         }
     }

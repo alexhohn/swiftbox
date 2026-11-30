@@ -7,6 +7,10 @@ struct SettingsView: View {
     @State private var confirmLogout = false
     @State private var testOutcome: ConnectionTest.Outcome?
     @State private var isTesting = false
+    @State private var showAddAccount = false
+    @State private var accountToRemove: SavedAccount?
+    @State private var isSwitching = false
+    @State private var switchError: String?
 
     var body: some View {
         NavigationStack {
@@ -17,6 +21,10 @@ struct SettingsView: View {
                     }
                 }
                 if !session.isDemo {
+                    accountsSection
+                    if session.collections.count > 1 {
+                        collectionSection
+                    }
                     Section("Server") {
                         if let url = session.serverURL {
                             LabeledContent("Address") {
@@ -102,12 +110,92 @@ struct SettingsView: View {
             .confirmationDialog("Log out of this server?", isPresented: $confirmLogout, titleVisibility: .visible) {
                 Button("Log Out", role: .destructive) { Task { await session.logout() } }
             }
+            .confirmationDialog(
+                "Log out of this account?",
+                isPresented: Binding(get: { accountToRemove != nil }, set: { if !$0 { accountToRemove = nil } }),
+                titleVisibility: .visible,
+                presenting: accountToRemove
+            ) { account in
+                Button("Log Out", role: .destructive) { Task { await session.removeAccount(id: account.id) } }
+            } message: { account in
+                Text("The token and the offline copy for \(account.serverLabel) are deleted from this iPhone.")
+            }
+            .sheet(isPresented: $showAddAccount) {
+                LoginView(isAddingAccount: true)
+            }
             .task {
                 guard serverVersion == nil, let api = session.api else { return }
                 if let status = try? await api.status() {
                     serverVersion = status.build.version
                 }
             }
+        }
+    }
+
+    // MARK: Accounts and collections
+
+    private var accountsSection: some View {
+        Section {
+            ForEach(session.accounts) { account in
+                let isActive = account.id == session.activeAccountID
+                Button {
+                    guard !isActive else { return }
+                    isSwitching = true
+                    Task {
+                        await session.switchAccount(to: account.id)
+                        isSwitching = false
+                    }
+                } label: {
+                    AccountLabel(account: account, isActive: isActive)
+                }
+                .foregroundStyle(.primary)
+                .disabled(isSwitching)
+                .swipeActions {
+                    if !isActive {
+                        Button("Log Out", role: .destructive) { accountToRemove = account }
+                    }
+                }
+            }
+            Button {
+                showAddAccount = true
+            } label: {
+                Label("Add Account…", systemImage: "plus.circle")
+            }
+        } header: {
+            Text("Accounts")
+        } footer: {
+            if session.accounts.count > 1 {
+                Text("Each account keeps its own sign-in and offline copy. Swipe to log out of one.")
+            }
+        }
+    }
+
+    private var collectionSection: some View {
+        Section {
+            Picker("Collection", selection: Binding(
+                get: { session.currentCollection?.id },
+                set: { id in
+                    guard let group = session.collections.first(where: { $0.id == id }) else { return }
+                    switchError = nil
+                    Task {
+                        do { try await session.switchCollection(to: group) } catch {
+                            switchError = await session.message(for: error)
+                        }
+                    }
+                }
+            )) {
+                ForEach(session.collections) { group in
+                    Text(group.name).tag(Optional(group.id))
+                }
+            }
+            .disabledWhenOffline()
+            if let switchError {
+                Label(switchError, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Collection")
+        } footer: {
+            Text("Your Homebox account belongs to several collections. Items, locations and tags shown in the app are those of the chosen one.")
         }
     }
 

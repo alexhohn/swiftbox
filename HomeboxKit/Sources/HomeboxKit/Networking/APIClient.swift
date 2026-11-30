@@ -98,6 +98,9 @@ public typealias TokenProvider = @Sendable () async -> String?
 /// Thin async/await client for the Homebox REST API (`/api/v1`).
 public final class APIClient: Sendable {
     public let baseURL: URL
+    /// Collection (Homebox group) sent as `X-Tenant` with every request.
+    /// `nil` uses the account's default collection.
+    public let tenantID: UUID?
     private let session: URLSession
     private let tokenProvider: TokenProvider
     private let decoder = HomeboxCoding.makeDecoder()
@@ -109,9 +112,11 @@ public final class APIClient: Sendable {
         serverURL: URL,
         session: URLSession = .shared,
         retryPolicy: RetryPolicy = RetryPolicy(),
+        tenantID: UUID? = nil,
         tokenProvider: @escaping TokenProvider = { nil }
     ) {
         self.baseURL = APIClient.apiBase(for: serverURL)
+        self.tenantID = tenantID
         self.session = session
         self.retryPolicy = retryPolicy
         self.tokenProvider = tokenProvider
@@ -182,6 +187,12 @@ public final class APIClient: Sendable {
 
     public func tree(withItems: Bool = false) async throws -> [TreeItem] {
         try await send(.get("/v1/entities/tree", query: withItems ? [URLQueryItem(name: "withItems", value: "true")] : []))
+    }
+
+    /// `GET /v1/groups/all`: every collection the user belongs to.
+    public func groups() async throws -> [HomeboxGroup] {
+        let groups: [HomeboxGroup]? = try await send(.get("/v1/groups/all"))
+        return groups ?? []
     }
 
     /// `GET /v1/groups`: the current collection (name, currency).
@@ -339,7 +350,8 @@ public final class APIClient: Sendable {
     /// (usable directly by `AsyncImage`, which cannot set headers).
     public func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL {
         url(for: "/v1/entities/\(entityID.uuidString.lowercased())/attachments/\(attachmentID.uuidString.lowercased())")
-            .appending(queryItems: [URLQueryItem(name: "access_token", value: attachmentToken)])
+            .appending(queryItems: [URLQueryItem(name: "access_token", value: attachmentToken)]
+                + (tenantID.map { [URLQueryItem(name: "tenant", value: $0.uuidString.lowercased())] } ?? []))
     }
 
     // MARK: Transport
@@ -382,6 +394,9 @@ public final class APIClient: Sendable {
         }
         if let token, !token.isEmpty {
             urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        if let tenantID {
+            urlRequest.setValue(tenantID.uuidString.lowercased(), forHTTPHeaderField: "X-Tenant")
         }
         return urlRequest
     }

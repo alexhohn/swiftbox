@@ -20,19 +20,50 @@ final class OfflineCache: @unchecked Sendable {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    /// `Application Support/SwiftBoxCache/<server>/`.
-    static func forServer(_ serverURL: URL) -> OfflineCache {
+    /// The offline cache of an account and collection:
+    /// `Application Support/SwiftBoxCache/accounts/<account>[/<collection>]/`.
+    /// The account from before multi-server support (`"default"`, default
+    /// collection) keeps its original `SwiftBoxCache/<server>/` folder, so
+    /// changes it queued offline survive the update.
+    static func forAccount(_ account: SavedAccount) -> OfflineCache {
+        if account.id == SavedAccount.legacyID, account.tenantID == nil {
+            return OfflineCache(directory: makeFolder(serverFolderName(account.serverURL)))
+        }
+        var parts = ["accounts", account.id]
+        if let tenant = account.tenantID { parts.append(tenant.uuidString.lowercased()) }
+        return OfflineCache(directory: makeFolder(parts))
+    }
+
+    /// Deletes every cache of an account (all its collections) on logout.
+    static func removeAll(for account: SavedAccount) {
+        if account.id == SavedAccount.legacyID {
+            try? FileManager.default.removeItem(at: folder(serverFolderName(account.serverURL)))
+        }
+        try? FileManager.default.removeItem(at: folder(["accounts", account.id]))
+    }
+
+    private static func serverFolderName(_ serverURL: URL) -> [String] {
+        [[serverURL.host() ?? "server", serverURL.port.map(String.init)].compactMap { $0 }.joined(separator: "_")]
+    }
+
+    private static func folder(_ parts: [String]) -> URL {
         let base = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true))
             ?? FileManager.default.temporaryDirectory
-        let name = [serverURL.host() ?? "server", serverURL.port.map(String.init)].compactMap { $0 }.joined(separator: "_")
         var folder = base.appending(path: "SwiftBoxCache", directoryHint: .isDirectory)
-            .appending(path: name.replacingOccurrences(of: "/", with: "_"), directoryHint: .isDirectory)
+        for part in parts {
+            folder = folder.appending(path: part.replacingOccurrences(of: "/", with: "_"), directoryHint: .isDirectory)
+        }
+        return folder
+    }
+
+    private static func makeFolder(_ parts: [String]) -> URL {
+        var folder = folder(parts)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // Not part of iCloud backups: it can always be downloaded again.
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? folder.setResourceValues(values)
-        return OfflineCache(directory: folder)
+        return folder
     }
 
     private func url(_ key: String) -> URL {
@@ -86,5 +117,5 @@ final class OfflineCache: @unchecked Sendable {
     }
 
     static func key(entity id: UUID) -> String { "entity-\(id.uuidString)" }
-    static let treeKey = "tree", tagsKey = "tags", typesKey = "types", groupKey = "group", pendingKey = "pending-quantities"
+    static let treeKey = "tree", tagsKey = "tags", typesKey = "types", groupKey = "group", pendingKey = "pending-quantities", collectionsKey = "collections"
 }

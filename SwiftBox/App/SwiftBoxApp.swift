@@ -32,7 +32,8 @@ struct RootView: View {
             case .loggedOut:
                 LoginView()
             case .loggedIn:
-                MainTabView()
+                // New account or collection: start from an empty inventory.
+                MainTabView().id(session.activationID)
             }
         }
         .task { await session.restore() }

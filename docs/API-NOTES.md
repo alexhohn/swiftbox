@@ -68,3 +68,19 @@ at a real server.
 - `GET /v1/groups/statistics/locations` and `/tags`: `[{id, name, total}]`,
   purchase price *not* multiplied by quantity, items counted under their
   direct location only. Both answer `null` instead of `[]` when empty.
+
+## Collections (X-Tenant)
+
+- `GET /v1/groups/all`: every collection (group) the user belongs to.
+- Any request can carry `X-Tenant: <group id>` (or `?tenant=` in the query,
+  used for attachment URLs). Without it the server uses the user's default
+  group. A group the user is not in is refused.
+- `POST /v1/groups {name}` creates a group and adds the creator to it.
+
+## Several accounts in the app
+
+Each saved account has its own Keychain item (`app.swiftbox.session`,
+account = its ID) and its own cache folder,
+`SwiftBoxCache/accounts/<id>[/<collection>]`. The account from before this
+change keeps the ID `default` and its old `SwiftBoxCache/<server>` folder for
+its default collection, so changes it queued offline are not lost.
