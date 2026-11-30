@@ -93,6 +93,34 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: "custom-field-values-\(field)") { try await base.customFieldValues(field: field) }
     }
 
+    func labelTemplates() async throws -> [LabelTemplateSummary] {
+        try await read(key: "label-templates") { try await base.labelTemplates() }
+    }
+
+    func labelPresets() async throws -> [LabelPreset] {
+        try await read(key: "label-presets") { try await base.labelPresets() }
+    }
+
+    func barcodeFormats() async throws -> [BarcodeFormatInfo] {
+        try await read(key: "barcode-formats") { try await base.barcodeFormats() }
+    }
+
+    func previewLabelTemplate(id: UUID) async throws -> Data {
+        try await read(key: "label-preview-\(id.uuidString)") { try await base.previewLabelTemplate(id: id) }
+    }
+
+    func renderLabelTemplate(id: UUID, _ request: LabelRenderRequest) async throws -> Data {
+        try await write { try await base.renderLabelTemplate(id: id, request) }
+    }
+
+    func labelImage(entityID: UUID) async throws -> Data {
+        try await read(key: "label-image-\(entityID.uuidString)") { try await base.labelImage(entityID: entityID) }
+    }
+
+    func labelImage(assetID: AssetID) async throws -> Data {
+        try await read(key: "label-image-asset-\(assetID.rawValue)") { try await base.labelImage(assetID: assetID) }
+    }
+
     func status() async throws -> APISummary {
         let summary = try await base.status()
         connectivity.requestSucceeded()

@@ -9,6 +9,8 @@ struct ItemDetailView: View {
     @State private var model: ItemDetailModel
     @State private var isEditing = false
     @State private var showDuplicate = false
+    @State private var showLabel = false
+    @State private var supportsLabels = false
     @State private var confirmDelete = false
     @State private var duplicateOptions = DuplicateOptions()
     @State private var previewURL: URL?
@@ -43,6 +45,9 @@ struct ItemDetailView: View {
                     Menu {
                         Button("Edit", systemImage: "pencil") { isEditing = true }
                         Button("Duplicate", systemImage: "doc.on.doc") { showDuplicate = true }
+                        if supportsLabels {
+                            Button("Label", systemImage: "tag") { showLabel = true }
+                        }
                         Divider()
                         Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: {
@@ -81,6 +86,11 @@ struct ItemDetailView: View {
                 }
             }
             .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $showLabel) {
+            if let entity = model.entity {
+                LabelPrintView(item: entity)
+            }
         }
         .confirmationDialog("Delete this item?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete() }
@@ -122,9 +132,17 @@ struct ItemDetailView: View {
     }
 
     private func load() async {
-        if let message = await session.run({ try await model.load(api: $0) }) {
-            model.errorMessage = message
+        let message = await session.run { api in
+            try await model.load(api: api)
+            if session.isDemo {
+                supportsLabels = true
+            } else if let status = try? await api.status() {
+                supportsLabels = status.labelPrinting ?? false
+            } else {
+                supportsLabels = false
+            }
         }
+        if let message { model.errorMessage = message }
     }
 
     private func changeQuantity(by delta: Double) {

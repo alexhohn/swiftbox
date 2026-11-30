@@ -38,6 +38,13 @@ protocol InventoryAPI: AnyObject {
     func createMaintenance(entityID: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry
     func updateMaintenance(id: UUID, _ input: MaintenanceInput) async throws -> MaintenanceEntry
     func deleteMaintenance(id: UUID) async throws
+    func labelTemplates() async throws -> [LabelTemplateSummary]
+    func labelPresets() async throws -> [LabelPreset]
+    func barcodeFormats() async throws -> [BarcodeFormatInfo]
+    func previewLabelTemplate(id: UUID) async throws -> Data
+    func renderLabelTemplate(id: UUID, _ request: LabelRenderRequest) async throws -> Data
+    func labelImage(entityID: UUID) async throws -> Data
+    func labelImage(assetID: AssetID) async throws -> Data
     nonisolated func attachmentURL(entityID: UUID, attachmentID: UUID, attachmentToken: String) -> URL
 }
 

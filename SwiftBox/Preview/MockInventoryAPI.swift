@@ -33,6 +33,7 @@ final class MockInventoryAPI: InventoryAPI {
     private(set) var patches: [EntityPatch] = []
     private(set) var deletedEntities: [UUID] = []
     private(set) var duplicates: [(UUID, DuplicateOptions)] = []
+    private(set) var labelRenders: [(UUID, LabelRenderRequest)] = []
     private(set) var uploads: [(UUID, AttachmentUpload)] = []
     private(set) var queries: [EntityQuery] = []
 
@@ -181,6 +182,77 @@ final class MockInventoryAPI: InventoryAPI {
     func tags() async throws -> [Tag] { try await respond(tagList) }
     func tree(withItems: Bool) async throws -> [TreeItem] { try await respond(treeItems) }
     func status() async throws -> APISummary { throw HomeboxError.transport("offline preview") }
+
+    // MARK: Labels
+
+    private var labelTemplateList: [LabelTemplateSummary] {
+        let date = "2026-11-29T14:55:54.912792+01:00"
+        return [decodeSample([
+            "id": "3F2B67E0-2B7C-4E73-9C4D-7C4D0E2B8B11", "name": "Étiquette 50 × 25",
+            "description": "Modèle de démonstration", "width": 50, "height": 25,
+            "preset": "brother_dk2205", "isShared": true, "isOwner": true,
+            "createdAt": date, "updatedAt": date,
+        ])]
+    }
+
+    func labelTemplates() async throws -> [LabelTemplateSummary] { try await respond(labelTemplateList) }
+
+    func labelPresets() async throws -> [LabelPreset] {
+        try await respond([
+            decodeSample([
+                "key": "brother_dk2205", "name": "DK-2205", "brand": "Brother",
+                "description": "Ruban continu 62 mm", "width": 62, "height": 100,
+                "continuous": true, "twoColor": false,
+            ]) as LabelPreset,
+        ])
+    }
+
+    func barcodeFormats() async throws -> [BarcodeFormatInfo] {
+        try await respond([
+            decodeSample([
+                "format": "qr", "name": "QR Code", "description": "Tout contenu",
+                "is2D": true, "maxLength": 0, "contentType": "any",
+            ]) as BarcodeFormatInfo,
+            decodeSample([
+                "format": "code128", "name": "Code 128", "description": "Codes courts",
+                "is2D": false, "maxLength": 0, "contentType": "alphanumeric",
+            ]) as BarcodeFormatInfo,
+        ])
+    }
+
+    func previewLabelTemplate(id: UUID) async throws -> Data {
+        guard let template = labelTemplateList.first(where: { $0.id == id }) else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        return try await respond(DemoLabels.png(title: template.name, subtitle: "Aperçu"))
+    }
+
+    func renderLabelTemplate(id: UUID, _ request: LabelRenderRequest) async throws -> Data {
+        labelRenders.append((id, request))
+        guard labelTemplateList.contains(where: { $0.id == id }) else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        let names = request.itemIds.compactMap { id in items.first { $0.id == id }?.name }
+        guard !names.isEmpty else { throw HomeboxError.server(status: 404, message: "not found") }
+        let title = names.joined(separator: " · ")
+        let data = request.format == .pdf ? DemoLabels.pdf(title: title) : DemoLabels.png(title: title)
+        return try await respond(data)
+    }
+
+    func labelImage(entityID: UUID) async throws -> Data {
+        guard let item = items.first(where: { $0.id == entityID }) else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        let location = item.location?.name ?? item.parent?.name ?? ""
+        return try await respond(DemoLabels.png(title: item.name, subtitle: location))
+    }
+
+    func labelImage(assetID: AssetID) async throws -> Data {
+        guard let item = items.first(where: { $0.assetId == assetID }) else {
+            throw HomeboxError.server(status: 404, message: "not found")
+        }
+        return try await respond(DemoLabels.png(title: item.name, subtitle: assetID.description))
+    }
 
     var currency: String? = "CHF"
     func group() async throws -> HomeboxGroup {
@@ -493,6 +565,46 @@ enum DemoPhotos {
             }
         }
         return image.jpegData(compressionQuality: 0.85)
+    }
+}
+
+/// Placeholder labels for the demo and previews: real PNG/PDF bytes, so the
+/// label screens behave exactly as they do with a server.
+enum DemoLabels {
+    static func png(title: String, subtitle: String = "") -> Data {
+        let size = CGSize(width: 600, height: 300)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            draw(title: title, subtitle: subtitle, in: CGRect(origin: .zero, size: size), context: context.cgContext)
+        }
+        return image.pngData() ?? Data()
+    }
+
+    static func pdf(title: String, subtitle: String = "") -> Data {
+        let bounds = CGRect(origin: .zero, size: CGSize(width: 300, height: 150))
+        return UIGraphicsPDFRenderer(bounds: bounds).pdfData { context in
+            context.beginPage()
+            draw(title: title, subtitle: subtitle, in: bounds, context: context.cgContext)
+        }
+    }
+
+    private static func draw(title: String, subtitle: String, in rect: CGRect, context: CGContext) {
+        UIColor.white.setFill()
+        context.fill(rect)
+        UIColor.label.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 8, height: rect.height))
+
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        let titleRect = CGRect(x: 16, y: rect.height * 0.25, width: rect.width - 32, height: rect.height * 0.3)
+        (title as NSString).draw(in: titleRect, withAttributes: [
+            .font: UIFont.boldSystemFont(ofSize: 28), .foregroundColor: UIColor.label, .paragraphStyle: style,
+        ])
+        if !subtitle.isEmpty {
+            let subtitleRect = CGRect(x: 16, y: rect.height * 0.58, width: rect.width - 32, height: rect.height * 0.2)
+            (subtitle as NSString).draw(in: subtitleRect, withAttributes: [
+                .font: UIFont.systemFont(ofSize: 18), .foregroundColor: UIColor.secondaryLabel, .paragraphStyle: style,
+            ])
+        }
     }
 }
 

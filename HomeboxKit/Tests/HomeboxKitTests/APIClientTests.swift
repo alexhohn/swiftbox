@@ -66,6 +66,7 @@ func body(of request: URLRequest) -> Data? {
 @Suite("APIClient & AuthService", .serialized)
 struct APIClientTests {
     let server = URL(string: "http://homebox.test:7745")!
+    let id = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
 
     @Test func loginStoresRawTokenAndAuthenticatesRequests() async throws {
         let session = MockURLProtocol.session { request in
@@ -223,6 +224,84 @@ struct APIClientTests {
         let valuesRequest = try #require(requests.last)
         let query = URLComponents(url: valuesRequest.url!, resolvingAgainstBaseURL: false)!.queryItems!
         #expect(query.contains(URLQueryItem(name: "field", value: "Tension")))
+    }
+
+    @Test func labelEndpointsDecodeTemplatesPresetsAndFormats() async throws {
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/label-templates":
+                return .init(status: 200, body: Data(#"""
+                [{"id":"3F2B67E0-2B7C-4E73-9C4D-7C4D0E2B8B11","name":"50 × 25",
+                  "description":"Brother","width":50,"height":25,"preset":"brother_dk2205",
+                  "isShared":true,"isOwner":false,
+                  "createdAt":"2026-11-29T14:55:54.912792+01:00",
+                  "updatedAt":"2026-11-29T14:55:54.915693+01:00"}]
+                """#.utf8))
+            case "/api/v1/label-templates/presets":
+                return .init(status: 200, body: Data(#"""
+                [{"key":"brother_dk2205","name":"DK-2205","brand":"Brother",
+                  "description":"Continuous tape","width":62,"height":100,
+                  "continuous":true,"twoColor":false}]
+                """#.utf8))
+            case "/api/v1/label-templates/barcode-formats":
+                return .init(status: 200, body: Data(#"""
+                [{"format":"qr","name":"QR Code","description":"Any content",
+                  "is2D":true,"maxLength":0,"contentType":"any"}]
+                """#.utf8))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        let templates = try await client.labelTemplates()
+        #expect(templates.count == 1)
+        #expect(templates.first?.name == "50 × 25")
+        #expect(templates.first?.isShared == true)
+        let presets = try await client.labelPresets()
+        #expect(presets.first?.key == "brother_dk2205")
+        let formats = try await client.barcodeFormats()
+        #expect(formats.first?.format == "qr")
+    }
+
+    @Test func labelPreviewAndRenderReturnBytes() async throws {
+        let templateID = UUID(uuidString: "3F2B67E0-2B7C-4E73-9C4D-7C4D0E2B8B11")!
+        let png = Data([0x89, 0x50, 0x4E, 0x47])
+        let pdf = Data("%PDF-1.4\n".utf8)
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/label-templates/\(templateID.uuidString.lowercased())/preview":
+                return .init(status: 200, contentType: "image/png", body: png)
+            case "/api/v1/label-templates/\(templateID.uuidString.lowercased())/render":
+                return .init(status: 200, contentType: "application/pdf", body: pdf)
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        #expect(try await client.previewLabelTemplate(id: templateID) == png)
+        let request = LabelRenderRequest(itemIds: [id], format: .pdf, pageSize: "A4", skipLabels: 2)
+        #expect(try await client.renderLabelTemplate(id: templateID, request) == pdf)
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let previewRequest = try #require(requests.first { $0.url?.path().hasSuffix("/preview") == true })
+        #expect(previewRequest.value(forHTTPHeaderField: "Accept") == "image/png")
+        let renderRequest = try #require(requests.first { $0.url?.path().hasSuffix("/render") == true })
+        #expect(renderRequest.value(forHTTPHeaderField: "Accept") == "application/pdf")
+        #expect(renderRequest.httpMethod == "POST")
+        let sent = try #require(body(of: renderRequest))
+        #expect(try JSONDecoder().decode(LabelRenderRequest.self, from: sent) == request)
+    }
+
+    @Test func legacyLabelImageUsesTheItemRoute() async throws {
+        let session = MockURLProtocol.session { _ in .init(status: 200, contentType: "image/png", body: Data("PNG".utf8)) }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        #expect(try await client.labelImage(entityID: id) == Data("PNG".utf8))
+        let request = try #require(MockURLProtocol.lock.withLock { MockURLProtocol.requests.last })
+        #expect(request.url?.path() == "/api/v1/labelmaker/item/\(id.uuidString.lowercased())")
+        #expect(request.value(forHTTPHeaderField: "Accept") == "image/png")
     }
 }
 

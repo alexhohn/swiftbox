@@ -379,6 +379,44 @@ public final class APIClient: Sendable {
                 + (tenantID.map { [URLQueryItem(name: "tenant", value: $0.uuidString.lowercased())] } ?? []))
     }
 
+    // MARK: Labels
+
+    public func labelTemplates() async throws -> [LabelTemplateSummary] {
+        try await send(.get("/v1/label-templates"))
+    }
+
+    public func labelPresets() async throws -> [LabelPreset] {
+        try await send(.get("/v1/label-templates/presets"))
+    }
+
+    public func barcodeFormats() async throws -> [BarcodeFormatInfo] {
+        try await send(.get("/v1/label-templates/barcode-formats"))
+    }
+
+    /// Preview of a saved template, as PNG bytes.
+    public func previewLabelTemplate(id: UUID) async throws -> Data {
+        try await sendData(.get("/v1/label-templates/\(id.uuidString.lowercased())/preview"), accept: "image/png")
+    }
+
+    /// Renders one or more items with a saved template. PNG or PDF bytes.
+    public func renderLabelTemplate(id: UUID, _ body: LabelRenderRequest) async throws -> Data {
+        try await sendData(
+            .json("POST", "/v1/label-templates/\(id.uuidString.lowercased())/render", body: body),
+            accept: body.format == .pdf ? "application/pdf" : "image/png"
+        )
+    }
+
+    /// Legacy server-side label generator for one item (no `print` parameter:
+    /// the server returns PNG data rather than sending it to a printer).
+    public func labelImage(entityID: UUID) async throws -> Data {
+        try await sendData(.get("/v1/labelmaker/item/\(entityID.uuidString.lowercased())"), accept: "image/png")
+    }
+
+    /// Legacy server-side label generator for an asset ID.
+    public func labelImage(assetID: AssetID) async throws -> Data {
+        try await sendData(.get("/v1/labelmaker/asset/\(assetID.description)"), accept: "image/png")
+    }
+
     // MARK: Transport
 
     struct Request {
@@ -488,6 +526,25 @@ public final class APIClient: Sendable {
             }
             throw HomeboxError.server(status: http.statusCode, message: errorBody?.error)
         }
+    }
+
+    /// Sends a request whose response is an image or a PDF, not JSON.
+    func sendData(_ request: Request, accept: String, authenticated: Bool = true) async throws -> Data {
+        let token = authenticated ? await tokenProvider() : nil
+        var urlRequest = makeURLRequest(request, token: token)
+        urlRequest.setValue(accept, forHTTPHeaderField: "Accept")
+        let (data, http) = try await perform(urlRequest)
+
+        guard (200..<300).contains(http.statusCode) else {
+            let contentType = http.value(forHTTPHeaderField: "Content-Type")
+            let isJSON = contentType?.lowercased().contains("json") ?? false
+            if !isJSON, http.url?.host() != urlRequest.url?.host() {
+                // A reverse proxy redirected us to an HTML login page.
+                throw HomeboxError.notHomeboxAPI(status: http.statusCode, contentType: contentType, finalURL: http.url)
+            }
+            throw httpError(http, data: data)
+        }
+        return data
     }
 }
 
