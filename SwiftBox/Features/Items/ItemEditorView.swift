@@ -68,6 +68,12 @@ struct ItemEditorView: View {
                 }
 
                 Section {
+                    Picker("Item Type", selection: $model.typeID) {
+                        Text("None").tag(nil as UUID?)
+                        ForEach(typeOptions) { type in
+                            Text(type.name).tag(type.id as UUID?)
+                        }
+                    }
                     NavigationLink {
                         LocationPickerView(selection: $model.locationID)
                     } label: {
@@ -263,6 +269,23 @@ struct ItemEditorView: View {
     private var tagSummary: String {
         let names = store.sortedTags.filter { model.tagIDs.contains($0.id) }.map(\.name)
         return names.isEmpty ? String(localized: "None") : names.formatted(.list(type: .and))
+    }
+
+    /// The type already on an edited item, even if the server no longer lists it.
+    private var currentType: EntityType? {
+        if case .edit(let entity) = model.mode { return entity.entityType }
+        return store.entityTypes.first { $0.id == model.typeID }
+    }
+
+    /// Item types only: locations are picked in the Location row instead.
+    /// A type deleted on the server stays selectable while editing so saving
+    /// does not silently erase it.
+    private var typeOptions: [EntityType] {
+        var options = store.entityTypes.filter { !$0.isLocation }
+        if let currentType, !options.contains(currentType) {
+            options.append(currentType)
+        }
+        return options
     }
 
     @ViewBuilder private var photosSection: some View {

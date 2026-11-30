@@ -253,8 +253,11 @@ public final class APIClient: Sendable {
 
     /// `GET /v1/products/search-from-barcode`: product drafts from the server's
     /// configured databases. An empty result means the lookup found nothing.
+    /// The handler reads `productEAN` (its Swagger comment says `data`, but the
+    /// `schema:` tag is authoritative). Homebox answers 204 when no provider
+    /// knows the barcode.
     public func productSearch(barcode: String) async throws -> [BarcodeProduct] {
-        try await send(.get("/v1/products/search-from-barcode", query: [URLQueryItem(name: "data", value: barcode)]))
+        try await send(.get("/v1/products/search-from-barcode", query: [URLQueryItem(name: "productEAN", value: barcode)]))
     }
 
     /// `GET /v1/qrcode?data=…`: a JPEG encoding of any text (a Homebox item URL
@@ -654,6 +657,12 @@ public final class APIClient: Sendable {
         switch http.statusCode {
         case 200..<300:
             if T.self == Empty.self { return Empty() as! T }
+            // Homebox answers 204 with no body when a list is empty (e.g. a
+            // barcode no provider knows). Decoding `[]` succeeds only for
+            // array responses, so this stays generic.
+            if data.isEmpty, let empty = try? decoder.decode(T.self, from: Data("[]".utf8)) {
+                return empty
+            }
             guard isJSON else {
                 throw HomeboxError.notHomeboxAPI(status: http.statusCode, contentType: contentType, finalURL: http.url)
             }

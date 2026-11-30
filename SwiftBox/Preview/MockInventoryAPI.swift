@@ -59,6 +59,7 @@ final class MockInventoryAPI: InventoryAPI {
     private(set) var testedNotifierURLs: [String] = []
     private(set) var zipImports: [String] = []
     private(set) var exportsDeleted: [UUID] = []
+    var submittedExportJobs: [CollectionExport] = []
 
     init(items: [Entity]? = nil) {
         let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
@@ -455,7 +456,7 @@ final class MockInventoryAPI: InventoryAPI {
     }
 
     private var exportJobs: [CollectionExport] {
-        [decodeSample([
+        submittedExportJobs + [decodeSample([
             "id": Sample.exportJobID.uuidString, "kind": "export", "status": "completed", "progress": 100,
             "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
         ])]
@@ -468,6 +469,7 @@ final class MockInventoryAPI: InventoryAPI {
             "id": UUID().uuidString, "kind": "export", "status": "pending", "progress": 0,
             "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
         ])
+        submittedExportJobs.insert(job, at: 0)
         return try await respond(job)
     }
 
@@ -475,11 +477,21 @@ final class MockInventoryAPI: InventoryAPI {
         guard let job = exportJobs.first(where: { $0.id == id }) else {
             throw HomeboxError.server(status: 404, message: nil)
         }
-        return try await respond(job)
+        // The demo has no real worker: finish submitted jobs on the first poll.
+        var finished = job
+        if !finished.isFinished {
+            finished.status = "completed"
+            finished.progress = 100
+            if let index = submittedExportJobs.firstIndex(where: { $0.id == id }) {
+                submittedExportJobs[index] = finished
+            }
+        }
+        return try await respond(finished)
     }
 
     func deleteCollectionExport(id: UUID) async throws {
         exportsDeleted.append(id)
+        submittedExportJobs.removeAll { $0.id == id }
         try await respond(())
     }
 
@@ -493,6 +505,7 @@ final class MockInventoryAPI: InventoryAPI {
             "id": UUID().uuidString, "kind": "import", "status": "pending", "progress": 0,
             "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
         ])
+        submittedExportJobs.insert(job, at: 0)
         return try await respond(job)
     }
 

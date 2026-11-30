@@ -416,8 +416,14 @@ struct APIClientTests {
         let qr = try await client.qrcode(data: "http://homebox.test:7745/item/\(id.uuidString)")
         #expect(qr.starts(with: Data([0xFF, 0xD8, 0xFF])))
         let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
-        #expect(requests.first?.url?.query() == "data=3600522058124")
+        #expect(requests.first?.url?.query() == "productEAN=3600522058124")
         #expect(requests.last?.value(forHTTPHeaderField: "Accept") == "image/jpeg")
+    }
+
+    @Test func anUnknownBarcodeIsAnEmptyListNotAnError() async throws {
+        let session = MockURLProtocol.session { _ in .init(status: 204, body: Data()) }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+        #expect(try await client.productSearch(barcode: "0000000000000").isEmpty)
     }
 
     @Test func entityTypesNotifiersAndExportsUseTheDocumentedRoutes() async throws {

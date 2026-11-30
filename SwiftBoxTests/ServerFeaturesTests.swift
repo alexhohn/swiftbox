@@ -64,6 +64,15 @@ struct ServerFeaturesTests {
         #expect(api.exportsDeleted == [started.id])
     }
 
+    @Test func aSubmittedExportJobAppearsOnceAndFinishesOnPolling() async throws {
+        let api = MockInventoryAPI()
+        #expect(try await api.collectionExports().count == 1)
+        let job = try await api.startCollectionExport()
+        #expect(try await api.collectionExports().count == 2)
+        #expect(try await api.collectionExport(id: job.id).isFinished)
+        #expect(try await api.collectionExports().count == 2)
+    }
+
     @Test func settingsReadsAreCachedAndWritesNeedTheNetwork() async throws {
         let base = MockInventoryAPI()
         let connectivity = ConnectivityModel(monitorNetwork: false)
@@ -84,6 +93,23 @@ struct ServerFeaturesTests {
             _ = try await api.startCollectionExport()
         }
         #expect(base.notifierCreations.isEmpty)
+    }
+
+    @Test func itemEditorSendsTheSelectedTypeOnCreateAndEdit() async throws {
+        let api = MockInventoryAPI()
+        let created = ItemEditorModel(mode: .create(locationID: nil))
+        created.name = "Câble USB"
+        created.typeID = Sample.consumableTypeID
+        _ = try await created.save(api: api)
+        #expect(api.created.last?.entityTypeId == Sample.consumableTypeID)
+
+        let item = try #require(api.items.first { $0.id == Sample.drillID })
+        let editing = ItemEditorModel(mode: .edit(item))
+        #expect(editing.typeID == item.entityType?.id)
+        let replacement = try await api.createEntityType(EntityTypeCreate(name: "Outillage", isLocation: false))
+        editing.typeID = replacement.id
+        _ = try await editing.save(api: api)
+        #expect(api.updates.last?.entityTypeId == replacement.id)
     }
 
     @Test func applyingAProductKeepsTextTheUserAlreadyTyped() throws {

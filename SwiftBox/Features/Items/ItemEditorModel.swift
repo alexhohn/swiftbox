@@ -22,6 +22,9 @@ final class ItemEditorModel {
     var quantity: Int
     var locationID: UUID?
     var tagIDs: Set<UUID>
+    /// Category of the item (`nil` = no type). Only non-location types are
+    /// offered in the editor; locations are chosen in the Location picker.
+    var typeID: UUID?
     var description: String
     var newPhotos: [NewPhoto] = []
     var newDocuments: [NewDocument] = []
@@ -112,6 +115,7 @@ final class ItemEditorModel {
             initialQuantity = 1
             description = barcode.map { String(localized: "Barcode: \($0)") } ?? ""
             tagIDs = []
+            typeID = nil
             // Forget a remembered location that no longer exists.
             let remembered = lastLocation.locationID.flatMap { id in
                 (knownLocationIDs?.contains(id) ?? true) ? id : nil
@@ -124,6 +128,7 @@ final class ItemEditorModel {
             initialQuantity = shown
             description = entity.description
             tagIDs = Set(entity.tags.map(\.id))
+            typeID = entity.entityType?.id
             fields = entity.fields.map { EditableField(serverID: $0.id, name: $0.name, value: $0.value) }
             purchasePrice = entity.purchasePrice == 0 ? nil : entity.purchasePrice
             purchaseFrom = entity.purchaseFrom
@@ -166,6 +171,7 @@ final class ItemEditorModel {
         }
         if product.item.quantity > 1 { quantity = max(1, Int(product.item.quantity.rounded())) }
         tagIDs.formUnion(product.item.tagIds)
+        if typeID == nil { typeID = product.item.entityTypeId }
     }
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -265,6 +271,7 @@ final class ItemEditorModel {
                 quantity: Double(quantity),
                 description: description,
                 parentId: locationID,
+                entityTypeId: typeID,
                 tagIds: tagIDs.sorted { $0.uuidString < $1.uuidString }
             ))
             if let locationID { lastLocation.locationID = locationID }
@@ -280,6 +287,7 @@ final class ItemEditorModel {
             var update = EntityUpdate(entity: entity)
             update.name = trimmedName
             update.description = description
+            update.entityTypeId = typeID
             // Keep fractional or zero quantities unless the user changed it.
             if quantity != initialQuantity { update.quantity = Double(quantity) }
             let originalLocation = (entity.location ?? entity.parent)?.id

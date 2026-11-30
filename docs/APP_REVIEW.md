@@ -8,6 +8,8 @@ SwiftBox is a client for **Homebox**, a free, open-source home inventory server 
 
 If you prefer a real server, Homebox runs in one command: `docker run -p 7745:7745 ghcr.io/sysadminsmedia/homebox:latest`, then create an account in the web interface at `http://<host>:7745` and use the same address in the app.
 
+**Testing a webhook.** Settings › Collection › Notifiers creates a server-side webhook; "Test" asks the *server* to POST to that URL. To see the request, get a free URL from `https://webhook.site` in a browser, paste it into the app and tap Test — the request appears in that browser tab. The Homebox server needs outbound HTTPS. No webhook is required to use the app.
+
 **Permissions.**
 - Camera: taking photos of items, scanning Homebox QR labels and barcodes, scanning documents (receipts, manuals).
 - Photo library: adding existing photos to an item (PhotosPicker, read only).
@@ -27,6 +29,8 @@ If you prefer a real server, Homebox runs in one command: `docker run -p 7745:77
 SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libre que chacun héberge chez soi. L'app n'a pas de serveur à nous ni de compte chez nous : l'utilisateur se connecte à son propre serveur Homebox.
 
 **Tester sans serveur :** sur l'écran de connexion, toucher **« Essayer avec des données de démo »**. L'app s'ouvre sur un inventaire fictif en mémoire, sans aucune requête réseau, avec une pastille « Mode démo ». Tout est essayable : objets et emplacements, recherche, étiquettes, fiche et édition d'objet, quantités, champs personnalisés, garantie, maintenance, import/export CSV, statistiques, impression d'étiquettes, modèles d'objet, membres et invitations, recherche de produit par code-barres et codes QR. Pour en sortir : Réglages › Quitter le mode démo.
+
+**Tester un webhook :** Réglages › Collection › Notificateurs crée un webhook côté serveur ; « Tester » demande au *serveur* d'envoyer un POST à cette URL. Pour voir la requête, prendre une URL gratuite sur `https://webhook.site` dans un navigateur, la coller dans l'app et toucher Tester : la requête apparaît dans l'onglet du navigateur. Le serveur Homebox doit pouvoir sortir en HTTPS. Aucun webhook n'est nécessaire pour utiliser l'app.
 
 **Autorisations :** appareil photo (photos des objets, scan des étiquettes QR et des codes-barres, scan de documents), photothèque (ajout de photos existantes), réseau local (accès au serveur à la maison).
 

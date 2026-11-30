@@ -136,11 +136,10 @@ struct CollectionExportsView: View {
             errorMessage = message
             return
         }
+        // `load()` already contains the new job: the server (and the offline
+        // cache) list it. Inserting it again would show the export twice.
         await load()
-        if let job {
-            jobs.insert(job, at: 0)
-            await poll(job)
-        }
+        if let job { await poll(job) }
     }
 
     /// Refreshes a pending job a few times so the user sees progress.
@@ -155,7 +154,7 @@ struct CollectionExportsView: View {
                 return
             }
             guard let updated else { return }
-            jobs.index(of: job).map { jobs[$0] = updated }
+            jobs.firstIndex { $0.id == job.id }.map { jobs[$0] = updated }
             if updated.isFinished { break }
         }
     }
@@ -184,10 +183,7 @@ struct CollectionExportsView: View {
             return
         }
         await load()
-        if let job {
-            jobs.insert(job, at: 0)
-            await poll(job)
-        }
+        if let job { await poll(job) }
         Task {
             _ = await session.run { try await store.load(api: $0) }
         }
