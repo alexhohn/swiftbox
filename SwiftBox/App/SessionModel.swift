@@ -358,6 +358,29 @@ final class SessionModel {
         if fetchUser { await loadCollections() }
     }
 
+    /// Keeps the visible name and email in sync after a profile edit.
+    func applyProfile(_ user: User) {
+        self.user = user
+        cachingAPI?.cache.save(user, key: "user")
+        guard var account = activeAccount else { return }
+        account.name = user.name
+        account.email = user.email
+        accountStore.save(account)
+        syncAccounts()
+    }
+
+    /// Rebuilds the session after a collection was created, renamed or
+    /// deleted. Deleting the selected collection resets it to the server's
+    /// default one; the server reassigns the user's default group itself.
+    func reloadAfterCollectionChange(deletedCurrent: Bool = false) async throws {
+        guard var account = activeAccount else { return }
+        if deletedCurrent, account.tenantID != nil {
+            account.tenantID = nil
+            account.tenantName = nil
+        }
+        try await activate(account, auth: auth)
+    }
+
     /// Lists the account's collections (cached for offline use).
     func loadCollections() async {
         guard let client, let cache = cachingAPI?.cache else { return }

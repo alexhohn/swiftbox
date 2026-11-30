@@ -67,6 +67,7 @@ func body(of request: URLRequest) -> Data? {
 struct APIClientTests {
     let server = URL(string: "http://homebox.test:7745")!
     let id = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+    let groupID = UUID(uuidString: "9C97872A-3C87-44CB-89B3-9F3449FBD4C5")!
 
     @Test func loginStoresRawTokenAndAuthenticatesRequests() async throws {
         let session = MockURLProtocol.session { request in
@@ -526,6 +527,117 @@ struct APIClientTests {
         #expect(NotifierURL.normalized("generic+https://example.com/hook") == "generic+https://example.com/hook")
         #expect(NotifierURL.normalized("discord://webhook_id/token") == "discord://webhook_id/token")
     }
+    private func day(_ string: String) -> Date {
+        ISO8601DateFormatter().date(from: string)!
+    }
+
+    @Test func profileAndSecurityUseTheRegisteredRoutes() async throws {
+        let session = MockURLProtocol.session { request in
+            switch (request.httpMethod!, request.url!.path()) {
+            case ("PUT", "/api/v1/users/self"):
+                return .init(status: 200, body: Data(#"{"item":{"id":"E40CE38B-B038-419F-A4D4-4CAB9F9D3091","name":"Al","email":"al@example.com","isSuperuser":false,"defaultGroupId":"9C97872A-3C87-44CB-89B3-9F3449FBD4C5","groupIds":[]}}"#.utf8))
+            case ("PUT", "/api/v1/users/self/change-password"):
+                return .init(status: 204, body: Data())
+            case ("POST", "/api/v1/users/logout/all"):
+                return .init(status: 204, body: Data())
+            case ("GET", "/api/v1/users/self/api-keys"):
+                return .init(status: 200, body: Data(#"[{"id":"9C97872A-3C87-44CB-89B3-9F3449FBD4C5","userId":"E40CE38B-B038-419F-A4D4-4CAB9F9D3091","name":"iPhone","createdAt":"2026-11-30T10:00:00Z","expiresAt":null,"lastUsedAt":null}]"#.utf8))
+            case ("POST", "/api/v1/users/self/api-keys"):
+                return .init(status: 201, body: Data(#"{"id":"9C97872A-3C87-44CB-89B3-9F3449FBD4C5","userId":"E40CE38B-B038-419F-A4D4-4CAB9F9D3091","name":"Shortcut","createdAt":"2026-11-30T10:00:00Z","expiresAt":null,"lastUsedAt":null,"token":"hbapi_secret"}"#.utf8))
+            case ("DELETE", "/api/v1/users/self/api-keys/9c97872a-3c87-44cb-89b3-9f3449fbd4c5"):
+                return .init(status: 204, body: Data())
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let api = APIClient(serverURL: server, session: session, retryPolicy: .none, tokenProvider: { "token" })
+
+        let updated = try await api.updateProfile(UserProfileUpdate(name: "Al", email: "al@example.com"))
+        #expect(updated.name == "Al")
+        try await api.changePassword(PasswordChange(current: "old", new: "new"))
+        try await api.logoutAllSessions()
+        let keys = try await api.apiKeys()
+        #expect(keys.first?.name == "iPhone")
+        let created = try await api.createAPIKey(APIKeyCreation(name: "Shortcut"))
+        #expect(created.token == "hbapi_secret")
+        #expect(created.metadata.id == groupID)
+        try await api.deleteAPIKey(id: groupID)
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let profile = try #require(requests.first { $0.url?.path() == "/api/v1/users/self" && $0.httpMethod == "PUT" })
+        let profileJSON = try #require(body(of: profile))
+        #expect(try JSONDecoder().decode(UserProfileUpdate.self, from: profileJSON).email == "al@example.com")
+
+        let password = try #require(requests.first { $0.url?.path().contains("change-password") == true })
+        let passwordJSON = try #require(body(of: password))
+        #expect(try JSONDecoder().decode(PasswordChange.self, from: passwordJSON).current == "old")
+        #expect(requests.contains { $0.url?.path() == "/api/v1/users/logout/all" && $0.httpMethod == "POST" })
+        #expect(requests.contains { $0.url?.path().contains("api-keys/") == true && $0.httpMethod == "DELETE" })
+    }
+
+    @Test func collectionManagementRequestsAreScopedByTenant() async throws {
+        let session = MockURLProtocol.session { request in
+            let group = #"{"id":"9C97872A-3C87-44CB-89B3-9F3449FBD4C5","name":"Maison","currency":"CHF"}"#
+            switch (request.httpMethod!, request.url!.path()) {
+            case ("GET", "/api/v1/currencies"):
+                return .init(status: 200, body: Data(#"[{"name":"Swiss Franc","code":"CHF","local":"Swiss Franc","symbol":"CHF","decimals":2}]"#.utf8))
+            case ("PUT", "/api/v1/groups"):
+                return .init(status: 200, body: Data(group.utf8))
+            case ("POST", "/api/v1/groups"):
+                return .init(status: 201, body: Data(group.utf8))
+            case ("DELETE", "/api/v1/groups"):
+                return .init(status: 204, body: Data())
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let api = APIClient(serverURL: server, session: session, retryPolicy: .none,
+                            tenantID: groupID, tokenProvider: { "token" })
+
+        let currencies = try await api.currencies()
+        #expect(currencies.first?.code == "CHF")
+        let renamed = try await api.updateGroup(GroupUpdate(name: "Maison", currency: "CHF"))
+        #expect(renamed.name == "Maison")
+        let created = try await api.createGroup(GroupCreation(name: "Atelier"))
+        #expect(created.id == groupID)
+        try await api.deleteGroup()
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        #expect(requests.allSatisfy { $0.value(forHTTPHeaderField: "X-Tenant") == groupID.uuidString.lowercased() })
+        let update = try #require(requests.first { $0.httpMethod == "PUT" && $0.url?.path() == "/api/v1/groups" })
+        #expect(try JSONDecoder().decode(GroupUpdate.self, from: #require(body(of: update))).currency == "CHF")
+        let creation = try #require(requests.first { $0.httpMethod == "POST" && $0.url?.path() == "/api/v1/groups" })
+        #expect(try JSONDecoder().decode(GroupCreation.self, from: #require(body(of: creation))).name == "Atelier")
+    }
+
+    @Test func purchaseHistoryAndBillOfMaterialsAreFetched() async throws {
+        let session = MockURLProtocol.session { request in
+            switch request.url!.path() {
+            case "/api/v1/groups/statistics/purchase-price":
+                let json = #"{"valueAtStart":10,"valueAtEnd":25,"start":"2026-11-01T00:00:00Z","end":"2026-11-30T00:00:00Z","entries":[{"date":"2026-11-02T00:00:00Z","value":15,"name":"Nov 2"}]}"#
+                return .init(status: 200, body: Data(json.utf8))
+            case "/api/v1/reporting/bill-of-materials":
+                return .init(status: 200, contentType: "text/csv", body: Data("name,quantity\nDrill,1\n".utf8))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let api = APIClient(serverURL: server, session: session, retryPolicy: .none, tokenProvider: { "token" })
+        let start = day("2025-12-01T00:00:00Z")
+        let end = day("2026-01-01T00:00:00Z")
+        let history = try await api.purchasePriceHistory(from: start, to: end)
+        #expect(history.valueAtEnd == 25)
+        #expect(history.entries.first?.name == "Nov 2")
+        let csv = try await api.billOfMaterials()
+        #expect(String(data: csv, encoding: .utf8)?.contains("Drill") == true)
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let historyRequest = try #require(requests.first { $0.url?.path().contains("purchase-price") == true })
+        let query = try #require(URLComponents(url: historyRequest.url!, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(query.contains(URLQueryItem(name: "start", value: "2025-12-01")))
+        #expect(query.contains(URLQueryItem(name: "end", value: "2026-01-01")))
+    }
+
 }
 
 @Suite("Keychain")

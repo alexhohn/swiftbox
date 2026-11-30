@@ -81,6 +81,19 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: OfflineCache.groupKey) { try await base.group() }
     }
 
+    func currencies() async throws -> [Currency] {
+        try await read(key: "currencies") { try await base.currencies() }
+    }
+
+    func purchasePriceHistory(from start: Date?, to end: Date?) async throws -> ValueOverTime {
+        let key = "purchase-price-\(start?.timeIntervalSince1970.description ?? "default")-\(end?.timeIntervalSince1970.description ?? "default")"
+        return try await read(key: key) { try await base.purchasePriceHistory(from: start, to: end) }
+    }
+
+    func billOfMaterials() async throws -> Data {
+        try await read(key: "bill-of-materials") { try await base.billOfMaterials() }
+    }
+
     func groupMembers() async throws -> [GroupMember] {
         try await read(key: "group-members") { try await base.groupMembers() }
     }
@@ -284,6 +297,55 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     func deleteTag(id: UUID) async throws { try await write { try await base.deleteTag(id: id) } }
     func importCSV(_ data: Data, filename: String) async throws {
         try await write { try await base.importCSV(data, filename: filename) }
+    }
+
+    func updateGroup(_ body: GroupUpdate) async throws -> HomeboxGroup {
+        let group = try await write { try await base.updateGroup(body) }
+        cache.save(group, key: OfflineCache.groupKey)
+        return group
+    }
+
+    func createGroup(_ body: GroupCreation) async throws -> HomeboxGroup {
+        try await write { try await base.createGroup(body) }
+    }
+
+    func deleteGroup() async throws {
+        try await write { try await base.deleteGroup() }
+        cache.remove(key: OfflineCache.groupKey)
+    }
+
+    @discardableResult
+    func updateProfile(_ body: UserProfileUpdate) async throws -> User {
+        let user = try await write { try await base.updateProfile(body) }
+        cache.save(user, key: "user")
+        return user
+    }
+
+    func changePassword(_ body: PasswordChange) async throws {
+        try await write { try await base.changePassword(body) }
+    }
+
+    func logoutAllSessions() async throws {
+        try await write { try await base.logoutAllSessions() }
+    }
+
+    func apiKeys() async throws -> [APIKey] {
+        try await read(key: "api-keys") { try await base.apiKeys() }
+    }
+
+    func createAPIKey(_ body: APIKeyCreation) async throws -> CreatedAPIKey {
+        let created = try await write { try await base.createAPIKey(body) }
+        cache.save(apiKeysCache + [created.metadata], key: "api-keys")
+        return created
+    }
+
+    func deleteAPIKey(id: UUID) async throws {
+        try await write { try await base.deleteAPIKey(id: id) }
+        cache.save(apiKeysCache.filter { $0.id != id }, key: "api-keys")
+    }
+
+    private var apiKeysCache: [APIKey] {
+        cache.load([APIKey].self, key: "api-keys")?.value ?? []
     }
 
     func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation {

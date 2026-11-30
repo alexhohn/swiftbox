@@ -71,6 +71,13 @@ at a real server.
 - `GET /v1/groups/statistics/locations` and `/tags`: `[{id, name, total}]`,
   purchase price *not* multiplied by quantity, items counted under their
   direct location only. Both answer `null` instead of `[]` when empty.
+- `GET /v1/groups/statistics/purchase-price?start=YYYY-MM-DD&end=YYYY-MM-DD`:
+  `{valueAtStart, valueAtEnd, start, end, entries:[{date, value, name}]}`.
+  Omitted dates default to the last month. `valueAtStart`/`valueAtEnd` use
+  `valueAtStart`/`valueAtEnd` keys (not `priceAtStart`/`priceAtEnd` as the Go
+  field names suggest).
+- `GET /v1/reporting/bill-of-materials`: `text/csv`, a flat list of every item
+  and its components. Requires a tenant (`X-Tenant`), so it is group-scoped.
 
 ## Collections (X-Tenant)
 
@@ -79,6 +86,25 @@ at a real server.
   used for attachment URLs). Without it the server uses the user's default
   group. A group the user is not in is refused.
 - `POST /v1/groups {name}` creates a group and adds the creator to it.
+- `GET /v1/currencies` returns `[{name, code, local, symbol, decimals}]`.
+  `PUT /v1/groups {name, currency}` renames the group selected by `X-Tenant`
+  and refuses an unsupported currency (**422**, field `currency`).
+  `DELETE /v1/groups` deletes that group and refuses to remove a user's last
+  one (**400**). The server reassigns the members' default group in the same
+  transaction.
+
+## Profile and security
+
+- `GET /v1/users/self` and `PUT /v1/users/self`: the latter only accepts
+  `{name, email}` and returns `{"item": User}`.
+- `PUT /v1/users/self/change-password` takes `{current, new}` and answers 204.
+  The Swagger comment says `/v1/users/change-password`, but the registered
+  route is `/v1/users/self/change-password`. The server keeps the current
+  session and revokes the other ones.
+- `POST /v1/users/logout/all` answers 204 and revokes the other sessions.
+- `GET/POST /v1/users/self/api-keys` and
+  `DELETE /v1/users/self/api-keys/{id}`: list items have no `token`; the raw
+  token is returned only by the 201 creation response.
 
 ## Several accounts in the app
 

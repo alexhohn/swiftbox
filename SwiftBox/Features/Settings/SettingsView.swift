@@ -27,6 +27,11 @@ struct SettingsView: View {
                     }
                     Section("Collection") {
                         NavigationLink {
+                            CollectionSettingsView()
+                        } label: {
+                            Label("Details & Currency", systemImage: "gearshape.2")
+                        }
+                        NavigationLink {
                             CollectionMembersView()
                         } label: {
                             Label("Members & Invitations", systemImage: "person.2")
@@ -81,6 +86,11 @@ struct SettingsView: View {
                             LabeledContent("Email", value: user.email)
                         } else {
                             Text("Account details unavailable offline.").foregroundStyle(.secondary)
+                        }
+                        NavigationLink {
+                            ProfileSecurityView()
+                        } label: {
+                            Label("Profile & Security", systemImage: "person.badge.key")
                         }
                     }
                 }

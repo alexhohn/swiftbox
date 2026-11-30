@@ -12,8 +12,27 @@ final class StatisticsModel {
     private(set) var totals: GroupStatistics?
     private(set) var byLocation: [OrganizerTotal] = []
     private(set) var byTag: [OrganizerTotal] = []
+    private(set) var history: ValueOverTime?
     private(set) var hasLoaded = false
     var errorMessage: String?
+
+    enum Period: Int, CaseIterable, Identifiable {
+        case month = 1, quarter = 3, year = 12
+
+        public var id: Int { rawValue }
+
+        var label: String {
+            switch self {
+            case .month: return String(localized: "1 Month")
+            case .quarter: return String(localized: "3 Months")
+            case .year: return String(localized: "12 Months")
+            }
+        }
+
+        var startDate: Date {
+            Calendar.current.date(byAdding: .month, value: -rawValue, to: .now) ?? .now
+        }
+    }
 
     func load(api: any InventoryAPI) async throws {
         // The API is main-actor bound: three short requests in a row.
@@ -25,6 +44,10 @@ final class StatisticsModel {
         byTag = Self.bars(tags)
         hasLoaded = true
         errorMessage = nil
+    }
+
+    func loadHistory(api: any InventoryAPI, period: Period) async throws {
+        history = try await api.purchasePriceHistory(from: period.startDate, to: .now)
     }
 
     /// Positive values, largest first, the tail grouped into one "Other" bar.

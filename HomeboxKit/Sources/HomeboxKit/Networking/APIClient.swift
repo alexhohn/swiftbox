@@ -164,9 +164,40 @@ public final class APIClient: Sendable {
         let _: Empty = try await send(.post("/v1/users/logout", body: Optional<Empty>.none))
     }
 
+    /// `POST /v1/users/logout/all`: signs the account out everywhere else too.
+    public func logoutAllSessions() async throws {
+        let _: Empty = try await send(.post("/v1/users/logout/all", body: Optional<Empty>.none))
+    }
+
     public func currentUser() async throws -> User {
         let wrapped: Wrapped<User> = try await send(.get("/v1/users/self"))
         return wrapped.item
+    }
+
+    /// `PUT /v1/users/self`. Only name and email can be changed there.
+    @discardableResult
+    public func updateProfile(_ body: UserProfileUpdate) async throws -> User {
+        let wrapped: Wrapped<User> = try await send(.json("PUT", "/v1/users/self", body: body))
+        return wrapped.item
+    }
+
+    /// `PUT /v1/users/self/change-password`. The handler's Swagger comment says
+    /// `/v1/users/change-password`, but the registered route is authoritative.
+    public func changePassword(_ body: PasswordChange) async throws {
+        let _: Empty = try await send(.json("PUT", "/v1/users/self/change-password", body: body))
+    }
+
+    public func apiKeys() async throws -> [APIKey] {
+        try await send(.get("/v1/users/self/api-keys"))
+    }
+
+    /// The token is returned exactly once; it is never stored by SwiftBox.
+    public func createAPIKey(_ body: APIKeyCreation) async throws -> CreatedAPIKey {
+        try await send(.json("POST", "/v1/users/self/api-keys", body: body))
+    }
+
+    public func deleteAPIKey(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/users/self/api-keys/\(id.uuidString.lowercased())"))
     }
 
     public func entityTypes() async throws -> [EntityType] {
@@ -198,6 +229,29 @@ public final class APIClient: Sendable {
     /// `GET /v1/groups`: the current collection (name, currency).
     public func group() async throws -> HomeboxGroup {
         try await send(.get("/v1/groups"))
+    }
+
+    /// `GET /v1/currencies`: codes accepted by `PUT /v1/groups`.
+    public func currencies() async throws -> [Currency] {
+        try await send(.get("/v1/currencies"))
+    }
+
+    /// `PUT /v1/groups`: renames the collection selected by `X-Tenant`.
+    @discardableResult
+    public func updateGroup(_ body: GroupUpdate) async throws -> HomeboxGroup {
+        try await send(.json("PUT", "/v1/groups", body: body))
+    }
+
+    /// `POST /v1/groups`: creates a collection owned by the current user.
+    @discardableResult
+    public func createGroup(_ body: GroupCreation) async throws -> HomeboxGroup {
+        try await send(.json("POST", "/v1/groups", body: body))
+    }
+
+    /// `DELETE /v1/groups`: deletes the collection selected by `X-Tenant`.
+    /// The server refuses to delete the user's last collection.
+    public func deleteGroup() async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/groups"))
     }
 
     // MARK: Groups and members
@@ -399,6 +453,34 @@ public final class APIClient: Sendable {
     public func tagTotals() async throws -> [OrganizerTotal] {
         let totals: [OrganizerTotal]? = try await send(.get("/v1/groups/statistics/tags"))
         return totals ?? []
+    }
+
+    /// `GET /v1/groups/statistics/purchase-price`. Dates are `yyyy-MM-dd`;
+    /// the server defaults to the last month when they are omitted.
+    public func purchasePriceHistory(from start: Date? = nil, to end: Date? = nil) async throws -> ValueOverTime {
+        var query: [URLQueryItem] = []
+        if let start { query.append(URLQueryItem(name: "start", value: Self.dayString(start))) }
+        if let end { query.append(URLQueryItem(name: "end", value: Self.dayString(end))) }
+        return try await send(.get("/v1/groups/statistics/purchase-price", query: query))
+    }
+
+    /// `GET /v1/reporting/bill-of-materials`: CSV of every item and its
+    /// components, in the current collection.
+    public func billOfMaterials() async throws -> Data {
+        let token = await tokenProvider()
+        var request = makeURLRequest(.get("/v1/reporting/bill-of-materials"), token: token)
+        request.setValue("text/csv", forHTTPHeaderField: "Accept")
+        let (data, http) = try await perform(request)
+        guard (200..<300).contains(http.statusCode) else { throw httpError(http, data: data) }
+        return data
+    }
+
+    private static func dayString(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter.string(from: date)
     }
 
     // MARK: Maintenance

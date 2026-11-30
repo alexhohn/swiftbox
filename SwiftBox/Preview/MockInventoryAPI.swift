@@ -283,6 +283,83 @@ final class MockInventoryAPI: InventoryAPI {
         try await respond(HomeboxGroup(id: UUID(), name: "Maison", currency: currency))
     }
 
+    private(set) var currencyChoices: [Currency] = [
+        Currency(name: "Swiss Franc", code: "CHF", local: "Swiss Franc", symbol: "CHF", decimals: 2),
+        Currency(name: "Euro", code: "EUR", local: "Euro", symbol: "€", decimals: 2),
+        Currency(name: "US Dollar", code: "USD", local: "US Dollar", symbol: "$", decimals: 2),
+    ]
+
+    func currencies() async throws -> [Currency] { try await respond(currencyChoices) }
+
+    private(set) var groupUpdates: [GroupUpdate] = []
+    private(set) var createdGroups: [GroupCreation] = []
+    private(set) var deletedGroup = false
+
+    func updateGroup(_ body: GroupUpdate) async throws -> HomeboxGroup {
+        groupUpdates.append(body)
+        currency = body.currency
+        return try await respond(HomeboxGroup(id: UUID(), name: body.name, currency: body.currency))
+    }
+
+    func createGroup(_ body: GroupCreation) async throws -> HomeboxGroup {
+        createdGroups.append(body)
+        return try await respond(HomeboxGroup(id: UUID(), name: body.name, currency: "CHF"))
+    }
+
+    func deleteGroup() async throws {
+        deletedGroup = true
+        try await respond(())
+    }
+
+    // MARK: Profile and security
+
+    private(set) var profileUpdate: UserProfileUpdate?
+    private(set) var passwordChanges: [PasswordChange] = []
+    private(set) var didLogOutEverywhere = false
+    private(set) var apiKeyCreations: [APIKeyCreation] = []
+    private(set) var deletedAPIKeys: [UUID] = []
+
+    func updateProfile(_ body: UserProfileUpdate) async throws -> User {
+        profileUpdate = body
+        return try await respond(decodeSample([
+            "id": Sample.memberID.uuidString, "name": body.name, "email": body.email,
+            "isSuperuser": false, "defaultGroupId": UUID().uuidString, "groupIds": [],
+        ]) as User)
+    }
+
+    func changePassword(_ body: PasswordChange) async throws {
+        passwordChanges.append(body)
+        try await respond(())
+    }
+
+    func logoutAllSessions() async throws {
+        didLogOutEverywhere = true
+        try await respond(())
+    }
+
+    private var apiKeyRows: [APIKey] = [
+        APIKey(id: UUID(), userID: Sample.memberID, name: "Home Assistant",
+               createdAt: .now.addingTimeInterval(-86_400), expiresAt: nil, lastUsedAt: .now),
+    ]
+
+    func apiKeys() async throws -> [APIKey] { try await respond(apiKeyRows) }
+
+    func createAPIKey(_ body: APIKeyCreation) async throws -> CreatedAPIKey {
+        apiKeyCreations.append(body)
+        let key = APIKey(id: UUID(), userID: Sample.memberID, name: body.name,
+                         createdAt: .now, expiresAt: body.expiresAt, lastUsedAt: nil)
+        apiKeyRows.append(key)
+        return try await respond(CreatedAPIKey(
+            id: key.id, userID: key.userID, name: key.name, createdAt: key.createdAt,
+            expiresAt: key.expiresAt, lastUsedAt: nil, token: "hbapi_demo_token"))
+    }
+
+    func deleteAPIKey(id: UUID) async throws {
+        deletedAPIKeys.append(id)
+        apiKeyRows.removeAll { $0.id == id }
+        try await respond(())
+    }
+
     // MARK: Members and invitations
 
     private var memberList: [GroupMember] {
@@ -565,6 +642,27 @@ final class MockInventoryAPI: InventoryAPI {
                            total: items.filter { $0.tags.contains { $0.id == tag.id } }.reduce(0) { $0 + $1.purchasePrice })
         }
         return try await respond(totals.filter { $0.total > 0 })
+    }
+
+    func purchasePriceHistory(from start: Date?, to end: Date?) async throws -> ValueOverTime {
+        let start = start ?? .now.addingTimeInterval(-30 * 86_400)
+        let end = end ?? .now
+        let total = items.reduce(0) { $0 + $1.purchasePrice * $1.quantity }
+        let entries = (0..<5).map { step in
+            let date = start.addingTimeInterval(Double(step) * (end.timeIntervalSince(start) / 4))
+            return ValueOverTimeEntry(date: date, value: total * Double(step) / 4,
+                                      name: date.formatted(.dateTime.month(.abbreviated).day()))
+        }
+        return try await respond(ValueOverTime(valueAtStart: 0, valueAtEnd: total,
+                                               start: start, end: end, entries: entries))
+    }
+
+    func billOfMaterials() async throws -> Data {
+        var csv = "name,quantity,location\n"
+        for item in items {
+            csv += "\(item.name),\(item.quantity),\(item.location?.name ?? item.parent?.name ?? "")\n"
+        }
+        return try await respond(Data(csv.utf8))
     }
 
     private(set) var deletedTags: [UUID] = []

@@ -25,6 +25,16 @@ protocol InventoryAPI: AnyObject {
     func downloadAttachment(entityID: UUID, attachmentID: UUID) async throws -> (data: Data, mimeType: String?)
     func status() async throws -> APISummary
     func group() async throws -> HomeboxGroup
+    func currencies() async throws -> [Currency]
+    func updateGroup(_ body: GroupUpdate) async throws -> HomeboxGroup
+    func createGroup(_ body: GroupCreation) async throws -> HomeboxGroup
+    func deleteGroup() async throws
+    func updateProfile(_ body: UserProfileUpdate) async throws -> User
+    func changePassword(_ body: PasswordChange) async throws
+    func logoutAllSessions() async throws
+    func apiKeys() async throws -> [APIKey]
+    func createAPIKey(_ body: APIKeyCreation) async throws -> CreatedAPIKey
+    func deleteAPIKey(id: UUID) async throws
     func groupMembers() async throws -> [GroupMember]
     func groupInvitations() async throws -> [GroupInvitation]
     func createGroupInvitation(_ body: GroupInvitationCreation) async throws -> GroupInvitation
@@ -55,6 +65,8 @@ protocol InventoryAPI: AnyObject {
     func statistics() async throws -> GroupStatistics
     func locationTotals() async throws -> [OrganizerTotal]
     func tagTotals() async throws -> [OrganizerTotal]
+    func purchasePriceHistory(from start: Date?, to end: Date?) async throws -> ValueOverTime
+    func billOfMaterials() async throws -> Data
     func createTag(_ body: TagCreate) async throws -> Tag
     func updateTag(_ body: TagUpdate) async throws -> Tag
     func deleteTag(id: UUID) async throws
