@@ -36,10 +36,10 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 
 ## URLs to enter in App Store Connect
 
-- **Privacy Policy URL:** `https://alexhohn.github.io/homebox-ios/privacy.html`
-- **Support URL:** `https://github.com/alexhohn/homebox-ios/issues`
+- **Privacy Policy URL:** `https://alexhohn.github.io/swiftbox/privacy.html`
+- **Support URL:** `https://github.com/alexhohn/swiftbox/issues`
 
-The privacy page is ready in `docs/privacy.html` (same text as `docs/PRIVACY.md`). To publish it: repository Settings › Pages › *Deploy from a branch* › `main` / `/docs` › Save. Check that the URL loads before pasting it into App Store Connect.
+The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVACY.md`) via GitHub Pages, source `main` / `/docs`. Check that the URL loads before pasting it into App Store Connect.
 
 ## Checklist before submitting
 
