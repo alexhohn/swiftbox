@@ -175,6 +175,12 @@ struct ItemEditorModelTests {
         #expect(model.canSave)
     }
 
+    @Test func addFieldCanPresetAnExistingName() {
+        let model = ItemEditorModel(mode: .create(locationID: nil), lastLocation: isolatedDefaults())
+        model.addField(name: "Tension")
+        #expect(model.fields.last?.name == "Tension")
+    }
+
     @Test func typedQuantityIsSaved() async throws {
         let api = MockInventoryAPI()
         let model = ItemEditorModel(mode: .create(locationID: nil), lastLocation: isolatedDefaults())

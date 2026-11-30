@@ -158,8 +158,12 @@ final class ItemEditorModel {
             && purchaseFrom.count <= 255 && quantityIsValid && !isSaving
     }
 
-    func addField(kind: CustomFieldValue.Kind = .text, today: CalendarDay = CalendarDay(date: .now)) {
-        fields.append(EditableField(name: "", value: .empty(kind, today: today)))
+    func addField(
+        kind: CustomFieldValue.Kind = .text,
+        today: CalendarDay = CalendarDay(date: .now),
+        name: String = ""
+    ) {
+        fields.append(EditableField(name: name, value: .empty(kind, today: today)))
     }
 
     func changeKind(of fieldID: UUID, to kind: CustomFieldValue.Kind, today: CalendarDay = CalendarDay(date: .now)) {

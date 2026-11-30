@@ -31,6 +31,8 @@ final class MockInventoryAPI: InventoryAPI {
     private(set) var created: [EntityCreate] = []
     private(set) var updates: [EntityUpdate] = []
     private(set) var patches: [EntityPatch] = []
+    private(set) var deletedEntities: [UUID] = []
+    private(set) var duplicates: [(UUID, DuplicateOptions)] = []
     private(set) var uploads: [(UUID, AttachmentUpload)] = []
     private(set) var queries: [EntityQuery] = []
 
@@ -363,6 +365,63 @@ final class MockInventoryAPI: InventoryAPI {
         if let quantity = body.quantity { items[index].quantity = quantity }
         if let tagIDs = body.tagIds { items[index].tags = tagList.filter { tagIDs.contains($0.id) } }
         return try await respond(items[index])
+    }
+
+    func deleteEntity(id: UUID) async throws {
+        if let error { throw error }
+        deletedEntities.append(id)
+        guard let item = items.first(where: { $0.id == id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        items.removeAll { $0.id == id }
+        treeItems = Self.remove(id, in: treeItems)
+    }
+
+    func duplicateEntity(id: UUID, options: DuplicateOptions) async throws -> Entity {
+        duplicates.append((id, options))
+        if let error { throw error }
+        guard let source = items.first(where: { $0.id == id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        var copy = source
+        copy.id = UUID()
+        copy.name = options.copyPrefix + source.name
+        if !options.copyAttachments { copy.attachments = [] }
+        if !options.copyCustomFields { copy.fields = [] }
+        if !options.copyMaintenance { maintenanceLog[copy.id] = [] }
+        items.append(copy)
+        return try await respond(copy)
+    }
+
+    private static func remove(_ id: UUID, in tree: [TreeItem]) -> [TreeItem] {
+        tree.compactMap { item in
+            guard item.id != id else { return nil }
+            var item = item
+            item.children = remove(id, in: item.children)
+            return item
+        }
+    }
+
+    func entityPath(id: UUID) async throws -> [EntityPath] {
+        guard let entity = items.first(where: { $0.id == id }) else { throw HomeboxError.server(status: 404, message: nil) }
+        var chain: [EntitySummary] = []
+        var parent = entity.parent
+        while let step = parent {
+            chain.insert(step, at: 0)
+            parent = step.parent
+        }
+        chain.append(entity.summary)
+        return try await respond(chain.map {
+            EntityPath(id: $0.id, name: $0.name, type: $0.isLocation ? "location" : "item")
+        })
+    }
+
+    func customFieldNames() async throws -> [String] {
+        try await respond(Set(items.flatMap(\.fields).map(\.name)).sorted())
+    }
+
+    func customFieldValues(field: String) async throws -> [String] {
+        let values = items.flatMap(\.fields)
+            .filter { $0.name == field }
+            .map(\.value.textValue)
+            .filter { !$0.isEmpty }
+        return try await respond(Array(Set(values)).sorted())
     }
 
     func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {

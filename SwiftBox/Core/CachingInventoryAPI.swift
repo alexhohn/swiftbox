@@ -81,6 +81,18 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: OfflineCache.groupKey) { try await base.group() }
     }
 
+    func entityPath(id: UUID) async throws -> [EntityPath] {
+        try await read(key: "entity-path-\(id.uuidString)") { try await base.entityPath(id: id) }
+    }
+
+    func customFieldNames() async throws -> [String] {
+        try await read(key: "custom-field-names") { try await base.customFieldNames() }
+    }
+
+    func customFieldValues(field: String) async throws -> [String] {
+        try await read(key: "custom-field-values-\(field)") { try await base.customFieldValues(field: field) }
+    }
+
     func status() async throws -> APISummary {
         let summary = try await base.status()
         connectivity.requestSucceeded()
@@ -171,6 +183,18 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
     }
 
     func createEntity(_ body: EntityCreate) async throws -> Entity { try await write { try await base.createEntity(body) } }
+    func deleteEntity(id: UUID) async throws {
+        try await write { try await base.deleteEntity(id: id) }
+        pending[id] = nil
+        cache.remove(key: OfflineCache.key(entity: id))
+        cache.remove(key: "entity-path-\(id.uuidString)")
+        cache.removeEntityFromCachedLists(entityID: id)
+    }
+    func duplicateEntity(id: UUID, options: DuplicateOptions) async throws -> Entity {
+        let copy = try await write { try await base.duplicateEntity(id: id, options: options) }
+        cache.save(copy, key: OfflineCache.key(entity: copy.id))
+        return copy
+    }
     func updateEntity(_ body: EntityUpdate) async throws -> Entity {
         let entity = try await write { try await base.updateEntity(body) }
         cache.save(entity, key: OfflineCache.key(entity: entity.id))

@@ -5,8 +5,12 @@ import SwiftUI
 struct ItemDetailView: View {
     @Environment(SessionModel.self) private var session
     @Environment(InventoryStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var model: ItemDetailModel
     @State private var isEditing = false
+    @State private var showDuplicate = false
+    @State private var confirmDelete = false
+    @State private var duplicateOptions = DuplicateOptions()
     @State private var previewURL: URL?
     @State private var openingAttachmentID: UUID?
 
@@ -36,8 +40,15 @@ struct ItemDetailView: View {
         .toolbar {
             if model.entity != nil {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Edit") { isEditing = true }
-                        .disabledWhenOffline()
+                    Menu {
+                        Button("Edit", systemImage: "pencil") { isEditing = true }
+                        Button("Duplicate", systemImage: "doc.on.doc") { showDuplicate = true }
+                        Divider()
+                        Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    } label: {
+                        Label("Actions", systemImage: "ellipsis.circle")
+                    }
+                    .disabledWhenOffline()
                 }
             }
         }
@@ -47,6 +58,32 @@ struct ItemDetailView: View {
                     model.apply(updated)
                 }
             }
+        }
+        .sheet(isPresented: $showDuplicate) {
+            NavigationStack {
+                Form {
+                    Section {
+                        TextField("Name prefix", text: $duplicateOptions.copyPrefix)
+                        Toggle("Copy attachments", isOn: $duplicateOptions.copyAttachments)
+                        Toggle("Copy custom fields", isOn: $duplicateOptions.copyCustomFields)
+                        Toggle("Copy maintenance", isOn: $duplicateOptions.copyMaintenance)
+                    }
+                }
+                .navigationTitle("Duplicate Item")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showDuplicate = false }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Duplicate") { duplicate() }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
+        .confirmationDialog("Delete this item?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { delete() }
         }
         .quickLookPreview($previewURL)
         .task { if model.entity == nil { await load() } }
@@ -96,6 +133,38 @@ struct ItemDetailView: View {
                 model.errorMessage = message
             } else {
                 store.markItemsChanged()
+            }
+        }
+    }
+
+    private func duplicate() {
+        showDuplicate = false
+        Task {
+            guard let id = model.entity?.id else { return }
+            let options = duplicateOptions
+            let message = await session.run { api in
+                _ = try await api.duplicateEntity(id: id, options: options)
+            }
+            if let message {
+                model.errorMessage = message
+            } else {
+                store.markItemsChanged()
+                dismiss()
+            }
+        }
+    }
+
+    private func delete() {
+        Task {
+            guard let id = model.entity?.id else { return }
+            let message = await session.run { api in
+                try await api.deleteEntity(id: id)
+            }
+            if let message {
+                model.errorMessage = message
+            } else {
+                store.markItemsChanged()
+                dismiss()
             }
         }
     }

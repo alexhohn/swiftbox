@@ -259,6 +259,20 @@ public struct EntityListResult: Codable, Hashable, Sendable {
     }
 }
 
+/// `GET /v1/entities/{id}/path`: root first, requested entity last.
+public struct EntityPath: Codable, Hashable, Sendable, Identifiable {
+    public var id: UUID
+    public var name: String
+    /// `location` or `item` (the server currently sends `location` for all).
+    public var type: String
+
+    public init(id: UUID, name: String, type: String) {
+        self.id = id
+        self.name = name
+        self.type = type
+    }
+}
+
 /// `GET /v1/entities/tree`.
 public struct TreeItem: Codable, Hashable, Sendable, Identifiable {
     public var id: UUID

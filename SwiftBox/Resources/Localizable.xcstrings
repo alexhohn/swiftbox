@@ -492,6 +492,86 @@
         }
       }
     },
+    "Actions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        }
+      }
+    },
+    "Copy attachments": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les pièces jointes"
+          }
+        }
+      }
+    },
+    "Copy custom fields": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les champs personnalisés"
+          }
+        }
+      }
+    },
+    "Copy maintenance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la maintenance"
+          }
+        }
+      }
+    },
+    "Delete this item?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cet objet ?"
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupliquer"
+          }
+        }
+      }
+    },
+    "Duplicate Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupliquer l'objet"
+          }
+        }
+      }
+    },
+    "Name prefix": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préfixe du nom"
+          }
+        }
+      }
+    },
     "Delete this attachment?": {
       "localizations": {
         "fr": {
@@ -678,6 +758,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom du champ"
+          }
+        }
+      }
+    },
+    "Existing Fields": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champs existants"
+          }
+        }
+      }
+    },
+    "Existing Values": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs existantes"
+          }
+        }
+      }
+    },
+    "New Field": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau champ"
           }
         }
       }

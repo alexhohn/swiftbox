@@ -14,6 +14,11 @@ protocol InventoryAPI: AnyObject {
     func createEntity(_ body: EntityCreate) async throws -> Entity
     func updateEntity(_ body: EntityUpdate) async throws -> Entity
     func patchEntity(_ body: EntityPatch) async throws -> Entity
+    func deleteEntity(id: UUID) async throws
+    func duplicateEntity(id: UUID, options: DuplicateOptions) async throws -> Entity
+    func entityPath(id: UUID) async throws -> [EntityPath]
+    func customFieldNames() async throws -> [String]
+    func customFieldValues(field: String) async throws -> [String]
     func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity
     func updateAttachment(entityID: UUID, attachmentID: UUID, _ body: AttachmentUpdate) async throws -> Entity
     func deleteAttachment(entityID: UUID, attachmentID: UUID) async throws

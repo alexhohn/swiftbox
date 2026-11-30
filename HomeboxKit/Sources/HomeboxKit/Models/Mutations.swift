@@ -155,6 +155,28 @@ public struct EntityUpdate: Codable, Hashable, Sendable {
     }
 }
 
+/// `POST /v1/entities/{id}/duplicate` body (`repo.DuplicateOptions`).
+/// All keys are sent explicitly so the Swift defaults, not the server's,
+/// decide what is copied.
+public struct DuplicateOptions: Codable, Hashable, Sendable {
+    public var copyMaintenance: Bool
+    public var copyAttachments: Bool
+    public var copyCustomFields: Bool
+    public var copyPrefix: String
+
+    public init(
+        copyMaintenance: Bool = false,
+        copyAttachments: Bool = true,
+        copyCustomFields: Bool = true,
+        copyPrefix: String = "Copy of "
+    ) {
+        self.copyMaintenance = copyMaintenance
+        self.copyAttachments = copyAttachments
+        self.copyCustomFields = copyCustomFields
+        self.copyPrefix = copyPrefix
+    }
+}
+
 /// A file to upload as an entity attachment.
 public struct AttachmentUpload: Sendable {
     public var data: Data

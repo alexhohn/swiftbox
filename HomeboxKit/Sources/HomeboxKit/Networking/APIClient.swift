@@ -313,6 +313,31 @@ public final class APIClient: Sendable {
         try await send(.json("PATCH", "/v1/entities/\(body.id.uuidString.lowercased())", body: body))
     }
 
+    /// `DELETE /v1/entities/{id}` (204).
+    public func deleteEntity(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/entities/\(id.uuidString.lowercased())"))
+    }
+
+    /// `POST /v1/entities/{id}/duplicate` (201).
+    public func duplicateEntity(id: UUID, options: DuplicateOptions = DuplicateOptions()) async throws -> Entity {
+        try await send(.json("POST", "/v1/entities/\(id.uuidString.lowercased())/duplicate", body: options))
+    }
+
+    /// `GET /v1/entities/{id}/path`: root first, requested entity last.
+    public func entityPath(id: UUID) async throws -> [EntityPath] {
+        try await send(.get("/v1/entities/\(id.uuidString.lowercased())/path"))
+    }
+
+    /// `GET /v1/entities/fields`: names already used by custom fields.
+    public func customFieldNames() async throws -> [String] {
+        try await send(.get("/v1/entities/fields"))
+    }
+
+    /// `GET /v1/entities/fields/values?field=…`: existing values for one name.
+    public func customFieldValues(field: String) async throws -> [String] {
+        try await send(.get("/v1/entities/fields/values", query: [URLQueryItem(name: "field", value: field)]))
+    }
+
     /// `POST /v1/entities/{id}/attachments` (multipart). Returns the updated entity.
     public func uploadAttachment(entityID: UUID, _ upload: AttachmentUpload) async throws -> Entity {
         let boundary = "SwiftBox-\(UUID().uuidString)"

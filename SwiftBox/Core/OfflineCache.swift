@@ -101,6 +101,20 @@ final class OfflineCache: @unchecked Sendable {
         }
     }
 
+    /// Removes a deleted entity from every cached list.
+    func removeEntityFromCachedLists(entityID: UUID) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "json" && file.deletingPathExtension().lastPathComponent.hasPrefix("items-") {
+            let key = file.deletingPathExtension().lastPathComponent
+            guard var result = load(EntityListResult.self, key: key)?.value else { continue }
+            let count = result.items.count
+            result.items.removeAll { $0.id == entityID }
+            guard result.items.count != count else { continue }
+            result.total = result.items.count
+            save(result, key: key)
+        }
+    }
+
     // MARK: Images
 
     private func imageURL(_ attachmentID: UUID) -> URL {

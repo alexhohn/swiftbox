@@ -149,6 +149,81 @@ struct APIClientTests {
         let url = client.attachmentURL(entityID: id, attachmentID: id, attachmentToken: "TOK")
         #expect(url.absoluteString == "http://homebox.test:7745/api/v1/entities/e40ce38b-b038-419f-a4d4-4cab9f9d3091/attachments/e40ce38b-b038-419f-a4d4-4cab9f9d3091?access_token=TOK")
     }
+
+    @Test func deleteEntityUsesDeleteAndAccepts204() async throws {
+        let session = MockURLProtocol.session { _ in .init(status: 204, body: Data()) }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+        let id = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+
+        try await client.deleteEntity(id: id)
+
+        let request = try #require(MockURLProtocol.lock.withLock { MockURLProtocol.requests.last })
+        #expect(request.httpMethod == "DELETE")
+        #expect(request.url?.path() == "/api/v1/entities/e40ce38b-b038-419f-a4d4-4cab9f9d3091")
+    }
+
+    @Test func duplicateEntitySendsEveryOption() async throws {
+        let id = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+        let path = "/api/v1/entities/e40ce38b-b038-419f-a4d4-4cab9f9d3091/duplicate"
+        let session = MockURLProtocol.session { request in
+            request.url?.path() == path
+                ? .init(status: 201, body: try! fixture("entity-item"))
+                : .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+        let options = DuplicateOptions(
+            copyMaintenance: true, copyAttachments: false, copyCustomFields: true, copyPrefix: "Copie "
+        )
+
+        let copy = try await client.duplicateEntity(id: id, options: options)
+        #expect(copy.id == UUID(uuidString: "e40ce38b-b038-419f-a4d4-4cab9f9d3091"))
+
+        let request = try #require(MockURLProtocol.lock.withLock { MockURLProtocol.requests.last })
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == path)
+        let sent = try #require(body(of: request))
+        #expect(try JSONDecoder().decode(DuplicateOptions.self, from: sent) == options)
+    }
+
+    @Test func entityPathDecodesRootFirst() async throws {
+        let session = MockURLProtocol.session { _ in
+            .init(status: 200, body: Data(#"""
+            [
+              {"id":"bc62163e-6101-4163-bb70-d2f9ce55af3b","name":"Shelf A","type":"location"},
+              {"id":"e40ce38b-b038-419f-a4d4-4cab9f9d3091","name":"Cordless drill","type":"item"}
+            ]
+            """#.utf8))
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+        let id = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
+
+        let path = try await client.entityPath(id: id)
+        #expect(path.map(\.name) == ["Shelf A", "Cordless drill"])
+        let request = try #require(MockURLProtocol.lock.withLock { MockURLProtocol.requests.last })
+        #expect(request.url?.path() == "/api/v1/entities/e40ce38b-b038-419f-a4d4-4cab9f9d3091/path")
+    }
+
+    @Test func customFieldEndpointsUseTheRightPaths() async throws {
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/entities/fields":
+                return .init(status: 200, body: Data(#"["Tension","Batteries"]"#.utf8))
+            case "/api/v1/entities/fields/values":
+                return .init(status: 200, body: Data(#"["18 V","12 V"]"#.utf8))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        #expect(try await client.customFieldNames() == ["Tension", "Batteries"])
+        #expect(try await client.customFieldValues(field: "Tension") == ["18 V", "12 V"])
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let valuesRequest = try #require(requests.last)
+        let query = URLComponents(url: valuesRequest.url!, resolvingAgainstBaseURL: false)!.queryItems!
+        #expect(query.contains(URLQueryItem(name: "field", value: "Tension")))
+    }
 }
 
 @Suite("Keychain")

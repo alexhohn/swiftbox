@@ -17,6 +17,8 @@ struct ItemEditorView: View {
     @State private var showDocumentCamera = false
     @State private var showDocumentScanner = false
     @State private var pendingDeletion: Attachment?
+    @State private var knownFieldNames: [String] = []
+    @State private var knownFieldValues: [String: [String]] = [:]
     var onSave: (Entity) -> Void
 
     init(mode: ItemEditorModel.Mode, onSave: @escaping (Entity) -> Void = { _ in }) {
@@ -150,6 +152,19 @@ struct ItemEditorView: View {
                 pickerItems = []
                 Task { await importPhotos(items) }
             }
+            .task { await loadFieldSuggestions() }
+        }
+    }
+
+    private func loadFieldSuggestions() async {
+        var names: [String] = []
+        if await session.run({ api in names = try await api.customFieldNames() }) != nil { return }
+        knownFieldNames = names
+        for name in names {
+            var values: [String] = []
+            if await session.run({ api in values = try await api.customFieldValues(field: name) }) == nil {
+                knownFieldValues[name] = values
+            }
         }
     }
 
@@ -177,14 +192,26 @@ struct ItemEditorView: View {
     @ViewBuilder private var customFieldsSection: some View {
         Section {
             ForEach($model.fields) { $field in
-                CustomFieldEditor(field: $field) { kind in model.changeKind(of: field.id, to: kind) }
+                CustomFieldEditor(
+                    field: $field,
+                    suggestedValues: knownFieldValues[field.name] ?? []
+                ) { kind in model.changeKind(of: field.id, to: kind) }
             }
             .onMove(perform: model.moveFields)
             .onDelete(perform: model.deleteFields)
 
             Menu {
-                ForEach(CustomFieldValue.Kind.allCases, id: \.self) { kind in
-                    Button(kind.title, systemImage: kind.systemImage) { model.addField(kind: kind) }
+                if !knownFieldNames.isEmpty {
+                    Section("Existing Fields") {
+                        ForEach(knownFieldNames, id: \.self) { name in
+                            Button(name, systemImage: "arrow.down.right") { model.addField(name: name) }
+                        }
+                    }
+                }
+                Section("New Field") {
+                    ForEach(CustomFieldValue.Kind.allCases, id: \.self) { kind in
+                        Button(kind.title, systemImage: kind.systemImage) { model.addField(kind: kind) }
+                    }
                 }
             } label: {
                 Label("Add Field", systemImage: "plus.circle.fill")
@@ -377,6 +404,7 @@ extension CustomFieldValue.Kind {
 /// Name, type and a value control matching the type.
 struct CustomFieldEditor: View {
     @Binding var field: ItemEditorModel.EditableField
+    var suggestedValues: [String] = []
     var changeKind: (CustomFieldValue.Kind) -> Void
 
     var body: some View {
@@ -407,6 +435,15 @@ struct CustomFieldEditor: View {
         case .text(let text):
             TextField("Value", text: Binding(get: { text }, set: { field.value = .text($0) }), axis: .vertical)
                 .lineLimit(1...4)
+                .contextMenu {
+                    if !suggestedValues.isEmpty {
+                        Section("Existing Values") {
+                            ForEach(suggestedValues, id: \.self) { value in
+                                Button(value) { field.value = .text(value) }
+                            }
+                        }
+                    }
+                }
         case .number(let number):
             TextField("Value", value: Binding(get: { number }, set: { field.value = .number($0) }), format: .number)
                 .keyboardType(.decimalPad)

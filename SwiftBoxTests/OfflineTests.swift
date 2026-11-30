@@ -148,6 +148,46 @@ struct OfflineTests {
         #expect(connectivity.inventoryRevision > 0)
     }
 
+    @Test func entityDeletionIsRefusedOfflineAndClearsTheCache() async throws {
+        let cache = makeCache()
+        let (api, base, connectivity) = make(cache: cache)
+        _ = try await api.entities(EntityQuery())
+        _ = try await api.entity(id: Sample.drillID)
+
+        connectivity.networkChanged(available: false)
+        await #expect(throws: OfflineWriteError.self) {
+            try await api.deleteEntity(id: Sample.drillID)
+        }
+        #expect(base.deletedEntities.isEmpty)
+
+        connectivity.networkChanged(available: true)
+        try await api.deleteEntity(id: Sample.drillID)
+        #expect(base.deletedEntities == [Sample.drillID])
+        #expect(cache.load(Entity.self, key: OfflineCache.key(entity: Sample.drillID)) == nil)
+        let cached = try #require(cache.load(EntityListResult.self, key: OfflineCache.key(for: EntityQuery()))?.value)
+        #expect(!cached.items.contains { $0.id == Sample.drillID })
+    }
+
+    @Test func entityDuplicationIsCachedAndRefusedOffline() async throws {
+        let cache = makeCache()
+        let (api, base, connectivity) = make(cache: cache)
+        _ = try await api.entity(id: Sample.drillID)
+
+        connectivity.networkChanged(available: false)
+        await #expect(throws: OfflineWriteError.self) {
+            _ = try await api.duplicateEntity(id: Sample.drillID, options: DuplicateOptions())
+        }
+        #expect(base.duplicates.isEmpty)
+
+        connectivity.networkChanged(available: true)
+        let options = DuplicateOptions(copyAttachments: false, copyPrefix: "Copie ")
+        let copy = try await api.duplicateEntity(id: Sample.drillID, options: options)
+        #expect(copy.name == "Copie Perceuse sans fil")
+        #expect(base.duplicates.count == 1)
+        #expect(base.duplicates.first?.1 == options)
+        #expect(cache.load(Entity.self, key: OfflineCache.key(entity: copy.id))?.value.name == copy.name)
+    }
+
     @Test func readsSendQueuedChangesFirst() async throws {
         let (api, base, connectivity) = make()
         _ = try await api.entity(id: Sample.drillID)
