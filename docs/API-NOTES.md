@@ -30,6 +30,7 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Garanties dans les listes | — | `GET /v1/entities` ne renvoie pas `warrantyExpires` et ne sait pas filtrer dessus ; `GET /v1/entities/export` (CSV) contient `HB.warranty_expires`, `HB.lifetime_warranty` et `HB.url` (`<base>/item/<uuid>`, ou `/item/<uuid>` sans base connue) | `WarrantyRow.parse(csv:)` |
 | Erreurs | — | 401 → `HomeboxError.unauthorized` (l'app tente `GET /v1/users/refresh` une fois, puis renvoie à la connexion) ; 403 / 404 / 5xx → `.server(status:)` ; pas de connexion → `.network` (`isOffline`). Les GET sont réessayés deux fois (502/503/504 et erreurs réseau, attente exponentielle) ; jamais les écritures | `HomeboxError.kind`, `RetryPolicy` |
 | `GET /v1/products/search-from-barcode` | `data` (commentaire Swagger) | paramètre réel `productEAN` (`schema:"productEAN"`) ; **204 sans corps** quand aucun fournisseur ne connaît le code | `APIClient.productSearch`, liste vide dans `send` |
+| `POST /v1/notifiers/test` | `?url=` (commentaire Swagger) | corps JSON `{"url":"…"}` (`adapters.Action`) ; query vide → **422** `url is required` | `APIClient.testNotifier` |
 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

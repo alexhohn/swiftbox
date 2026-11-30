@@ -299,11 +299,12 @@ public final class APIClient: Sendable {
         let _: Empty = try await send(Request(method: "DELETE", path: "/v1/notifiers/\(id.uuidString.lowercased())"))
     }
 
-    /// `POST /v1/notifiers/test?url=…` (204).
+    /// `POST /v1/notifiers/test` with `{"url": "…"}` in the body (200 with no
+    /// useful payload). The Swagger comment mentions a query parameter, but
+    /// the handler decodes a JSON body through `adapters.Action`.
     public func testNotifier(url: String) async throws {
-        var request = Request(method: "POST", path: "/v1/notifiers/test")
-        request.query = [URLQueryItem(name: "url", value: url)]
-        let _: Empty = try await send(request)
+        struct TestBody: Codable { let url: String }
+        let _: Empty = try await send(.json("POST", "/v1/notifiers/test", body: TestBody(url: url)))
     }
 
     // MARK: Collection exports and imports
