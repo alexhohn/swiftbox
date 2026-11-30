@@ -31,6 +31,16 @@ struct SettingsView: View {
                         } label: {
                             Label("Members & Invitations", systemImage: "person.2")
                         }
+                        NavigationLink {
+                            CollectionExportsView()
+                        } label: {
+                            Label("Collection Backup", systemImage: "externaldrive")
+                        }
+                        NavigationLink {
+                            NotifiersView()
+                        } label: {
+                            Label("Notifiers", systemImage: "bell")
+                        }
                     }
                     Section("Server") {
                         if let url = session.serverURL {
@@ -75,6 +85,11 @@ struct SettingsView: View {
                     }
                 }
                 Section("Inventory") {
+                    NavigationLink {
+                        EntityTypesView()
+                    } label: {
+                        Label("Item Types", systemImage: "shippingbox")
+                    }
                     NavigationLink {
                         TemplatesView()
                     } label: {

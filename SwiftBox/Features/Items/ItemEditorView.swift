@@ -19,6 +19,7 @@ struct ItemEditorView: View {
     @State private var pendingDeletion: Attachment?
     @State private var knownFieldNames: [String] = []
     @State private var knownFieldValues: [String: [String]] = [:]
+    @State private var showProductSearch = false
     var onSave: (Entity) -> Void
 
     init(mode: ItemEditorModel.Mode, onSave: @escaping (Entity) -> Void = { _ in }) {
@@ -32,6 +33,17 @@ struct ItemEditorView: View {
                 OfflineEditingNotice()
 
                 photosSection
+
+                if let barcode = model.barcode {
+                    Section {
+                        Button("Look Up Product", systemImage: "barcode.viewfinder") {
+                            showProductSearch = true
+                        }
+                        LabeledContent("Barcode", value: barcode)
+                    } footer: {
+                        Text("Search a connected product database to fill this item from its barcode.")
+                    }
+                }
 
                 Section {
                     TextField("Name", text: $model.name)
@@ -135,6 +147,13 @@ struct ItemEditorView: View {
             }
             .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { result in
                 importFiles(result)
+            }
+            .sheet(isPresented: $showProductSearch) {
+                if let barcode = model.barcode {
+                    ProductSearchView(barcode: barcode) { product in
+                        model.apply(product)
+                    }
+                }
             }
             .photosPicker(isPresented: $showLibraryPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)
             .confirmationDialog(

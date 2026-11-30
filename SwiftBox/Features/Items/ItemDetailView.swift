@@ -10,6 +10,8 @@ struct ItemDetailView: View {
     @State private var isEditing = false
     @State private var showDuplicate = false
     @State private var showLabel = false
+    @State private var showQRCode = false
+    @State private var qrImage: UIImage?
     @State private var supportsLabels = false
     @State private var confirmDelete = false
     @State private var duplicateOptions = DuplicateOptions()
@@ -47,6 +49,9 @@ struct ItemDetailView: View {
                         Button("Duplicate", systemImage: "doc.on.doc") { showDuplicate = true }
                         if supportsLabels {
                             Button("Label", systemImage: "tag") { showLabel = true }
+                        }
+                        Button("QR Code", systemImage: "qrcode") {
+                            Task { await loadQRCode() }
                         }
                         Divider()
                         Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
@@ -92,6 +97,34 @@ struct ItemDetailView: View {
                 LabelPrintView(item: entity)
             }
         }
+        .sheet(isPresented: $showQRCode) {
+            NavigationStack {
+                VStack(spacing: 16) {
+                    if let qrImage {
+                        Image(uiImage: qrImage)
+                            .resizable()
+                            .interpolation(.none)
+                            .scaledToFit()
+                            .padding()
+                            .background(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    Text("Scan this code with the Homebox app to open this item.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding()
+                .navigationTitle("QR Code")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showQRCode = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+        }
         .confirmationDialog("Delete this item?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete() }
         }
@@ -113,6 +146,24 @@ struct ItemDetailView: View {
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { Text($0) }
+    }
+
+    private func loadQRCode() async {
+        guard let entity = model.entity,
+              let server = session.serverURL else { return }
+        let link = server.appending(path: "item/\(entity.id.uuidString.lowercased())")
+        var data: Data?
+        let message = await session.run { data = try await $0.qrcode(data: link.absoluteString) }
+        if let message {
+            model.errorMessage = message
+            return
+        }
+        guard let data, let image = UIImage(data: data) else {
+            model.errorMessage = String(localized: "The server did not return a QR image.")
+            return
+        }
+        qrImage = image
+        showQRCode = true
     }
 
     /// Downloads the file, then opens it in QuickLook.

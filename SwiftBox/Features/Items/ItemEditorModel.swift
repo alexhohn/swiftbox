@@ -146,6 +146,28 @@ final class ItemEditorModel {
         return false
     }
 
+    /// The scanned EAN when the item was started from a barcode.
+    var barcode: String? {
+        if case .create(_, let barcode) = mode { return barcode }
+        return nil
+    }
+
+    /// Fills the draft from a product-database result. Only overwrite fields
+    /// the user has not edited yet, so a lookup never destroys their typing.
+    func apply(_ product: BarcodeProduct) {
+        if trimmedName.isEmpty { name = product.item.name }
+        let autoDescription = barcode.map { String(localized: "Barcode: \($0)") }
+        if description.isEmpty || description == autoDescription {
+            var parts: [String] = []
+            if !product.item.description.isEmpty { parts.append(product.item.description) }
+            if let maker = product.manufacturer, !maker.isEmpty { parts.append(maker) }
+            if let modelNumber = product.modelNumber, !modelNumber.isEmpty { parts.append(modelNumber) }
+            description = parts.joined(separator: " · ")
+        }
+        if product.item.quantity > 1 { quantity = max(1, Int(product.item.quantity.rounded())) }
+        tagIDs.formUnion(product.item.tagIds)
+    }
+
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// The text field accepts digits only; the stepper already enforced this

@@ -34,6 +34,22 @@ protocol InventoryAPI: AnyObject {
     func itemTemplates() async throws -> [EntityTemplateSummary]
     func itemTemplate(id: UUID) async throws -> EntityTemplate
     func createItem(from templateID: UUID, creation: TemplateItemCreation) async throws -> Entity
+    func productSearch(barcode: String) async throws -> [BarcodeProduct]
+    func qrcode(data: String) async throws -> Data
+    func createEntityType(_ body: EntityTypeCreate) async throws -> EntityType
+    func updateEntityType(_ body: EntityTypeUpdate) async throws -> EntityType
+    func deleteEntityType(id: UUID) async throws
+    func notifiers() async throws -> [Notifier]
+    func createNotifier(_ body: NotifierCreate) async throws -> Notifier
+    func updateNotifier(id: UUID, _ body: NotifierUpdate) async throws -> Notifier
+    func deleteNotifier(id: UUID) async throws
+    func testNotifier(url: String) async throws
+    func collectionExports() async throws -> [CollectionExport]
+    func startCollectionExport() async throws -> CollectionExport
+    func collectionExport(id: UUID) async throws -> CollectionExport
+    func deleteCollectionExport(id: UUID) async throws
+    func downloadCollectionExport(id: UUID) async throws -> Data
+    func importCollectionZip(_ data: Data, filename: String) async throws -> CollectionExport
     func exportCSV() async throws -> Data
     func importCSV(_ data: Data, filename: String) async throws
     func statistics() async throws -> GroupStatistics

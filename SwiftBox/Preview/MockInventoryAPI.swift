@@ -20,6 +20,10 @@ final class MockInventoryAPI: InventoryAPI {
         static let itemTemplateID = UUID(uuidString: "3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F")!
         static let memberID = UUID(uuidString: "A716B5E5-D3BA-4258-9A19-C4CF18203E46")!
         static let invitationID = UUID(uuidString: "9D8F2B27-14F1-4F5D-9E74-28365B5D48B7")!
+        static let notifierID = UUID(uuidString: "2C7A8B14-9F60-4D8A-8E7C-0A6D5B3F1E22")!
+        static let exportJobID = UUID(uuidString: "7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33")!
+        static let consumableTypeID = UUID(uuidString: "18F4C659-4C4E-4CE1-8E11-3BD9DA7D0F2A")!
+        static let productBarcode = "3600522058124"
     }
 
     var types: [EntityType] = [Sample.itemType, Sample.locationType]
@@ -44,6 +48,17 @@ final class MockInventoryAPI: InventoryAPI {
     private(set) var revokedInvitations: [UUID] = []
     private(set) var uploads: [(UUID, AttachmentUpload)] = []
     private(set) var queries: [EntityQuery] = []
+    private(set) var productSearches: [String] = []
+    private(set) var qrCodesRequested: [String] = []
+    private(set) var createdTypes: [EntityTypeCreate] = []
+    private(set) var updatedTypes: [EntityTypeUpdate] = []
+    private(set) var deletedTypes: [UUID] = []
+    private(set) var notifierCreations: [NotifierCreate] = []
+    private(set) var notifierUpdates: [(UUID, NotifierUpdate)] = []
+    private(set) var deletedNotifiers: [UUID] = []
+    private(set) var testedNotifierURLs: [String] = []
+    private(set) var zipImports: [String] = []
+    private(set) var exportsDeleted: [UUID] = []
 
     init(items: [Entity]? = nil) {
         let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
@@ -353,6 +368,132 @@ final class MockInventoryAPI: InventoryAPI {
         )
         items.append(entity)
         return try await respond(entity)
+    }
+
+    // MARK: Product lookup, QR codes and server settings
+
+    func productSearch(barcode: String) async throws -> [BarcodeProduct] {
+        productSearches.append(barcode)
+        guard barcode == Sample.productBarcode else { return try await respond([]) }
+        let product: BarcodeProduct = decodeSample([
+            "barcode": barcode, "imageURL": "", "manufacturer": "L'Oréal", "modelNumber": "",
+            "notes": "", "search_engine_name": "openbeautyfacts.org",
+            "item": [
+                "name": "Shampoing réparateur", "quantity": 1, "description": "Flacon 250 ml",
+                "parentId": NSNull(), "tagIds": [],
+            ],
+        ])
+        return try await respond([product])
+    }
+
+    func qrcode(data: String) async throws -> Data {
+        qrCodesRequested.append(data)
+        return try await respond(DemoLabels.png(title: "QR Code", subtitle: data))
+    }
+
+    func createEntityType(_ body: EntityTypeCreate) async throws -> EntityType {
+        createdTypes.append(body)
+        let type = EntityType.sample(name: body.name, isLocation: body.isLocation, icon: body.icon)
+        types.append(type)
+        return try await respond(type)
+    }
+
+    func updateEntityType(_ body: EntityTypeUpdate) async throws -> EntityType {
+        updatedTypes.append(body)
+        guard let index = types.firstIndex(where: { $0.id == body.id }) else {
+            throw HomeboxError.server(status: 404, message: nil)
+        }
+        var type = types[index]
+        type.name = body.name
+        type.isLocation = body.isLocation
+        type.icon = body.icon
+        types[index] = type
+        return try await respond(type)
+    }
+
+    func deleteEntityType(id: UUID) async throws {
+        deletedTypes.append(id)
+        types.removeAll { $0.id == id }
+        try await respond(())
+    }
+
+    private var notifierList: [Notifier] {
+        [decodeSample([
+            "id": Sample.notifierID.uuidString, "name": "Home Assistant", "url": "http://homeassistant.test/api/webhook",
+            "isActive": true, "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])]
+    }
+
+    func notifiers() async throws -> [Notifier] { try await respond(notifierList) }
+
+    func createNotifier(_ body: NotifierCreate) async throws -> Notifier {
+        notifierCreations.append(body)
+        let notifier: Notifier = decodeSample([
+            "id": UUID().uuidString, "name": body.name, "url": body.url, "isActive": body.isActive,
+            "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])
+        return try await respond(notifier)
+    }
+
+    func updateNotifier(id: UUID, _ body: NotifierUpdate) async throws -> Notifier {
+        notifierUpdates.append((id, body))
+        let notifier: Notifier = decodeSample([
+            "id": id.uuidString, "name": body.name, "url": body.url, "isActive": body.isActive,
+            "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])
+        return try await respond(notifier)
+    }
+
+    func deleteNotifier(id: UUID) async throws {
+        deletedNotifiers.append(id)
+        try await respond(())
+    }
+
+    func testNotifier(url: String) async throws {
+        testedNotifierURLs.append(url)
+        try await respond(())
+    }
+
+    private var exportJobs: [CollectionExport] {
+        [decodeSample([
+            "id": Sample.exportJobID.uuidString, "kind": "export", "status": "completed", "progress": 100,
+            "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])]
+    }
+
+    func collectionExports() async throws -> [CollectionExport] { try await respond(exportJobs) }
+
+    func startCollectionExport() async throws -> CollectionExport {
+        let job: CollectionExport = decodeSample([
+            "id": UUID().uuidString, "kind": "export", "status": "pending", "progress": 0,
+            "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])
+        return try await respond(job)
+    }
+
+    func collectionExport(id: UUID) async throws -> CollectionExport {
+        guard let job = exportJobs.first(where: { $0.id == id }) else {
+            throw HomeboxError.server(status: 404, message: nil)
+        }
+        return try await respond(job)
+    }
+
+    func deleteCollectionExport(id: UUID) async throws {
+        exportsDeleted.append(id)
+        try await respond(())
+    }
+
+    func downloadCollectionExport(id: UUID) async throws -> Data {
+        try await respond(Data("PK\u{03}\u{04}demo collection zip".utf8))
+    }
+
+    func importCollectionZip(_ data: Data, filename: String) async throws -> CollectionExport {
+        zipImports.append(filename)
+        let job: CollectionExport = decodeSample([
+            "id": UUID().uuidString, "kind": "import", "status": "pending", "progress": 0,
+            "createdAt": "2026-11-29T14:55:54Z", "updatedAt": "2026-11-29T14:55:54Z",
+        ])
+        return try await respond(job)
     }
 
     /// The same columns as `GET /v1/entities/export` (subset).
@@ -707,8 +848,8 @@ enum DemoLabels {
 private let sampleDate = Date(timeIntervalSince1970: 1_764_000_000)
 
 extension EntityType {
-    static func sample(name: String, isLocation: Bool) -> EntityType {
-        decodeSample(["id": UUID().uuidString, "name": name, "description": "", "isLocation": isLocation, "icon": ""])
+    static func sample(name: String, isLocation: Bool, icon: String = "") -> EntityType {
+        decodeSample(["id": UUID().uuidString, "name": name, "description": "", "isLocation": isLocation, "icon": icon])
     }
 }
 

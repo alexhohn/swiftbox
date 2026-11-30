@@ -3167,6 +3167,506 @@
           }
         }
       }
+    },
+    "No Item Types": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun type d'objet"
+          }
+        }
+      }
+    },
+    "Tap + to create a type.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur + pour créer un type."
+          }
+        }
+      }
+    },
+    "Item Types": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Types d'objet"
+          }
+        }
+      }
+    },
+    "New Type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau type"
+          }
+        }
+      }
+    },
+    "Item Type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type d'objet"
+          }
+        }
+      }
+    },
+    "A location can contain other items; a regular type cannot.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un emplacement peut contenir d’autres objets ; un type ordinaire ne peut pas."
+          }
+        }
+      }
+    },
+    "Delete this type?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce type ?"
+          }
+        }
+      }
+    },
+    "Items keep their type name; only the category is removed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les objets conservent le nom de leur type ; seule la catégorie est supprimée."
+          }
+        }
+      }
+    },
+    "Is Location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est un emplacement"
+          }
+        }
+      }
+    },
+    "Icon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône"
+          }
+        }
+      }
+    },
+    "Edit Type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le type"
+          }
+        }
+      }
+    },
+    "Inactive": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inactif"
+          }
+        }
+      }
+    },
+    "No Notifiers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun notificateur"
+          }
+        }
+      }
+    },
+    "Tap + to add a webhook.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur + pour ajouter un webhook."
+          }
+        }
+      }
+    },
+    "Notifiers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificateurs"
+          }
+        }
+      }
+    },
+    "New Notifier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau notificateur"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester"
+          }
+        }
+      }
+    },
+    "Test Sent": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test envoyé"
+          }
+        }
+      }
+    },
+    "A test notification was sent to %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une notification de test a été envoyée à %@."
+          }
+        }
+      }
+    },
+    "Delete this notifier?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce notificateur ?"
+          }
+        }
+      }
+    },
+    "URL": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actif"
+          }
+        }
+      }
+    },
+    "Webhook": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webhook"
+          }
+        }
+      }
+    },
+    "The server sends a POST request to this URL when inventory changes.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur envoie une requête POST à cette URL quand l’inventaire change."
+          }
+        }
+      }
+    },
+    "Edit Notifier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le notificateur"
+          }
+        }
+      }
+    },
+    "Back Up Collection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder la collection"
+          }
+        }
+      }
+    },
+    "Share Collection Backup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager la sauvegarde"
+          }
+        }
+      }
+    },
+    "Full Backup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde complète"
+          }
+        }
+      }
+    },
+    "The server writes a zip with every item, attachment and setting in this collection. Downloads are only available while the server keeps the job.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur crée un zip avec tous les objets, pièces jointes et réglages de cette collection. Le téléchargement n’est possible que tant que le serveur conserve la tâche."
+          }
+        }
+      }
+    },
+    "Choose a Backup Zip…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un zip de sauvegarde…"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer"
+          }
+        }
+      }
+    },
+    "“%@” will replace the contents of this collection once the server finishes the job.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » remplacera le contenu de cette collection une fois la tâche terminée."
+          }
+        }
+      }
+    },
+    "Collection Backup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde de la collection"
+          }
+        }
+      }
+    },
+    "Restore this backup?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer cette sauvegarde ?"
+          }
+        }
+      }
+    },
+    "Delete this job?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette tâche ?"
+          }
+        }
+      }
+    },
+    "The downloaded file, if any, is not deleted.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier téléchargé, s’il existe, n’est pas supprimé."
+          }
+        }
+      }
+    },
+    "No Backups Yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sauvegarde"
+          }
+        }
+      }
+    },
+    "Jobs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger"
+          }
+        }
+      }
+    },
+    "Looking Up Product…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche du produit…"
+          }
+        }
+      }
+    },
+    "Lookup Failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche impossible"
+          }
+        }
+      }
+    },
+    "No Product Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun produit trouvé"
+          }
+        }
+      }
+    },
+    "No product database knows this barcode. You can still fill the item yourself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune base de produit ne connaît ce code-barres. Vous pouvez remplir l’objet vous-même."
+          }
+        }
+      }
+    },
+    "Product Lookup": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de produit"
+          }
+        }
+      }
+    },
+    "Look Up Product": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher le produit"
+          }
+        }
+      }
+    },
+    "Barcode": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code-barres"
+          }
+        }
+      }
+    },
+    "Search a connected product database to fill this item from its barcode.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherchez dans une base de produits connectée pour remplir cet objet à partir de son code-barres."
+          }
+        }
+      }
+    },
+    "QR Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code QR"
+          }
+        }
+      }
+    },
+    "Scan this code with the Homebox app to open this item.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez ce code avec l’app Homebox pour ouvrir cet objet."
+          }
+        }
+      }
+    },
+    "The server did not return a QR image.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur n’a pas renvoyé d’image QR."
+          }
+        }
+      }
     }
   }
 }

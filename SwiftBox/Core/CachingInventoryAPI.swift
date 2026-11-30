@@ -97,6 +97,32 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         try await read(key: "item-template-\(id.uuidString)") { try await base.itemTemplate(id: id) }
     }
 
+    func productSearch(barcode: String) async throws -> [BarcodeProduct] {
+        try await read(key: "product-\(Self.stableKey(barcode))") {
+            try await base.productSearch(barcode: barcode)
+        }
+    }
+
+    func qrcode(data: String) async throws -> Data {
+        try await read(key: "qrcode-\(Self.stableKey(data))") { try await base.qrcode(data: data) }
+    }
+
+    func notifiers() async throws -> [Notifier] {
+        try await read(key: "notifiers") { try await base.notifiers() }
+    }
+
+    func collectionExports() async throws -> [CollectionExport] {
+        try await read(key: "collection-exports") { try await base.collectionExports() }
+    }
+
+    /// FNV-1a: a small, stable cache key for arbitrary query text.
+    private static func stableKey(_ text: String) -> String {
+        let hash = text.utf8.reduce(into: UInt64(14695981039346656037)) { hash, byte in
+            hash = (hash ^ UInt64(byte)) &* 1099511628211
+        }
+        return String(hash, radix: 16)
+    }
+
     func entityPath(id: UUID) async throws -> [EntityPath] {
         try await read(key: "entity-path-\(id.uuidString)") { try await base.entityPath(id: id) }
     }
@@ -280,6 +306,81 @@ final class CachingInventoryAPI: InventoryAPI, CachedReads {
         let entity = try await write { try await base.createItem(from: templateID, creation: creation) }
         cache.save(entity, key: OfflineCache.key(entity: entity.id))
         return entity
+    }
+
+    func createEntityType(_ body: EntityTypeCreate) async throws -> EntityType {
+        let type = try await write { try await base.createEntityType(body) }
+        cache.save(typesCache + [type], key: OfflineCache.typesKey)
+        return type
+    }
+
+    func updateEntityType(_ body: EntityTypeUpdate) async throws -> EntityType {
+        let type = try await write { try await base.updateEntityType(body) }
+        cache.save(typesCache.map { $0.id == type.id ? type : $0 }, key: OfflineCache.typesKey)
+        return type
+    }
+
+    func deleteEntityType(id: UUID) async throws {
+        try await write { try await base.deleteEntityType(id: id) }
+        cache.save(typesCache.filter { $0.id != id }, key: OfflineCache.typesKey)
+    }
+
+    private var typesCache: [EntityType] {
+        cache.load([EntityType].self, key: OfflineCache.typesKey)?.value ?? []
+    }
+
+    func createNotifier(_ body: NotifierCreate) async throws -> Notifier {
+        let notifier = try await write { try await base.createNotifier(body) }
+        cache.save(notifiersCache + [notifier], key: "notifiers")
+        return notifier
+    }
+
+    func updateNotifier(id: UUID, _ body: NotifierUpdate) async throws -> Notifier {
+        let notifier = try await write { try await base.updateNotifier(id: id, body) }
+        cache.save(notifiersCache.map { $0.id == notifier.id ? notifier : $0 }, key: "notifiers")
+        return notifier
+    }
+
+    func deleteNotifier(id: UUID) async throws {
+        try await write { try await base.deleteNotifier(id: id) }
+        cache.save(notifiersCache.filter { $0.id != id }, key: "notifiers")
+    }
+
+    func testNotifier(url: String) async throws {
+        try await write { try await base.testNotifier(url: url) }
+    }
+
+    private var notifiersCache: [Notifier] {
+        cache.load([Notifier].self, key: "notifiers")?.value ?? []
+    }
+
+    func startCollectionExport() async throws -> CollectionExport {
+        let job = try await write { try await base.startCollectionExport() }
+        cache.save([job] + exportsCache, key: "collection-exports")
+        return job
+    }
+
+    func collectionExport(id: UUID) async throws -> CollectionExport {
+        try await read(key: "collection-export-\(id.uuidString)") { try await base.collectionExport(id: id) }
+    }
+
+    func deleteCollectionExport(id: UUID) async throws {
+        try await write { try await base.deleteCollectionExport(id: id) }
+        cache.save(exportsCache.filter { $0.id != id }, key: "collection-exports")
+    }
+
+    func downloadCollectionExport(id: UUID) async throws -> Data {
+        try await write { try await base.downloadCollectionExport(id: id) }
+    }
+
+    func importCollectionZip(_ data: Data, filename: String) async throws -> CollectionExport {
+        let job = try await write { try await base.importCollectionZip(data, filename: filename) }
+        cache.save([job] + exportsCache, key: "collection-exports")
+        return job
+    }
+
+    private var exportsCache: [CollectionExport] {
+        cache.load([CollectionExport].self, key: "collection-exports")?.value ?? []
     }
 
     func maintenance(entityID: UUID, status: MaintenanceStatus) async throws -> [MaintenanceEntry] {
