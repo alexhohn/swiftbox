@@ -1,6 +1,6 @@
 # Captures App Store
 
-Mode démo (`-demo -screenshots`), français, barre d'état 9:41. PNG sans canal alpha (App Store Connect refuse la transparence).
+Mode démo (`-demo -screenshots`), français, barre d'état propre (`xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`). Les captures 6,9" sont prises avec `xcrun simctl io booted screenshot --mask=black` : coins et Dynamic Island visibles, en noir. PNG sans canal alpha (App Store Connect refuse la transparence).
 
 | Fichier | Taille | Appareil |
 |---|---|---|
