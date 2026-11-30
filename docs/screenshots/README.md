@@ -1,6 +1,6 @@
 # Captures App Store
 
-Mode démo (`-demo -screenshots`), français, barre d'état propre (`xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`). Les captures 6,9" et 6,3" sont prises avec `xcrun simctl io booted screenshot --mask=black` : coins et Dynamic Island visibles, en noir. PNG sans canal alpha (App Store Connect refuse la transparence).
+Mode démo (`-demo -screenshots`), français, barre d'état propre (`xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3`). Les captures 6,9" et 6,3" combinent deux prises du même écran : une sans masque et une avec `xcrun simctl io booted screenshot --mask=black`. `swift scripts/island-only.swift sans-masque.png masque.png sortie.png` ne recopie de la seconde que la bande de la Dynamic Island (tiers central, 6 % du haut) : l'île reste noire et les coins restent carrés, App Store Connect les arrondit lui-même. PNG sans canal alpha (App Store Connect refuse la transparence).
 
 | Fichier | Taille | Appareil |
 |---|---|---|
