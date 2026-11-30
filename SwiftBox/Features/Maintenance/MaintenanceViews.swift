@@ -55,19 +55,15 @@ struct MaintenanceRow: View {
     }
 }
 
-/// "Maintenance" on the item screen.
+/// "Maintenance" on the item screen. The editor sheet and deletion dialog are
+/// owned by `ItemDetailView`: attached to a `List` section they were dismissed
+/// on first open, when the entries finished loading and the section rebuilt.
 struct MaintenanceSection: View {
-    let entityID: UUID
+    let model: MaintenanceModel
+    @Binding var editing: MaintenanceEditorTarget?
+    @Binding var pendingDeletion: MaintenanceEntry?
     @Environment(SessionModel.self) private var session
     @Environment(InventoryStore.self) private var store
-    @State private var model: MaintenanceModel
-    @State private var editing: MaintenanceEditorTarget?
-    @State private var pendingDeletion: MaintenanceEntry?
-
-    init(entityID: UUID) {
-        self.entityID = entityID
-        _model = State(initialValue: MaintenanceModel(entityID: entityID))
-    }
 
     var body: some View {
         Section {
@@ -97,25 +93,6 @@ struct MaintenanceSection: View {
         } header: {
             Text("Maintenance")
         }
-        .task { if !model.hasLoaded { run { try await model.load(api: $0) } } }
-        .sheet(item: $editing) { target in
-            MaintenanceEditorView(target: target) { input in
-                try await save(input, editing: target.entry)
-            }
-        }
-        .confirmationDialog(
-            "Delete this maintenance?",
-            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
-            titleVisibility: .visible,
-            presenting: pendingDeletion
-        ) { entry in
-            Button("Delete “\(entry.name)”", role: .destructive) { run { try await model.delete(entry, api: $0) } }
-        }
-    }
-
-    private func save(_ input: MaintenanceInput, editing entry: MaintenanceEntry?) async throws {
-        guard let api = session.api else { return }
-        try await model.save(input, editing: entry, api: api)
     }
 
     private func run(_ operation: @escaping @MainActor (any InventoryAPI) async throws -> Void) {

@@ -171,7 +171,7 @@ struct NotifierEditorView: View {
                 } header: {
                     Text("Webhook")
                 } footer: {
-                    Text("The server sends a POST request to this URL when inventory changes.")
+                    Text("Plain https links are converted to generic+https for Homebox. The server sends a POST request to this URL when inventory changes.")
                 }
                 if let errorMessage {
                     Section { Label(errorMessage, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }

@@ -86,6 +86,20 @@ public struct NotifierUpdate: Codable, Hashable, Sendable {
     }
 }
 
+/// Homebox validates notifier URLs with shoutrrr: a bare `https://…` address is
+/// rejected with 422 because the scheme must name a shoutrrr service. Plain
+/// webhooks are stored as `generic+https://…`, the form the server expects for
+/// an arbitrary HTTP destination (webhook.site, Home Assistant, …).
+public enum NotifierURL {
+    public static func normalized(_ raw: String) -> String {
+        let url = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let scheme = url.split(separator: ":", maxSplits: 1).first else { return url }
+        let isPlainHTTP = scheme.caseInsensitiveCompare("http") == .orderedSame
+            || scheme.caseInsensitiveCompare("https") == .orderedSame
+        return isPlainHTTP ? "generic+" + url : url
+    }
+}
+
 // MARK: Collection exports
 
 /// A tracked server export or import job (`/v1/group/exports`).

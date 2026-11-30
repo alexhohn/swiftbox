@@ -31,6 +31,7 @@ Observed against a real Homebox server (nightly build, Nov 2026; latest release 
 | Erreurs | — | 401 → `HomeboxError.unauthorized` (l'app tente `GET /v1/users/refresh` une fois, puis renvoie à la connexion) ; 403 / 404 / 5xx → `.server(status:)` ; pas de connexion → `.network` (`isOffline`). Les GET sont réessayés deux fois (502/503/504 et erreurs réseau, attente exponentielle) ; jamais les écritures | `HomeboxError.kind`, `RetryPolicy` |
 | `GET /v1/products/search-from-barcode` | `data` (commentaire Swagger) | paramètre réel `productEAN` (`schema:"productEAN"`) ; **204 sans corps** quand aucun fournisseur ne connaît le code | `APIClient.productSearch`, liste vide dans `send` |
 | `POST /v1/notifiers/test` | `?url=` (commentaire Swagger) | corps JSON `{"url":"…"}` (`adapters.Action`) ; query vide → **422** `url is required` | `APIClient.testNotifier` |
+| URL d'un notificateur (`POST/PUT /v1/notifiers`, `test`) | — | validation `shoutrrr` : un `https://…` nu est refusé (**422**, champ `url`) ; un webhook HTTP(S) doit être `generic+https://…` (ou `generic://…`) | `NotifierURL.normalized` |
 
 Umbrel : `http://nas.local:7745/api/v1/status` répond par une redirection 302 vers `nas.local:2000/app-auth` (proxy d'authentification Umbrel). Le client détecte ce cas (`HomeboxError.notHomeboxAPI`).
 

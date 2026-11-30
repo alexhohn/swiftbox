@@ -288,11 +288,15 @@ public final class APIClient: Sendable {
     }
 
     public func createNotifier(_ body: NotifierCreate) async throws -> Notifier {
-        try await send(.json("POST", "/v1/notifiers", body: body))
+        var body = body
+        body.url = NotifierURL.normalized(body.url)
+        return try await send(.json("POST", "/v1/notifiers", body: body))
     }
 
     public func updateNotifier(id: UUID, _ body: NotifierUpdate) async throws -> Notifier {
-        try await send(.json("PUT", "/v1/notifiers/\(id.uuidString.lowercased())", body: body))
+        var body = body
+        body.url = NotifierURL.normalized(body.url)
+        return try await send(.json("PUT", "/v1/notifiers/\(id.uuidString.lowercased())", body: body))
     }
 
     public func deleteNotifier(id: UUID) async throws {
@@ -304,7 +308,8 @@ public final class APIClient: Sendable {
     /// the handler decodes a JSON body through `adapters.Action`.
     public func testNotifier(url: String) async throws {
         struct TestBody: Codable { let url: String }
-        let _: Empty = try await send(.json("POST", "/v1/notifiers/test", body: TestBody(url: url)))
+        let body = TestBody(url: NotifierURL.normalized(url))
+        let _: Empty = try await send(.json("POST", "/v1/notifiers/test", body: body))
     }
 
     // MARK: Collection exports and imports

@@ -513,11 +513,18 @@ struct APIClientTests {
         let test = try #require(requests.first { $0.url?.path() == "/api/v1/notifiers/test" })
         #expect(test.url?.query() == nil)
         let testBody = try #require(body(of: test))
-        #expect(try JSONDecoder().decode([String: String].self, from: testBody)["url"] == "http://a.test/hook?x=1")
+        #expect(try JSONDecoder().decode([String: String].self, from: testBody)["url"] == "generic+http://a.test/hook?x=1")
         let zip = try #require(requests.first { $0.url?.path() == "/api/v1/group/import" })
         #expect(zip.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
         let zipBody = try #require(body(of: zip))
         #expect(String(decoding: zipBody, as: UTF8.self).contains("name=\"file\""))
+    }
+
+    @Test func plainWebhookURLsAreWrappedForShoutrrr() {
+        #expect(NotifierURL.normalized(" https://webhook.site/563ae956 ") == "generic+https://webhook.site/563ae956")
+        #expect(NotifierURL.normalized("http://nas.local/hook") == "generic+http://nas.local/hook")
+        #expect(NotifierURL.normalized("generic+https://example.com/hook") == "generic+https://example.com/hook")
+        #expect(NotifierURL.normalized("discord://webhook_id/token") == "discord://webhook_id/token")
     }
 }
 

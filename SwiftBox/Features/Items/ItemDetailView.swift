@@ -17,9 +17,13 @@ struct ItemDetailView: View {
     @State private var duplicateOptions = DuplicateOptions()
     @State private var previewURL: URL?
     @State private var openingAttachmentID: UUID?
+    @State private var maintenanceModel: MaintenanceModel
+    @State private var maintenanceEditing: MaintenanceEditorTarget?
+    @State private var maintenancePendingDeletion: MaintenanceEntry?
 
     init(id: UUID) {
         _model = State(initialValue: ItemDetailModel(id: id))
+        _maintenanceModel = State(initialValue: MaintenanceModel(entityID: id))
     }
 
     var body: some View {
@@ -125,6 +129,29 @@ struct ItemDetailView: View {
             }
             .presentationDetents([.medium])
         }
+        .sheet(item: $maintenanceEditing) { target in
+            MaintenanceEditorView(target: target) { input in
+                guard let api = session.api else { return }
+                try await maintenanceModel.save(input, editing: target.entry, api: api)
+            }
+        }
+        .confirmationDialog(
+            "Delete this maintenance?",
+            isPresented: Binding(
+                get: { maintenancePendingDeletion != nil },
+                set: { if !$0 { maintenancePendingDeletion = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: maintenancePendingDeletion
+        ) { entry in
+            Button("Delete “\(entry.name)”", role: .destructive) {
+                Task {
+                    if let message = await session.run({ try await maintenanceModel.delete(entry, api: $0) }) {
+                        model.errorMessage = message
+                    }
+                }
+            }
+        }
         .confirmationDialog("Delete this item?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete() }
         }
@@ -194,6 +221,15 @@ struct ItemDetailView: View {
             }
         }
         if let message { model.errorMessage = message }
+        await loadMaintenanceIfNeeded()
+    }
+
+    /// The item loads before we know whether maintenance applies to it.
+    private func loadMaintenanceIfNeeded() async {
+        guard let entity = model.entity, !entity.isLocation, !maintenanceModel.hasLoaded else { return }
+        if let message = await session.run({ try await maintenanceModel.load(api: $0) }) {
+            maintenanceModel.errorMessage = message
+        }
     }
 
     private func changeQuantity(by delta: Double) {
@@ -299,7 +335,11 @@ struct ItemDetailView: View {
             }
 
             if !entity.isLocation {
-                MaintenanceSection(entityID: entity.id)
+                MaintenanceSection(
+                    model: maintenanceModel,
+                    editing: $maintenanceEditing,
+                    pendingDeletion: $maintenancePendingDeletion
+                )
             }
 
             if !entity.description.isEmpty {
