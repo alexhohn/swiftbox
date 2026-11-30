@@ -392,6 +392,125 @@ struct APIClientTests {
         #expect(request.url?.path() == "/api/v1/templates/\(templateID.uuidString.lowercased())/create-item")
         #expect(try JSONDecoder().decode(TemplateItemCreation.self, from: #require(body(of: request))) == creation)
     }
+
+    @Test func productSearchAndQRCodeUseTheirQueryParameters() async throws {
+        let session = MockURLProtocol.session { request in
+            switch request.url?.path() {
+            case "/api/v1/products/search-from-barcode":
+                return .init(status: 200, body: Data(#"""
+                [{"barcode":"3600522058124","imageURL":"","item":{"name":"Shampoing","quantity":1,
+                  "description":"Flacon 250 ml","parentId":null,"tagIds":[]},"manufacturer":"L'Oréal",
+                  "modelNumber":"","notes":"","search_engine_name":"openbeautyfacts.org"}]
+                """#.utf8))
+            case "/api/v1/qrcode":
+                return .init(status: 200, contentType: "image/jpeg", body: Data([0xFF, 0xD8, 0xFF]))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        let products = try await client.productSearch(barcode: "3600522058124")
+        #expect(products.first?.item.name == "Shampoing")
+        #expect(products.first?.searchEngineName == "openbeautyfacts.org")
+        let qr = try await client.qrcode(data: "http://homebox.test:7745/item/\(id.uuidString)")
+        #expect(qr.starts(with: Data([0xFF, 0xD8, 0xFF])))
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        #expect(requests.first?.url?.query() == "data=3600522058124")
+        #expect(requests.last?.value(forHTTPHeaderField: "Accept") == "image/jpeg")
+    }
+
+    @Test func entityTypesNotifiersAndExportsUseTheDocumentedRoutes() async throws {
+        let typeID = UUID(uuidString: "18F4C659-4C4E-4CE1-8E11-3BD9DA7D0F2A")!
+        let notifierID = UUID(uuidString: "D17C7E97-22E3-4B46-8A08-3BD2F0E5F6C1")!
+        let jobID = UUID(uuidString: "7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33")!
+        let session = MockURLProtocol.session { request in
+            let path = request.url?.path() ?? ""
+            let method = request.httpMethod ?? "GET"
+            switch (path, method) {
+            case ("/api/v1/entity-types", "POST"):
+                return .init(status: 201, body: Data(#"""
+                {"id":"18F4C659-4C4E-4CE1-8E11-3BD9DA7D0F2A","name":"Consommable","description":"",
+                 "isLocation":false,"icon":"package","createdAt":"2026-11-29T14:55:54Z",
+                 "updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case ("/api/v1/entity-types/\(typeID.uuidString.lowercased())", "PUT"):
+                return .init(status: 200, body: Data(#"""
+                {"id":"18F4C659-4C4E-4CE1-8E11-3BD9DA7D0F2A","name":"Fourniture","description":"",
+                 "isLocation":false,"icon":"package","createdAt":"2026-11-29T14:55:54Z",
+                 "updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case ("/api/v1/entity-types/\(typeID.uuidString.lowercased())", "DELETE"):
+                return .init(status: 204, body: Data())
+            case ("/api/v1/notifiers", "GET"):
+                return .init(status: 200, body: Data(#"""
+                [{"id":"D17C7E97-22E3-4B46-8A08-3BD2F0E5F6C1","name":"Home Assistant",
+                  "url":"http://homeassistant.test/api/webhook","isActive":true,
+                  "createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}]
+                """#.utf8))
+            case ("/api/v1/notifiers/\(notifierID.uuidString.lowercased())", "PUT"):
+                return .init(status: 200, body: Data(#"""
+                {"id":"D17C7E97-22E3-4B46-8A08-3BD2F0E5F6C1","name":"Alert","url":"http://a.test",
+                 "isActive":false,"createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case ("/api/v1/notifiers/\(notifierID.uuidString.lowercased())", "DELETE"),
+                 ("/api/v1/notifiers/test", "POST"):
+                return .init(status: 204, body: Data())
+            case ("/api/v1/group/exports", "GET"):
+                return .init(status: 200, body: Data(#"""
+                {"items":[{"id":"7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33","kind":"export",
+                  "status":"completed","progress":100,"createdAt":"2026-11-29T14:55:54Z",
+                  "updatedAt":"2026-11-29T14:55:54Z"}]}
+                """#.utf8))
+            case ("/api/v1/group/exports", "POST"), ("/api/v1/group/import", "POST"):
+                return .init(status: 202, body: Data(#"""
+                {"id":"7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33","kind":"export","status":"pending",
+                 "progress":0,"createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case ("/api/v1/group/exports/\(jobID.uuidString.lowercased())", "GET"):
+                return .init(status: 200, body: Data(#"""
+                {"id":"7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33","kind":"export","status":"completed",
+                 "progress":100,"createdAt":"2026-11-29T14:55:54Z","updatedAt":"2026-11-29T14:55:54Z"}
+                """#.utf8))
+            case ("/api/v1/group/exports/\(jobID.uuidString.lowercased())", "DELETE"):
+                return .init(status: 204, body: Data())
+            case ("/api/v1/group/exports/\(jobID.uuidString.lowercased())/download", "GET"):
+                return .init(status: 200, contentType: "application/zip", body: Data("PK".utf8))
+            default:
+                return .init(status: 404, body: Data(#"{"error":"not found"}"#.utf8))
+            }
+        }
+        let client = APIClient(serverURL: server, session: session, retryPolicy: .none)
+
+        let createdType = try await client.createEntityType(EntityTypeCreate(name: "Consommable", icon: "package"))
+        #expect(createdType.name == "Consommable")
+        let updatedType = try await client.updateEntityType(EntityTypeUpdate(id: typeID, name: "Fourniture", isLocation: false, icon: "package"))
+        #expect(updatedType.name == "Fourniture")
+        try await client.deleteEntityType(id: typeID)
+
+        let notifiers = try await client.notifiers()
+        #expect(notifiers.first?.name == "Home Assistant")
+        let notifier = try #require(notifiers.first)
+        _ = try await client.updateNotifier(id: notifier.id, NotifierUpdate(notifier: notifier))
+        try await client.testNotifier(url: "http://a.test/hook?x=1")
+        try await client.deleteNotifier(id: notifier.id)
+
+        let jobs = try await client.collectionExports()
+        #expect(jobs.first?.isFinished == true)
+        _ = try await client.startCollectionExport()
+        #expect(try await client.collectionExport(id: jobID).status == "completed")
+        #expect(try await client.downloadCollectionExport(id: jobID) == Data("PK".utf8))
+        _ = try await client.importCollectionZip(Data("PK".utf8))
+        try await client.deleteCollectionExport(id: jobID)
+
+        let requests = MockURLProtocol.lock.withLock { MockURLProtocol.requests }
+        let test = try #require(requests.first { $0.url?.path() == "/api/v1/notifiers/test" })
+        #expect(test.url?.query() == "url=http://a.test/hook?x%3D1")
+        let zip = try #require(requests.first { $0.url?.path() == "/api/v1/group/import" })
+        #expect(zip.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=") == true)
+        let zipBody = try #require(body(of: zip))
+        #expect(String(decoding: zipBody, as: UTF8.self).contains("name=\"file\""))
+    }
 }
 
 @Suite("Keychain")

@@ -249,6 +249,101 @@ public final class APIClient: Sendable {
         try await send(.post("/v1/templates/\(templateID.uuidString.lowercased())/create-item", body: creation))
     }
 
+    // MARK: Products, QR codes and entity types
+
+    /// `GET /v1/products/search-from-barcode`: product drafts from the server's
+    /// configured databases. An empty result means the lookup found nothing.
+    public func productSearch(barcode: String) async throws -> [BarcodeProduct] {
+        try await send(.get("/v1/products/search-from-barcode", query: [URLQueryItem(name: "data", value: barcode)]))
+    }
+
+    /// `GET /v1/qrcode?data=…`: a JPEG encoding of any text (a Homebox item URL
+    /// makes the code scannable by the app).
+    public func qrcode(data: String) async throws -> Data {
+        try await sendData(.get("/v1/qrcode", query: [URLQueryItem(name: "data", value: data)]), accept: "image/jpeg")
+    }
+
+    /// `POST /v1/entity-types`.
+    public func createEntityType(_ body: EntityTypeCreate) async throws -> EntityType {
+        try await send(.json("POST", "/v1/entity-types", body: body))
+    }
+
+    /// `PUT /v1/entity-types/{id}`.
+    public func updateEntityType(_ body: EntityTypeUpdate) async throws -> EntityType {
+        try await send(.json("PUT", "/v1/entity-types/\(body.id.uuidString.lowercased())", body: body))
+    }
+
+    /// `DELETE /v1/entity-types/{id}` (204). Items keep their type name.
+    public func deleteEntityType(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/entity-types/\(id.uuidString.lowercased())"))
+    }
+
+    // MARK: Notifiers
+
+    public func notifiers() async throws -> [Notifier] {
+        try await send(.get("/v1/notifiers"))
+    }
+
+    public func createNotifier(_ body: NotifierCreate) async throws -> Notifier {
+        try await send(.json("POST", "/v1/notifiers", body: body))
+    }
+
+    public func updateNotifier(id: UUID, _ body: NotifierUpdate) async throws -> Notifier {
+        try await send(.json("PUT", "/v1/notifiers/\(id.uuidString.lowercased())", body: body))
+    }
+
+    public func deleteNotifier(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/notifiers/\(id.uuidString.lowercased())"))
+    }
+
+    /// `POST /v1/notifiers/test?url=…` (204).
+    public func testNotifier(url: String) async throws {
+        var request = Request(method: "POST", path: "/v1/notifiers/test")
+        request.query = [URLQueryItem(name: "url", value: url)]
+        let _: Empty = try await send(request)
+    }
+
+    // MARK: Collection exports and imports
+
+    /// `GET /v1/group/exports`: tracked jobs, newest first.
+    public func collectionExports() async throws -> [CollectionExport] {
+        let result: Results<CollectionExport> = try await send(.get("/v1/group/exports"))
+        return result.items
+    }
+
+    /// `POST /v1/group/exports` (202): enqueues a zip of the collection.
+    public func startCollectionExport() async throws -> CollectionExport {
+        try await send(.post("/v1/group/exports", body: Optional<Empty>.none))
+    }
+
+    public func collectionExport(id: UUID) async throws -> CollectionExport {
+        try await send(.get("/v1/group/exports/\(id.uuidString.lowercased())"))
+    }
+
+    public func deleteCollectionExport(id: UUID) async throws {
+        let _: Empty = try await send(Request(method: "DELETE", path: "/v1/group/exports/\(id.uuidString.lowercased())"))
+    }
+
+    /// Downloads the finished zip artifact.
+    public func downloadCollectionExport(id: UUID) async throws -> Data {
+        try await sendData(.get("/v1/group/exports/\(id.uuidString.lowercased())/download"), accept: "application/zip")
+    }
+
+    /// `POST /v1/group/import` (202): uploads a collection zip into an empty
+    /// collection, returning a tracked import job. Multipart field `file`.
+    public func importCollectionZip(_ data: Data, filename: String = "collection.zip") async throws -> CollectionExport {
+        let boundary = "SwiftBox-\(UUID().uuidString)"
+        let safeName = filename.replacingOccurrences(of: "\"", with: "").replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\n", with: "")
+        var body = Data()
+        body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(safeName)\"\r\nContent-Type: application/zip\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        var request = Request(method: "POST", path: "/v1/group/import")
+        request.body = body
+        request.contentType = "multipart/form-data; boundary=\(boundary)"
+        return try await send(request)
+    }
+
     /// `GET /v1/entities/export`: every item as CSV (includes warranty dates,
     /// which the list endpoint does not return).
     public func exportCSV() async throws -> Data {
