@@ -35,13 +35,27 @@
                ReferencedContainer = "container:SwiftBox.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B1EAAE7A92F89BF114C89D7A"
+               BuildableName = "SwiftBoxUITests.xctest"
+               BlueprintName = "SwiftBoxUITests"
+               ReferencedContainer = "container:SwiftBox.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
+      shouldUseLaunchSchemeArgsEnv = "NO"
       onlyGenerateCoverageForSpecifiedTargets = "NO">
       <MacroExpansion>
          <BuildableReference
@@ -64,9 +78,62 @@
                ReferencedContainer = "container:SwiftBox.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B1EAAE7A92F89BF114C89D7A"
+               BuildableName = "SwiftBoxUITests.xctest"
+               BlueprintName = "SwiftBoxUITests"
+               ReferencedContainer = "container:SwiftBox.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_PASSWORD"
+            value = "$(HOMEBOX_IT_PASSWORD)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_PASSWORD2"
+            value = "$(HOMEBOX_IT_PASSWORD2)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_SECOND_GROUP"
+            value = "$(HOMEBOX_IT_SECOND_GROUP)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_URL"
+            value = "$(HOMEBOX_IT_URL)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_USER"
+            value = "$(HOMEBOX_IT_USER)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_USER2"
+            value = "$(HOMEBOX_IT_USER2)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_USER2_NAME"
+            value = "$(HOMEBOX_IT_USER2_NAME)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "HOMEBOX_IT_USER_NAME"
+            value = "$(HOMEBOX_IT_USER_NAME)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

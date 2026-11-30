@@ -150,6 +150,7 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(.primary)
                 .disabled(isSwitching)
+                .accessibilityIdentifier("settings.account.\(account.id)")
                 .swipeActions {
                     if !isActive {
                         Button("Log Out", role: .destructive) { accountToRemove = account }
@@ -161,6 +162,7 @@ struct SettingsView: View {
             } label: {
                 Label("Add Account…", systemImage: "plus.circle")
             }
+            .accessibilityIdentifier("settings.addAccount")
         } header: {
             Text("Accounts")
         } footer: {
@@ -189,6 +191,7 @@ struct SettingsView: View {
                 }
             }
             .disabledWhenOffline()
+            .accessibilityIdentifier("settings.collection")
             if let switchError {
                 Label(switchError, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
             }

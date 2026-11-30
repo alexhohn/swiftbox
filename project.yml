@@ -75,12 +75,35 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/SwiftBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftBox
         BUNDLE_LOADER: $(TEST_HOST)
+  SwiftBoxUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - SwiftBoxUITests
+    dependencies:
+      - target: SwiftBox
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.swiftbox.ios.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   SwiftBox:
     build:
       targets:
         SwiftBox: all
         SwiftBoxTests: [test]
+        SwiftBoxUITests: [test]
     test:
       targets:
         - SwiftBoxTests
+        - SwiftBoxUITests
+      environmentVariables:
+        HOMEBOX_IT_URL: $(HOMEBOX_IT_URL)
+        HOMEBOX_IT_USER: $(HOMEBOX_IT_USER)
+        HOMEBOX_IT_USER_NAME: $(HOMEBOX_IT_USER_NAME)
+        HOMEBOX_IT_PASSWORD: $(HOMEBOX_IT_PASSWORD)
+        HOMEBOX_IT_USER2: $(HOMEBOX_IT_USER2)
+        HOMEBOX_IT_USER2_NAME: $(HOMEBOX_IT_USER2_NAME)
+        HOMEBOX_IT_PASSWORD2: $(HOMEBOX_IT_PASSWORD2)
+        HOMEBOX_IT_SECOND_GROUP: $(HOMEBOX_IT_SECOND_GROUP)

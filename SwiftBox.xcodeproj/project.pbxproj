@@ -64,10 +64,18 @@
 		EDB805BDBA64868F16CCF6CC /* TagManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3736FB03E87645A1BAA758 /* TagManagerView.swift */; };
 		F1F3DC2AA0CCF08A9A8F29F4 /* ItemListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20397C505722D34019F129B /* ItemListModel.swift */; };
 		F4932F44610642D76BC0492B /* ItemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3CFDAE430DB2F3C150D2F22 /* ItemListView.swift */; };
+		FE573DC7738F26FF1C5F5568 /* SettingsAccountsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE74D97B3423A134E7067F8B /* SettingsAccountsUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		B49551F82F4252A2248A8C9F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C2F86239FEE48E883791082E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B1E7FB082E6CC42074C68A7F;
+			remoteInfo = SwiftBox;
+		};
+		DA09E2CB02E90399F643FF1A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = C2F86239FEE48E883791082E /* Project object */;
 			proxyType = 1;
@@ -107,6 +115,7 @@
 		693B7C581A232816BF0BF255 /* ImageProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessing.swift; sourceTree = "<group>"; };
 		6C1A406E925AF8DC855ADF4A /* LocationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationsView.swift; sourceTree = "<group>"; };
 		6F799E2C47D6A853E5108B67 /* CSVTransferModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVTransferModel.swift; sourceTree = "<group>"; };
+		6FDA3C6AFA2CF70917033CFA /* SwiftBoxUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SwiftBoxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		70FD092D7614D0249CB16B0C /* CSVTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVTransferTests.swift; sourceTree = "<group>"; };
 		8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanResolverTests.swift; sourceTree = "<group>"; };
 		848A15DBBBEE42B1510D8A8C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -130,6 +139,7 @@
 		C5963A1CE0A3C0F8FF8229F5 /* CustomFieldEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFieldEditorTests.swift; sourceTree = "<group>"; };
 		CA93870154BF8ED1F437D0B8 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		CE114B37A4C2832B6A78ED39 /* AccountsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsTests.swift; sourceTree = "<group>"; };
+		CE74D97B3423A134E7067F8B /* SettingsAccountsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountsUITests.swift; sourceTree = "<group>"; };
 		DFD7850273DDC42767228F18 /* MaintenanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceTests.swift; sourceTree = "<group>"; };
 		E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
 		E73944E455F30F076D1392DA /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -163,6 +173,14 @@
 				C3CFDAE430DB2F3C150D2F22 /* ItemListView.swift */,
 			);
 			path = Items;
+			sourceTree = "<group>";
+		};
+		30311EBAD21BAE63EE52FA3D /* SwiftBoxUITests */ = {
+			isa = PBXGroup;
+			children = (
+				CE74D97B3423A134E7067F8B /* SettingsAccountsUITests.swift */,
+			);
+			path = SwiftBoxUITests;
 			sourceTree = "<group>";
 		};
 		330050A9C635A759E87EEDD4 /* Login */ = {
@@ -229,6 +247,7 @@
 			children = (
 				A115692BCF9A2FCE58739C4A /* SwiftBox.app */,
 				2DD363AADA9332C9D0DF88F6 /* SwiftBoxTests.xctest */,
+				6FDA3C6AFA2CF70917033CFA /* SwiftBoxUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -365,6 +384,7 @@
 				6676C46FA0B5A39B509AE1DD /* Packages */,
 				4A657198D2A3E37B725AE04E /* SwiftBox */,
 				8A9B324FBC90D7F5F6EAE682 /* SwiftBoxTests */,
+				30311EBAD21BAE63EE52FA3D /* SwiftBoxUITests */,
 				5FACB19F94E2D5C64B59A438 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -391,6 +411,24 @@
 			productName = SwiftBox;
 			productReference = A115692BCF9A2FCE58739C4A /* SwiftBox.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B1EAAE7A92F89BF114C89D7A /* SwiftBoxUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DEF9BF4345E66AF795E88502 /* Build configuration list for PBXNativeTarget "SwiftBoxUITests" */;
+			buildPhases = (
+				F5D115BC610382CB7A84230A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E70A31AC306FE5B33C16A04A /* PBXTargetDependency */,
+			);
+			name = SwiftBoxUITests;
+			packageProductDependencies = (
+			);
+			productName = SwiftBoxUITests;
+			productReference = 6FDA3C6AFA2CF70917033CFA /* SwiftBoxUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		D1CDA60BE8F0D1FBF66CB807 /* SwiftBoxTests */ = {
 			isa = PBXNativeTarget;
@@ -423,6 +461,11 @@
 						DevelopmentTeam = X5WJECYYEE;
 						ProvisioningStyle = Automatic;
 					};
+					B1EAAE7A92F89BF114C89D7A = {
+						DevelopmentTeam = X5WJECYYEE;
+						ProvisioningStyle = Automatic;
+						TestTargetID = B1E7FB082E6CC42074C68A7F;
+					};
 					D1CDA60BE8F0D1FBF66CB807 = {
 						DevelopmentTeam = X5WJECYYEE;
 						ProvisioningStyle = Automatic;
@@ -449,6 +492,7 @@
 			targets = (
 				B1E7FB082E6CC42074C68A7F /* SwiftBox */,
 				D1CDA60BE8F0D1FBF66CB807 /* SwiftBoxTests */,
+				B1EAAE7A92F89BF114C89D7A /* SwiftBoxUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -534,6 +578,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F5D115BC610382CB7A84230A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE573DC7738F26FF1C5F5568 /* SettingsAccountsUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -541,6 +593,11 @@
 			isa = PBXTargetDependency;
 			target = B1E7FB082E6CC42074C68A7F /* SwiftBox */;
 			targetProxy = B49551F82F4252A2248A8C9F /* PBXContainerItemProxy */;
+		};
+		E70A31AC306FE5B33C16A04A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B1E7FB082E6CC42074C68A7F /* SwiftBox */;
+			targetProxy = DA09E2CB02E90399F643FF1A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -604,6 +661,23 @@
 				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
+		};
+		4371CCE2DBC7DD3B5869EE6F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SwiftBox;
+			};
+			name = Debug;
 		};
 		4DEF9FF96E15A89B216C7747 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -700,6 +774,23 @@
 			};
 			name = Debug;
 		};
+		7D81C9B65E1A5E3E92D3B737 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = SwiftBox;
+			};
+			name = Release;
+		};
 		8CF5A94C185D0E5BF76FE8F5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -788,6 +879,15 @@
 			buildConfigurations = (
 				8CF5A94C185D0E5BF76FE8F5 /* Debug */,
 				D8093EB94F3C0D63E644FE23 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DEF9BF4345E66AF795E88502 /* Build configuration list for PBXNativeTarget "SwiftBoxUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4371CCE2DBC7DD3B5869EE6F /* Debug */,
+				7D81C9B65E1A5E3E92D3B737 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

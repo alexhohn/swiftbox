@@ -38,6 +38,7 @@ struct LoginView: View {
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("login.server")
                     Button {
                         testConnection()
                     } label: {
@@ -63,9 +64,11 @@ struct LoginView: View {
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("login.username")
                     SecureField("Password", text: $password)
                         .textContentType(.password)
                         .onSubmit(submit)
+                        .accessibilityIdentifier("login.password")
                 }
 
                 if !isAddingAccount, !otherAccounts.isEmpty {
@@ -106,6 +109,7 @@ struct LoginView: View {
                         }
                     }
                     .disabled(!canSubmit)
+                    .accessibilityIdentifier("login.submit")
                 }
 
                 if !isAddingAccount {
