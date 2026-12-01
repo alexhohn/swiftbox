@@ -5,6 +5,8 @@
 // visual adds two 6.9" screenshots in rounded iPhone frames.
 // Output is opaque RGB (no alpha channel), as App Store Connect requires.
 // Titles and screenshots stay inside an 8 % safe margin (the image can be cropped).
+// Two languages are produced: French into docs/store-assets/, English (screenshots
+// from docs/screenshots/en/6.3) into docs/store-assets/en/.
 //
 // Usage: swift scripts/make-store-assets.swift   (from the repository root)
 
@@ -16,11 +18,33 @@ import UniformTypeIdentifiers
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let iconURL = root.appending(path: "SwiftBox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-let shotsURL = root.appending(path: "docs/screenshots")
-let outURL = root.appending(path: "docs/store-assets")
+let storeURL = root.appending(path: "docs/store-assets")
 
-let name = "SwiftBox"
-let tagline = "Ton inventaire Homebox, dans ta poche"
+/// One language: the name shown on the App Store listing, the tagline and the
+/// two screenshots placed in the "Search Results" visual.
+struct Locale {
+    let name: String
+    let tagline: [String]
+    let bullets: [String]
+    let shotsURL: URL
+    let shots: (locations: String, items: String)
+    let outURL: URL
+}
+
+let locales = [
+    Locale(name: "SwiftBox",
+           tagline: ["Ton inventaire Homebox,", "dans ta poche"],
+           bullets: ["Objets, emplacements, étiquettes", "et photos, même hors ligne"],
+           shotsURL: root.appending(path: "docs/screenshots"),
+           shots: ("04-emplacements.png", "01-objets.png"),
+           outURL: storeURL),
+    Locale(name: "SwiftBox Inventory",
+           tagline: ["Your Homebox inventory,", "in your pocket"],
+           bullets: ["Items, locations, labels and", "photos, even offline"],
+           shotsURL: root.appending(path: "docs/screenshots/en/6.3"),
+           shots: ("04-locations.png", "01-items.png"),
+           outURL: storeURL.appending(path: "en")),
+]
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
@@ -85,6 +109,25 @@ func drawLine(_ context: CGContext, _ text: NSAttributedString, x: CGFloat, base
     return width
 }
 
+/// Splits `text` into lines no wider than `maxWidth` at the given font size.
+func wrap(_ text: String, size: CGFloat, maxWidth: CGFloat) -> [String] {
+    var lines: [String] = []
+    var current = ""
+    for word in text.split(separator: " ") {
+        let candidate = current.isEmpty ? String(word) : current + " " + word
+        let width = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed(candidate, size: size, weight: 0.4)),
+                                              nil, nil, nil)
+        if width <= maxWidth || current.isEmpty {
+            current = candidate
+        } else {
+            lines.append(current)
+            current = String(word)
+        }
+    }
+    if !current.isEmpty { lines.append(current) }
+    return lines
+}
+
 func drawIcon(_ context: CGContext, _ icon: CGImage, in rect: CGRect) {
     let path = CGPath(roundedRect: rect, cornerWidth: rect.width * 0.225, cornerHeight: rect.width * 0.225, transform: nil)
     context.saveGState()
@@ -138,7 +181,7 @@ func drawPhone(_ context: CGContext, _ shot: CGImage, centerX: CGFloat, bottom: 
     context.restoreGState()
 }
 
-func write(_ context: CGContext, _ filename: String) {
+func write(_ context: CGContext, _ filename: String, to outURL: URL) {
     guard let image = context.makeImage() else { fatalError("No image") }
     try? FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
     let url = outURL.appending(path: filename)
@@ -152,49 +195,61 @@ func write(_ context: CGContext, _ filename: String) {
 
 let icon = loadImage(iconURL)
 
-// MARK: Header, 3840×1646: icon, name and tagline centred.
+for locale in locales {
+    // MARK: Header, 3840×1646: icon, name and tagline centred.
 
-do {
-    let size = CGSize(width: 3840, height: 1646)
-    let context = makeContext(width: Int(size.width), height: Int(size.height))
-    background(context, size)
-    let iconSide: CGFloat = 400
-    let titleSize: CGFloat = 230
-    let gap: CGFloat = 90
-    let title = attributed(name, size: titleSize, weight: 0.4)
-    let titleWidth = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(title), nil, nil, nil)
-    let groupWidth = iconSide + gap + titleWidth
-    let left = (size.width - groupWidth) / 2
-    let rowCenter = size.height * 0.58
-    drawIcon(context, icon, in: CGRect(x: left, y: rowCenter - iconSide / 2, width: iconSide, height: iconSide))
-    drawLine(context, title, x: left + iconSide + gap, baseline: rowCenter - titleSize * 0.33)
-    drawLine(context, attributed(tagline, size: 120, weight: 0.23, alpha: 0.95), x: size.width / 2,
-             baseline: rowCenter - iconSide / 2 - 220, centered: true)
-    write(context, "header-3840x1646.png")
-}
+    do {
+        let size = CGSize(width: 3840, height: 1646)
+        let context = makeContext(width: Int(size.width), height: Int(size.height))
+        background(context, size)
+        let iconSide: CGFloat = 400
+        let titleSize: CGFloat = 230
+        let gap: CGFloat = 90
+        let title = attributed(locale.name, size: titleSize, weight: 0.4)
+        let titleWidth = CTLineGetTypographicBounds(CTLineCreateWithAttributedString(title), nil, nil, nil)
+        let groupWidth = iconSide + gap + titleWidth
+        let left = (size.width - groupWidth) / 2
+        let rowCenter = size.height * 0.58
+        drawIcon(context, icon, in: CGRect(x: left, y: rowCenter - iconSide / 2, width: iconSide, height: iconSide))
+        drawLine(context, title, x: left + iconSide + gap, baseline: rowCenter - titleSize * 0.33)
+        drawLine(context, attributed(locale.tagline.joined(separator: " "), size: 120, weight: 0.23, alpha: 0.95),
+                 x: size.width / 2, baseline: rowCenter - iconSide / 2 - 220, centered: true)
+        write(context, "header-3840x1646.png", to: locale.outURL)
+    }
 
-// MARK: Search results, 3840×2560: text on the left, two phones on the right.
+    // MARK: Search results, 3840×2560: text on the left, two phones on the right.
 
-do {
-    let size = CGSize(width: 3840, height: 2560)
-    let context = makeContext(width: Int(size.width), height: Int(size.height))
-    background(context, size)
-    let margin = size.width * 0.08
-    let left = margin + 60
-    let iconSide: CGFloat = 360
-    let top = size.height * 0.70
-    drawIcon(context, icon, in: CGRect(x: left, y: top, width: iconSide, height: iconSide))
-    drawLine(context, attributed(name, size: 250, weight: 0.4), x: left, baseline: top - 300)
-    drawLine(context, attributed("Ton inventaire Homebox,", size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: top - 560)
-    drawLine(context, attributed("dans ta poche", size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: top - 730)
-    drawLine(context, attributed("Objets, emplacements, étiquettes", size: 84, weight: 0, alpha: 0.8), x: left, baseline: top - 960)
-    drawLine(context, attributed("et photos, même hors ligne", size: 84, weight: 0, alpha: 0.8), x: left, baseline: top - 1080)
+    do {
+        let size = CGSize(width: 3840, height: 2560)
+        let context = makeContext(width: Int(size.width), height: Int(size.height))
+        background(context, size)
+        let margin = size.width * 0.08
+        let left = margin + 60
+        let iconSide: CGFloat = 360
+        let top = size.height * 0.70
+        // The right half holds the phones, so the text column wraps to fit.
+        let columnWidth = size.width * 0.37
+        drawIcon(context, icon, in: CGRect(x: left, y: top, width: iconSide, height: iconSide))
+        let titleSize: CGFloat = 250
+        let titleLines = wrap(locale.name, size: titleSize, maxWidth: columnWidth)
+        let titleLineHeight: CGFloat = 300
+        for (index, line) in titleLines.enumerated() {
+            drawLine(context, attributed(line, size: titleSize, weight: 0.4), x: left,
+                     baseline: top - 300 - CGFloat(index) * titleLineHeight)
+        }
+        let titleBottom = top - 300 - CGFloat(titleLines.count - 1) * titleLineHeight
+        let taglineBaseline = titleBottom - 260
+        drawLine(context, attributed(locale.tagline[0], size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline)
+        drawLine(context, attributed(locale.tagline[1], size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline - 170)
+        drawLine(context, attributed(locale.bullets[0], size: 84, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 400)
+        drawLine(context, attributed(locale.bullets[1], size: 84, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 520)
 
-    let phoneHeight = size.height * 0.78
-    let bottom = (size.height - phoneHeight) / 2
-    drawPhone(context, loadImage(shotsURL.appending(path: "04-emplacements.png")),
-              centerX: size.width * 0.775, bottom: bottom - 10, height: phoneHeight, angle: -0.035)
-    drawPhone(context, loadImage(shotsURL.appending(path: "01-objets.png")),
-              centerX: size.width * 0.605, bottom: bottom + 10, height: phoneHeight, angle: 0.02)
-    write(context, "search-3840x2560.png")
+        let phoneHeight = size.height * 0.78
+        let bottom = (size.height - phoneHeight) / 2
+        drawPhone(context, loadImage(locale.shotsURL.appending(path: locale.shots.locations)),
+                  centerX: size.width * 0.775, bottom: bottom - 10, height: phoneHeight, angle: -0.035)
+        drawPhone(context, loadImage(locale.shotsURL.appending(path: locale.shots.items)),
+                  centerX: size.width * 0.605, bottom: bottom + 10, height: phoneHeight, angle: 0.02)
+        write(context, "search-3840x2560.png", to: locale.outURL)
+    }
 }
