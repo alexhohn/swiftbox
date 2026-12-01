@@ -32,6 +32,7 @@
 		4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */; };
 		503456562519C62D29129E40 /* QRCodeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */; };
 		526D9F6F463651433C7941D2 /* InventoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F00E29CD436F401BA39CFE /* InventoryStore.swift */; };
+		53C1DB9101223F8DFF352EF3 /* StoreScreenshotsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E881685F2D9C6976AF122018 /* StoreScreenshotsUITests.swift */; };
 		545A4D557521B682B6491136 /* LabelPrintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C21AE75BCC59DFB8E9C8BEE /* LabelPrintView.swift */; };
 		572E7DC48CF3CE3D31A95BD4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 16F3D1994BC482FCA2734970 /* Localizable.xcstrings */; };
 		57F6F97BA657433955B66E08 /* TagTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D0BACE3D0611D456D200F0 /* TagTests.swift */; };
@@ -169,6 +170,7 @@
 		DFD7850273DDC42767228F18 /* MaintenanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceTests.swift; sourceTree = "<group>"; };
 		E64AD63960A16E7C6DB9255C /* ViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTests.swift; sourceTree = "<group>"; };
 		E73944E455F30F076D1392DA /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		E881685F2D9C6976AF122018 /* StoreScreenshotsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreScreenshotsUITests.swift; sourceTree = "<group>"; };
 		EDB2D50283ABEFD09551B63D /* QRCodeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeImage.swift; sourceTree = "<group>"; };
 		EFD846A821489AD8FE941492 /* NotifiersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifiersView.swift; sourceTree = "<group>"; };
 		F1CFCE0802460FB73EB4102B /* ErrorMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorMessages.swift; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 			children = (
 				1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */,
 				CE74D97B3423A134E7067F8B /* SettingsAccountsUITests.swift */,
+				E881685F2D9C6976AF122018 /* StoreScreenshotsUITests.swift */,
 			);
 			path = SwiftBoxUITests;
 			sourceTree = "<group>";
@@ -659,6 +662,7 @@
 			files = (
 				503456562519C62D29129E40 /* QRCodeUITests.swift in Sources */,
 				FE573DC7738F26FF1C5F5568 /* SettingsAccountsUITests.swift in Sources */,
+				53C1DB9101223F8DFF352EF3 /* StoreScreenshotsUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

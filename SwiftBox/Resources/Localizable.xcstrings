@@ -4257,6 +4257,435 @@
           }
         }
       }
+    },
+    "Workbench": {
+      "comment": "Demo inventory location",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Établi"
+          }
+        }
+      }
+    },
+    "Kitchen": {
+      "comment": "Demo inventory location",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuisine"
+          }
+        }
+      }
+    },
+    "Cordless drill": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perceuse sans fil"
+          }
+        }
+      }
+    },
+    "Box of 4×40 screws": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîte de vis 4×40"
+          }
+        }
+      }
+    },
+    "10 m extension cord": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rallonge 10 m"
+          }
+        }
+      }
+    },
+    "Stand mixer": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Robot pâtissier"
+          }
+        }
+      }
+    },
+    "Coffee machine": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machine à café"
+          }
+        }
+      }
+    },
+    "Chef's knives": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couteaux de chef"
+          }
+        }
+      }
+    },
+    "Road bike": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo de route"
+          }
+        }
+      }
+    },
+    "Lawn mower": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tondeuse"
+          }
+        }
+      }
+    },
+    "Spirit level": {
+      "comment": "Demo inventory item",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau à bulle"
+          }
+        }
+      }
+    },
+    "Tools": {
+      "comment": "Demo inventory tag",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils"
+          }
+        }
+      }
+    },
+    "Under warranty": {
+      "comment": "Demo inventory tag",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous garantie"
+          }
+        }
+      }
+    },
+    "Voltage": {
+      "comment": "Demo inventory custom field",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tension"
+          }
+        }
+      }
+    },
+    "Batteries": {
+      "comment": "Demo inventory custom field",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteries"
+          }
+        }
+      }
+    },
+    "Lent out": {
+      "comment": "Demo inventory custom field",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêtée"
+          }
+        }
+      }
+    },
+    "Next service": {
+      "comment": "Demo inventory custom field",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine révision"
+          }
+        }
+      }
+    },
+    "Makita 18 V, two batteries.": {
+      "comment": "Demo inventory item description",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makita 18 V, deux batteries."
+          }
+        }
+      }
+    },
+    "3 years, Makita registration": {
+      "comment": "Demo inventory warranty details",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 ans, enregistrement Makita"
+          }
+        }
+      }
+    },
+    "Brico receipt.pdf": {
+      "comment": "Demo inventory attachment",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facture Brico.pdf"
+          }
+        }
+      }
+    },
+    "Makita manual.pdf": {
+      "comment": "Demo inventory attachment",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notice Makita.pdf"
+          }
+        }
+      }
+    },
+    "3-year warranty.pdf": {
+      "comment": "Demo inventory attachment",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie 3 ans.pdf"
+          }
+        }
+      }
+    },
+    "Sharpen the blade": {
+      "comment": "Demo maintenance entry",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affûter la lame"
+          }
+        }
+      }
+    },
+    "Oil change": {
+      "comment": "Demo maintenance entry",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidange"
+          }
+        }
+      }
+    },
+    "Annual service": {
+      "comment": "Demo maintenance entry",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Révision annuelle"
+          }
+        }
+      }
+    },
+    "Replace the brushes": {
+      "comment": "Demo maintenance entry",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer les charbons"
+          }
+        }
+      }
+    },
+    "50 × 25 label": {
+      "comment": "Demo label template",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étiquette 50 × 25"
+          }
+        }
+      }
+    },
+    "Demo template": {
+      "comment": "Demo label template description",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle de démonstration"
+          }
+        }
+      }
+    },
+    "Continuous tape 62 mm": {
+      "comment": "Demo label preset",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruban continu 62 mm"
+          }
+        }
+      }
+    },
+    "Any content": {
+      "comment": "Demo barcode format",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout contenu"
+          }
+        }
+      }
+    },
+    "Short codes": {
+      "comment": "Demo barcode format",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codes courts"
+          }
+        }
+      }
+    },
+    "Home": {
+      "comment": "Demo collection name",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison"
+          }
+        }
+      }
+    },
+    "New collection": {
+      "comment": "Demo accepted invitation",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle collection"
+          }
+        }
+      }
+    },
+    "Drill": {
+      "comment": "Demo item template",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perceuse"
+          }
+        }
+      }
+    },
+    "Template for cordless tools": {
+      "comment": "Demo item template description",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle pour les outils sans fil"
+          }
+        }
+      }
+    },
+    "Batteries included": {
+      "comment": "Demo item template notes",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteries incluses"
+          }
+        }
+      }
+    },
+    "Cordless tool": {
+      "comment": "Demo item template default description",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outil sans fil"
+          }
+        }
+      }
+    },
+    "Repairing shampoo": {
+      "comment": "Demo product lookup",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shampoing réparateur"
+          }
+        }
+      }
+    },
+    "250 ml bottle": {
+      "comment": "Demo product lookup",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flacon 250 ml"
+          }
+        }
+      }
     }
   }
 }

@@ -7,7 +7,7 @@ final class QRCodeUITests: XCTestCase {
     private let app = XCUIApplication()
 
     func testQRCodeAppearsInDemoMode() {
-        app.launchArguments = ["-demo", "-screenshots"]
+        app.launchArguments = ["-demo", "-screenshots", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
         XCTAssertTrue(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 20))
         app.tabBars.buttons.element(boundBy: 0).tap()

@@ -15,8 +15,8 @@ final class MockInventoryAPI: InventoryAPI {
         static let kitchenID = UUID(uuidString: "843FACEE-A737-464D-902B-BC6A4D2D55EA")!
         static let drillID = UUID(uuidString: "E40CE38B-B038-419F-A4D4-4CAB9F9D3091")!
         static let invoiceID = UUID(uuidString: "5A1E0F2B-77C4-4D2B-9A55-0B1E7C3D9F10")!
-        static let toolsTag = Tag.sample(name: "Outils", color: "#0F766E")
-        static let warrantyTag = Tag.sample(name: "Sous garantie", color: "#B45309")
+        static let toolsTag = Tag.sample(name: DemoText.tools, color: "#0F766E")
+        static let warrantyTag = Tag.sample(name: DemoText.underWarranty, color: "#B45309")
         static let itemTemplateID = UUID(uuidString: "3D07D5BF-5BDF-4E61-9E3C-4880C7C13A8F")!
         static let memberID = UUID(uuidString: "A716B5E5-D3BA-4258-9A19-C4CF18203E46")!
         static let invitationID = UUID(uuidString: "9D8F2B27-14F1-4F5D-9E74-28365B5D48B7")!
@@ -24,6 +24,50 @@ final class MockInventoryAPI: InventoryAPI {
         static let exportJobID = UUID(uuidString: "7B2A5C50-9F7E-4D20-8B4A-640F4E9F2D33")!
         static let consumableTypeID = UUID(uuidString: "18F4C659-4C4E-4CE1-8E11-3BD9DA7D0F2A")!
         static let productBarcode = "3600522058124"
+    }
+
+    /// Text of the demo inventory, translated like the rest of the app.
+    enum DemoText {
+        static let workbench = String(localized: "Workbench", comment: "Demo inventory location")
+        static let kitchen = String(localized: "Kitchen", comment: "Demo inventory location")
+        static let drill = String(localized: "Cordless drill", comment: "Demo inventory item")
+        static let screwsBox = String(localized: "Box of 4×40 screws", comment: "Demo inventory item")
+        static let extensionCord = String(localized: "10 m extension cord", comment: "Demo inventory item")
+        static let standMixer = String(localized: "Stand mixer", comment: "Demo inventory item")
+        static let coffeeMachine = String(localized: "Coffee machine", comment: "Demo inventory item")
+        static let chefKnives = String(localized: "Chef's knives", comment: "Demo inventory item")
+        static let roadBike = String(localized: "Road bike", comment: "Demo inventory item")
+        static let mower = String(localized: "Lawn mower", comment: "Demo inventory item")
+        static let spiritLevel = String(localized: "Spirit level", comment: "Demo inventory item")
+        static let tools = String(localized: "Tools", comment: "Demo inventory tag")
+        static let underWarranty = String(localized: "Under warranty", comment: "Demo inventory tag")
+        static let voltage = String(localized: "Voltage", comment: "Demo inventory custom field")
+        static let batteries = String(localized: "Batteries", comment: "Demo inventory custom field")
+        static let lentOut = String(localized: "Lent out", comment: "Demo inventory custom field")
+        static let nextService = String(localized: "Next service", comment: "Demo inventory custom field")
+        static let drillDescription = String(localized: "Makita 18 V, two batteries.", comment: "Demo inventory item description")
+        static let warrantyDetails = String(localized: "3 years, Makita registration", comment: "Demo inventory warranty details")
+        static let invoiceFile = String(localized: "Brico receipt.pdf", comment: "Demo inventory attachment")
+        static let manualFile = String(localized: "Makita manual.pdf", comment: "Demo inventory attachment")
+        static let warrantyFile = String(localized: "3-year warranty.pdf", comment: "Demo inventory attachment")
+        static let sharpenBlade = String(localized: "Sharpen the blade", comment: "Demo maintenance entry")
+        static let oilChange = String(localized: "Oil change", comment: "Demo maintenance entry")
+        static let annualService = String(localized: "Annual service", comment: "Demo maintenance entry")
+        static let replaceBrushes = String(localized: "Replace the brushes", comment: "Demo maintenance entry")
+        static let labelTemplate = String(localized: "50 × 25 label", comment: "Demo label template")
+        static let labelTemplateDescription = String(localized: "Demo template", comment: "Demo label template description")
+        static let continuousTape = String(localized: "Continuous tape 62 mm", comment: "Demo label preset")
+        static let anyContent = String(localized: "Any content", comment: "Demo barcode format")
+        static let shortCodes = String(localized: "Short codes", comment: "Demo barcode format")
+        static let preview = String(localized: "Preview", comment: "Demo label preview")
+        static let groupName = String(localized: "Home", comment: "Demo collection name")
+        static let newCollection = String(localized: "New collection", comment: "Demo accepted invitation")
+        static let templateName = String(localized: "Drill", comment: "Demo item template")
+        static let templateDescription = String(localized: "Template for cordless tools", comment: "Demo item template description")
+        static let templateNotes = String(localized: "Batteries included", comment: "Demo item template notes")
+        static let templateDefaultDescription = String(localized: "Cordless tool", comment: "Demo item template default description")
+        static let shampoo = String(localized: "Repairing shampoo", comment: "Demo product lookup")
+        static let shampooDescription = String(localized: "250 ml bottle", comment: "Demo product lookup")
     }
 
     var types: [EntityType] = [Sample.itemType, Sample.locationType]
@@ -63,33 +107,33 @@ final class MockInventoryAPI: InventoryAPI {
 
     init(items: [Entity]? = nil) {
         let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
-        let workbench = Entity.sample(id: Sample.workbenchID, name: "Établi", type: Sample.locationType, parent: garage)
-        let kitchen = Entity.sample(id: Sample.kitchenID, name: "Cuisine", type: Sample.locationType)
+        let workbench = Entity.sample(id: Sample.workbenchID, name: DemoText.workbench, type: Sample.locationType, parent: garage)
+        let kitchen = Entity.sample(id: Sample.kitchenID, name: DemoText.kitchen, type: Sample.locationType)
         let defaultItems = [
-            Entity.sample(id: Sample.drillID, name: "Perceuse sans fil", quantity: 1, parent: workbench,
+            Entity.sample(id: Sample.drillID, name: DemoText.drill, quantity: 1, parent: workbench,
                           tags: [Sample.toolsTag, Sample.warrantyTag], assetId: AssetID(rawValue: 12),
                           purchaseDate: CalendarDay(year: 2024, month: 3, day: 14),
-                          description: "Makita 18 V, deux batteries."),
-            Entity.sample(name: "Boîte de vis 4×40", quantity: 3, parent: workbench, tags: [Sample.toolsTag]),
-            Entity.sample(name: "Rallonge 10 m", quantity: 2, parent: garage),
-            Entity.sample(name: "Robot pâtissier", quantity: 1, parent: kitchen),
+                          description: DemoText.drillDescription),
+            Entity.sample(name: DemoText.screwsBox, quantity: 3, parent: workbench, tags: [Sample.toolsTag]),
+            Entity.sample(name: DemoText.extensionCord, quantity: 2, parent: garage),
+            Entity.sample(name: DemoText.standMixer, quantity: 1, parent: kitchen),
         ]
         var items = items ?? defaultItems
         if let index = items.firstIndex(where: { $0.id == Sample.drillID }) {
             items[index].fields = [
-                EntityField(id: UUID(), name: "Tension", value: .text("18 V")),
-                EntityField(id: UUID(), name: "Batteries", value: .number(2)),
-                EntityField(id: UUID(), name: "Prêtée", value: .boolean(false)),
-                EntityField(id: UUID(), name: "Prochaine révision", value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
+                EntityField(id: UUID(), name: DemoText.voltage, value: .text("18 V")),
+                EntityField(id: UUID(), name: DemoText.batteries, value: .number(2)),
+                EntityField(id: UUID(), name: DemoText.lentOut, value: .boolean(false)),
+                EntityField(id: UUID(), name: DemoText.nextService, value: .date(CalendarDay(year: 2027, month: 3, day: 1))),
             ]
             items[index].purchasePrice = 189.9
             items[index].purchaseFrom = "Brico+Loisirs"
             items[index].warrantyExpires = CalendarDay.today().adding(days: 12)
-            items[index].warrantyDetails = "3 ans, enregistrement Makita"
+            items[index].warrantyDetails = DemoText.warrantyDetails
             items[index].attachments = [
-                .sample(id: Sample.invoiceID, type: "receipt", title: "Facture Brico.pdf", mimeType: "application/pdf"),
-                .sample(type: "manual", title: "Notice Makita.pdf", mimeType: "application/pdf"),
-                .sample(type: "warranty", title: "Garantie 3 ans.pdf", mimeType: "application/pdf"),
+                .sample(id: Sample.invoiceID, type: "receipt", title: DemoText.invoiceFile, mimeType: "application/pdf"),
+                .sample(type: "manual", title: DemoText.manualFile, mimeType: "application/pdf"),
+                .sample(type: "warranty", title: DemoText.warrantyFile, mimeType: "application/pdf"),
             ]
         }
         self.items = items
@@ -109,46 +153,46 @@ final class MockInventoryAPI: InventoryAPI {
     static func demo() -> MockInventoryAPI {
         let base = MockInventoryAPI()
         let garage = Entity.sample(id: Sample.garageID, name: "Garage", type: Sample.locationType)
-        let workbench = Entity.sample(id: Sample.workbenchID, name: "Établi", type: Sample.locationType, parent: garage)
-        let kitchen = Entity.sample(id: Sample.kitchenID, name: "Cuisine", type: Sample.locationType)
+        let workbench = Entity.sample(id: Sample.workbenchID, name: DemoText.workbench, type: Sample.locationType, parent: garage)
+        let kitchen = Entity.sample(id: Sample.kitchenID, name: DemoText.kitchen, type: Sample.locationType)
         let extras = [
-            Entity.sample(name: "Machine à café", quantity: 1, parent: kitchen, tags: [Sample.warrantyTag], assetId: AssetID(rawValue: 21)),
-            Entity.sample(name: "Couteaux de chef", quantity: 3, parent: kitchen),
-            Entity.sample(name: "Vélo de route", quantity: 1, parent: garage, assetId: AssetID(rawValue: 7)),
-            Entity.sample(name: "Tondeuse", quantity: 1, parent: garage, tags: [Sample.toolsTag]),
-            Entity.sample(name: "Niveau à bulle", quantity: 2, parent: workbench, tags: [Sample.toolsTag]),
+            Entity.sample(name: DemoText.coffeeMachine, quantity: 1, parent: kitchen, tags: [Sample.warrantyTag], assetId: AssetID(rawValue: 21)),
+            Entity.sample(name: DemoText.chefKnives, quantity: 3, parent: kitchen),
+            Entity.sample(name: DemoText.roadBike, quantity: 1, parent: garage, assetId: AssetID(rawValue: 7)),
+            Entity.sample(name: DemoText.mower, quantity: 1, parent: garage, tags: [Sample.toolsTag]),
+            Entity.sample(name: DemoText.spiritLevel, quantity: 2, parent: workbench, tags: [Sample.toolsTag]),
         ]
         let api = MockInventoryAPI(items: base.items + extras)
         api.items = base.items + extras
         // Purchase prices, so the statistics have something to show.
         let prices: [String: Double] = [
-            "Robot pâtissier": 449, "Machine à café": 329, "Couteaux de chef": 65,
-            "Vélo de route": 1290, "Tondeuse": 380, "Niveau à bulle": 24.9, "Rallonge 10 m": 19.9,
+            DemoText.standMixer: 449, DemoText.coffeeMachine: 329, DemoText.chefKnives: 65,
+            DemoText.roadBike: 1290, DemoText.mower: 380, DemoText.spiritLevel: 24.9, DemoText.extensionCord: 19.9,
         ]
         for index in api.items.indices {
             if let price = prices[api.items[index].name] { api.items[index].purchasePrice = price }
         }
         let today = CalendarDay.today()
-        if let mower = api.items.first(where: { $0.name == "Tondeuse" }) {
+        if let mower = api.items.first(where: { $0.name == DemoText.mower }) {
             api.maintenanceLog[mower.id] = [
-                MaintenanceEntry(name: "Affûter la lame", cost: 25, scheduledDate: today.adding(days: 9)),
-                MaintenanceEntry(name: "Vidange", cost: 18.5, scheduledDate: today.adding(days: -40), completedDate: today.adding(days: -38)),
+                MaintenanceEntry(name: DemoText.sharpenBlade, cost: 25, scheduledDate: today.adding(days: 9)),
+                MaintenanceEntry(name: DemoText.oilChange, cost: 18.5, scheduledDate: today.adding(days: -40), completedDate: today.adding(days: -38)),
             ]
         }
-        if let bike = api.items.first(where: { $0.name == "Vélo de route" }) {
-            api.maintenanceLog[bike.id] = [MaintenanceEntry(name: "Révision annuelle", cost: 89, scheduledDate: today.adding(days: -3))]
+        if let bike = api.items.first(where: { $0.name == DemoText.roadBike }) {
+            api.maintenanceLog[bike.id] = [MaintenanceEntry(name: DemoText.annualService, cost: 89, scheduledDate: today.adding(days: -3))]
         }
-        api.maintenanceLog[Sample.drillID] = [MaintenanceEntry(name: "Changer les charbons", scheduledDate: today.adding(days: 60))]
+        api.maintenanceLog[Sample.drillID] = [MaintenanceEntry(name: DemoText.replaceBrushes, scheduledDate: today.adding(days: 60))]
         let photos: [String: (String, [UIColor])] = [
-            "Perceuse sans fil": ("wrench.and.screwdriver.fill", [.systemTeal, .systemGreen]),
-            "Boîte de vis 4×40": ("shippingbox.fill", [.systemOrange, .systemBrown]),
-            "Rallonge 10 m": ("powerplug.fill", [.systemYellow, .systemOrange]),
-            "Robot pâtissier": ("frying.pan.fill", [.systemPink, .systemRed]),
-            "Machine à café": ("cup.and.saucer.fill", [.brown, .systemBrown]),
-            "Couteaux de chef": ("fork.knife", [.systemGray, .darkGray]),
-            "Vélo de route": ("bicycle", [.systemBlue, .systemIndigo]),
-            "Tondeuse": ("leaf.fill", [.systemGreen, .systemMint]),
-            "Niveau à bulle": ("ruler.fill", [.systemPurple, .systemIndigo]),
+            DemoText.drill: ("wrench.and.screwdriver.fill", [.systemTeal, .systemGreen]),
+            DemoText.screwsBox: ("shippingbox.fill", [.systemOrange, .systemBrown]),
+            DemoText.extensionCord: ("powerplug.fill", [.systemYellow, .systemOrange]),
+            DemoText.standMixer: ("frying.pan.fill", [.systemPink, .systemRed]),
+            DemoText.coffeeMachine: ("cup.and.saucer.fill", [.brown, .systemBrown]),
+            DemoText.chefKnives: ("fork.knife", [.systemGray, .darkGray]),
+            DemoText.roadBike: ("bicycle", [.systemBlue, .systemIndigo]),
+            DemoText.mower: ("leaf.fill", [.systemGreen, .systemMint]),
+            DemoText.spiritLevel: ("ruler.fill", [.systemPurple, .systemIndigo]),
         ]
         for index in api.items.indices {
             guard let (symbol, colors) = photos[api.items[index].name], let data = DemoPhotos.jpeg(symbol: symbol, colors: colors) else { continue }
@@ -212,8 +256,8 @@ final class MockInventoryAPI: InventoryAPI {
     private var labelTemplateList: [LabelTemplateSummary] {
         let date = "2026-11-29T14:55:54.912792+01:00"
         return [decodeSample([
-            "id": "3F2B67E0-2B7C-4E73-9C4D-7C4D0E2B8B11", "name": "Étiquette 50 × 25",
-            "description": "Modèle de démonstration", "width": 50, "height": 25,
+            "id": "3F2B67E0-2B7C-4E73-9C4D-7C4D0E2B8B11", "name": DemoText.labelTemplate,
+            "description": DemoText.labelTemplateDescription, "width": 50, "height": 25,
             "preset": "brother_dk2205", "isShared": true, "isOwner": true,
             "createdAt": date, "updatedAt": date,
         ])]
@@ -225,7 +269,7 @@ final class MockInventoryAPI: InventoryAPI {
         try await respond([
             decodeSample([
                 "key": "brother_dk2205", "name": "DK-2205", "brand": "Brother",
-                "description": "Ruban continu 62 mm", "width": 62, "height": 100,
+                "description": DemoText.continuousTape, "width": 62, "height": 100,
                 "continuous": true, "twoColor": false,
             ]) as LabelPreset,
         ])
@@ -234,11 +278,11 @@ final class MockInventoryAPI: InventoryAPI {
     func barcodeFormats() async throws -> [BarcodeFormatInfo] {
         try await respond([
             decodeSample([
-                "format": "qr", "name": "QR Code", "description": "Tout contenu",
+                "format": "qr", "name": "QR Code", "description": DemoText.anyContent,
                 "is2D": true, "maxLength": 0, "contentType": "any",
             ]) as BarcodeFormatInfo,
             decodeSample([
-                "format": "code128", "name": "Code 128", "description": "Codes courts",
+                "format": "code128", "name": "Code 128", "description": DemoText.shortCodes,
                 "is2D": false, "maxLength": 0, "contentType": "alphanumeric",
             ]) as BarcodeFormatInfo,
         ])
@@ -248,7 +292,7 @@ final class MockInventoryAPI: InventoryAPI {
         guard let template = labelTemplateList.first(where: { $0.id == id }) else {
             throw HomeboxError.server(status: 404, message: "not found")
         }
-        return try await respond(DemoLabels.png(title: template.name, subtitle: "Aperçu"))
+        return try await respond(DemoLabels.png(title: template.name, subtitle: DemoText.preview))
     }
 
     func renderLabelTemplate(id: UUID, _ request: LabelRenderRequest) async throws -> Data {
@@ -280,7 +324,7 @@ final class MockInventoryAPI: InventoryAPI {
 
     var currency: String? = "CHF"
     func group() async throws -> HomeboxGroup {
-        try await respond(HomeboxGroup(id: UUID(), name: "Maison", currency: currency))
+        try await respond(HomeboxGroup(id: UUID(), name: DemoText.groupName, currency: currency))
     }
 
     private(set) var currencyChoices: [Currency] = [
@@ -390,7 +434,7 @@ final class MockInventoryAPI: InventoryAPI {
     func acceptGroupInvitation(token: String) async throws -> GroupInvitationAcceptance {
         acceptedInvitations.append(token)
         return try await respond(decodeSample([
-            "id": UUID().uuidString, "name": "Nouvelle collection",
+            "id": UUID().uuidString, "name": DemoText.newCollection,
         ]) as GroupInvitationAcceptance)
     }
 
@@ -408,8 +452,8 @@ final class MockInventoryAPI: InventoryAPI {
 
     private var templateList: [EntityTemplateSummary] {
         [decodeSample([
-            "id": Sample.itemTemplateID.uuidString, "name": "Perceuse",
-            "description": "Modèle pour les outils sans fil",
+            "id": Sample.itemTemplateID.uuidString, "name": DemoText.templateName,
+            "description": DemoText.templateDescription,
         ])]
     }
 
@@ -420,11 +464,11 @@ final class MockInventoryAPI: InventoryAPI {
             throw HomeboxError.server(status: 404, message: "not found")
         }
         let template: EntityTemplate = decodeSample([
-            "id": id.uuidString, "name": "Perceuse", "description": "Modèle pour les outils sans fil",
-            "notes": "Batteries incluses", "defaultName": "Perceuse sans fil",
-            "defaultDescription": "Outil sans fil", "defaultManufacturer": "Makita",
+            "id": id.uuidString, "name": DemoText.templateName, "description": DemoText.templateDescription,
+            "notes": DemoText.templateNotes, "defaultName": DemoText.drill,
+            "defaultDescription": DemoText.templateDefaultDescription, "defaultManufacturer": "Makita",
             "defaultModelNumber": "18 V", "defaultQuantity": 1,
-            "defaultLocation": ["id": Sample.workbenchID.uuidString, "name": "Établi"],
+            "defaultLocation": ["id": Sample.workbenchID.uuidString, "name": DemoText.workbench],
             "defaultTags": [["id": Sample.toolsTag.id.uuidString, "name": Sample.toolsTag.name]],
             "defaultWarrantyDetails": "", "defaultInsured": false, "defaultLifetimeWarranty": false,
             "fields": [], "includePurchaseFields": true, "includeSoldFields": false,
@@ -457,7 +501,7 @@ final class MockInventoryAPI: InventoryAPI {
             "barcode": barcode, "imageURL": "", "manufacturer": "L'Oréal", "modelNumber": "",
             "notes": "", "search_engine_name": "openbeautyfacts.org",
             "item": [
-                "name": "Shampoing réparateur", "quantity": 1, "description": "Flacon 250 ml",
+                "name": DemoText.shampoo, "quantity": 1, "description": DemoText.shampooDescription,
                 "parentId": NSNull(), "tagIds": [],
             ],
         ])
