@@ -8,3 +8,4 @@ captured-fixtures/
 test-server-credentials.txt
 testflight-credentials.env
 *.p8
+AGENTS.local.md
