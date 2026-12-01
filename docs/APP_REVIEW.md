@@ -40,7 +40,7 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 
 ## App Store copy · Textes à coller
 
-Name / Nom : **SwiftBox** · Category / Catégorie : **Productivity / Productivité** · Age rating : **4+** (already set). No “What's New” text needed for the 1.0.0 initial release.
+Name / Nom : **SwiftBox** (fr-FR) · **SwiftBox Inventory** (en-US, le nom « SwiftBox » est déjà pris sur l'App Store américain) · Category / Catégorie : **Productivity / Productivité** · Age rating : **4+** (already set). No “What's New” text needed for the 1.0.0 initial release.
 
 ### English
 
@@ -145,11 +145,11 @@ The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVA
 
 - [x] Apple Developer Team ID set in `project.yml` (`DEVELOPMENT_TEAM = X5WJECYYEE`)
 - [x] Final bundle ID registered in App Store Connect (`app.swiftbox.ios`) — verified with the App Store Connect API
-- [x] App Store Connect record: name "SwiftBox", age rating 4+ — verified with the API
-- [ ] Category Productivity and the English/French app info localizations (not filled in yet)
+- [x] App Store Connect record: names "SwiftBox" (fr-FR) and "SwiftBox Inventory" (en-US), age rating 4+ — verified with the API
+- [x] Category Productivity and the English/French app info localizations (filled in)
 - [ ] Privacy "nutrition label": **Data Not Collected**
 - [x] Publish `docs/privacy.html` via GitHub Pages (live at the URL above)
-- [ ] Set the Support URL above (the GitHub Issues page is live)
-- [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode — see `docs/screenshots/`
+- [x] Set the Support URL above (the GitHub Issues page is live)
+- [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode, in French and in English for the en-US listing — see `docs/screenshots/`
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
 - [x] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project (stated in `README.md`)
