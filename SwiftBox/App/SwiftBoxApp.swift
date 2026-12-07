@@ -28,7 +28,8 @@ struct RootView: View {
         Group {
             switch session.state {
             case .loading:
-                ProgressView()
+                // Only on a first launch without cache: say what is happening.
+                ProgressView("Connecting to your Homebox server…")
             case .loggedOut:
                 LoginView()
             case .loggedIn:

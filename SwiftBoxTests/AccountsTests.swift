@@ -256,6 +256,64 @@ struct AccountsTests {
         #expect(session.connectivity.isOffline)
     }
 
+    /// A session and its relaunch, sharing the token stores (the Keychain).
+    private func makeRelaunchPair() -> (SessionModel, () -> SessionModel) {
+        let stores = FakeHomebox.StoreBox([:])
+        let makeAuth: (String) -> AuthService = { id in AuthService(store: stores.store(for: id), urlSession: FakeHomebox.session) }
+        let make = { SessionModel(makeAuth: makeAuth, accounts: AccountStore(defaults: defaults),
+                                  connectivity: ConnectivityModel(monitorNetwork: false)) }
+        return (make(), make)
+    }
+
+    @Test func relaunchShowsTheCacheWithoutWaitingForTheServer() async throws {
+        FakeHomebox.reset()
+        let (first, relaunch) = makeRelaunchPair()
+        try await first.login(server: "http://a.test", username: "marie@a.test", password: "x")
+        FakeHomebox.lock.withLock { FakeHomebox.offline = ["a.test"] }
+
+        let session = relaunch()
+        await session.restore()
+        #expect(session.state == .loggedIn)
+        #expect(session.user?.name == "Marie") // from the cache
+        #expect(session.collections.count == 2)
+        await session.revalidation?.value
+        #expect(session.state == .loggedIn)
+        #expect(session.connectivity.isOffline)
+    }
+
+    @Test func relaunchRefreshesTheUserInTheBackground() async throws {
+        FakeHomebox.reset()
+        let (first, relaunch) = makeRelaunchPair()
+        try await first.login(server: "http://a.test", username: "marie@a.test", password: "x")
+        FakeHomebox.lock.withLock { FakeHomebox.requests = [] }
+
+        let session = relaunch()
+        await session.restore()
+        let activation = session.activationID
+        await session.revalidation?.value
+        #expect(session.state == .loggedIn)
+        #expect(session.activationID == activation) // the inventory is not rebuilt
+        #expect(session.currentCollection?.name == "Maison")
+        let paths = FakeHomebox.lock.withLock { FakeHomebox.requests.compactMap { $0.url?.path() } }
+        #expect(paths.contains("/api/v1/users/self"))
+        #expect(!session.connectivity.isOffline)
+    }
+
+    @Test func relaunchWithARefusedSessionGoesToAPrefilledLogin() async throws {
+        FakeHomebox.reset()
+        let (first, relaunch) = makeRelaunchPair()
+        try await first.login(server: "http://a.test", username: "marie@a.test", password: "x")
+        FakeHomebox.lock.withLock { FakeHomebox.refused = ["a.test"] }
+
+        let session = relaunch()
+        await session.restore()
+        #expect(session.state == .loggedIn)
+        await session.revalidation?.value
+        #expect(session.state == .loggedOut)
+        #expect(session.loginPrefill?.username == "marie@a.test")
+        #expect(session.loginMessage?.contains("a.test") == true)
+    }
+
     @Test func legacySessionBecomesTheFirstAccount() async throws {
         FakeHomebox.reset()
         let legacy = InMemoryTokenStore(StoredSession(serverURL: URL(string: "http://a.test")!, token: "TOKEN-a.test",

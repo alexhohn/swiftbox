@@ -109,6 +109,17 @@ func drawLine(_ context: CGContext, _ text: NSAttributedString, x: CGFloat, base
     return width
 }
 
+/// Largest font size, at most `size`, at which every line fits in `maxWidth`.
+func fittingSize(_ lines: [String], size: CGFloat, weight: CGFloat, maxWidth: CGFloat) -> CGFloat {
+    var size = size
+    while size > 40, lines.contains(where: {
+        CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed($0, size: size, weight: weight)), nil, nil, nil) > maxWidth
+    }) {
+        size -= 2
+    }
+    return size
+}
+
 /// Splits `text` into lines no wider than `maxWidth` at the given font size.
 func wrap(_ text: String, size: CGFloat, maxWidth: CGFloat) -> [String] {
     var lines: [String] = []
@@ -227,8 +238,9 @@ for locale in locales {
         let left = margin + 60
         let iconSide: CGFloat = 360
         let top = size.height * 0.70
-        // The right half holds the phones, so the text column wraps to fit.
-        let columnWidth = size.width * 0.37
+        // The right half holds the phones: the text column stops well before the
+        // front phone's left edge (about x = 1840), and longer lines shrink to fit.
+        let columnWidth = size.width * 0.345
         drawIcon(context, icon, in: CGRect(x: left, y: top, width: iconSide, height: iconSide))
         let titleSize: CGFloat = 250
         let titleLines = wrap(locale.name, size: titleSize, maxWidth: columnWidth)
@@ -239,10 +251,12 @@ for locale in locales {
         }
         let titleBottom = top - 300 - CGFloat(titleLines.count - 1) * titleLineHeight
         let taglineBaseline = titleBottom - 260
-        drawLine(context, attributed(locale.tagline[0], size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline)
-        drawLine(context, attributed(locale.tagline[1], size: 130, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline - 170)
-        drawLine(context, attributed(locale.bullets[0], size: 84, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 400)
-        drawLine(context, attributed(locale.bullets[1], size: 84, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 520)
+        let taglineSize = fittingSize(locale.tagline, size: 130, weight: 0.23, maxWidth: columnWidth)
+        let bulletSize = fittingSize(locale.bullets, size: 84, weight: 0, maxWidth: columnWidth)
+        drawLine(context, attributed(locale.tagline[0], size: taglineSize, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline)
+        drawLine(context, attributed(locale.tagline[1], size: taglineSize, weight: 0.23, alpha: 0.95), x: left, baseline: taglineBaseline - 170)
+        drawLine(context, attributed(locale.bullets[0], size: bulletSize, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 400)
+        drawLine(context, attributed(locale.bullets[1], size: bulletSize, weight: 0, alpha: 0.8), x: left, baseline: taglineBaseline - 520)
 
         let phoneHeight = size.height * 0.78
         let bottom = (size.height - phoneHeight) / 2
