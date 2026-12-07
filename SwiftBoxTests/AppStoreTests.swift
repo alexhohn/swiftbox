@@ -9,8 +9,8 @@ struct AppStoreTests {
 
     @Test func infoPlist() {
         #expect(info("CFBundleDisplayName") as? String == "SwiftBox")
-        #expect(info("CFBundleShortVersionString") as? String == "1.0.0")
-        #expect(info("CFBundleVersion") as? String == "10") // 1 to 9 were uploaded to TestFlight
+        #expect(info("CFBundleShortVersionString") as? String == "1.0.1") // 1.0 (10) is on the App Store
+        #expect(info("CFBundleVersion") as? String == "11")
         #expect(info("ITSAppUsesNonExemptEncryption") as? Bool == false)
         #expect(info("LSApplicationCategoryType") as? String == "public.app-category.productivity")
         #expect((info("NSCameraUsageDescription") as? String)?.isEmpty == false)
