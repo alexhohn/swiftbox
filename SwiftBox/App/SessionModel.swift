@@ -99,6 +99,10 @@ final class SessionModel {
         activeAccountID = accountStore.activeID
     }
 
+    /// Background check of the session opened from the cache at launch
+    /// (awaited by tests).
+    private(set) var revalidation: Task<Void, Never>?
+
     func restore() async {
         guard state == .loading else { return }
         await adoptLegacySessionIfNeeded()
@@ -106,8 +110,51 @@ final class SessionModel {
             state = .loggedOut
             return
         }
+        // Show the cached inventory at once; the server (maybe slow or
+        // behind a VPN that is still connecting) is checked in the background.
+        if await openFromCache(account) {
+            revalidation = Task { await revalidate(account) }
+            return
+        }
         await open(account)
         if state == .loading { state = .loggedOut }
+    }
+
+    /// Opens an account without any request, when its token is still valid
+    /// and its user is cached. Returns `false` when the server must answer first.
+    private func openFromCache(_ account: SavedAccount) async -> Bool {
+        let auth = authService(for: account.id)
+        guard await auth.isLoggedIn,
+              OfflineCache.forAccount(account).load(User.self, key: "user") != nil else { return false }
+        do {
+            try await activate(account, auth: auth, fetchUser: false)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// After `openFromCache`: renews the token if needed, refreshes the user
+    /// and collections, and ends the session if the server refuses it.
+    /// Does nothing once another account or collection was opened.
+    private func revalidate(_ account: SavedAccount) async {
+        let auth = authService(for: account.id)
+        let activation = activationID
+        do {
+            try await auth.refreshIfNeeded()
+            guard activationID == activation, let client else { return }
+            let user = try await client.currentUser()
+            guard activationID == activation else { return }
+            attachmentToken = await auth.currentSession?.attachmentToken ?? attachmentToken
+            applyProfile(user)
+            await loadCollections()
+        } catch HomeboxError.unauthorized {
+            guard activationID == activation else { return }
+            await sessionEnded(for: account, auth: auth)
+        } catch {
+            guard activationID == activation, let error = error as? HomeboxError, error.isOffline else { return }
+            connectivity.requestFailedOffline(cachedAt: nil)
+        }
     }
 
     /// Before multi-server support the token was the Keychain item

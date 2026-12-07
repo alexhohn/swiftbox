@@ -4686,6 +4686,16 @@
           }
         }
       }
+    },
+    "Connecting to your Homebox server…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à votre serveur Homebox…"
+          }
+        }
+      }
     }
   }
 }
