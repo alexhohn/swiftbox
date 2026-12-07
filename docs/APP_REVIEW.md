@@ -141,13 +141,15 @@ homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etique
 English:
 ```
 • Faster launch: SwiftBox now opens straight on your saved inventory and checks your server in the background. No more waiting on a loading screen when the server is slow or your VPN is still connecting.
-• The demo inventory now follows your iPhone's language (English or French).
+• Choose the app's language in Settings › Language: English, French or the same as your iPhone.
+• The demo inventory is now in English too.
 ```
 
 Français :
 ```
 • Lancement plus rapide : SwiftBox s'ouvre directement sur votre inventaire enregistré et contacte le serveur en arrière-plan. Plus d'attente sur un écran de chargement quand le serveur est lent ou que le VPN se connecte encore.
-• L'inventaire de démonstration suit maintenant la langue de l'iPhone (français ou anglais).
+• Choisissez la langue de l'app dans Réglages › Langue : français, anglais ou comme l'iPhone.
+• L'inventaire de démonstration existe maintenant aussi en anglais.
 ```
 
 ## URLs to enter in App Store Connect

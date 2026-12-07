@@ -6,6 +6,8 @@ struct SwiftBoxApp: App {
 
     /// Launch with `-demo` (Debug builds) to browse sample data without a server.
     private static func makeSession() -> SessionModel {
+        _ = AppLanguageStore.atLaunch // remember the language this launch uses
+
         // `-demo` launch argument: same as "Try with demo data" (screenshots, UI tests).
         if ProcessInfo.processInfo.arguments.contains("-demo") {
             return .demo()
