@@ -10,4 +10,3 @@
 - [ ] `xcodegen generate` run and the project committed, if files were added or removed
 - [ ] No credentials, tokens, real server addresses or personal data
 
-<!-- Target `dev`. Only release and hotfix pull requests target `main` (see AGENTS.md › Branches and releases). -->

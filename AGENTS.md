@@ -45,23 +45,22 @@ If several simulators share the same name, add `OS=<version>` to the destination
 
 ## Branches and releases
 
-| Branch | Role |
-|---|---|
-| `main` | What is on the App Store. Changes only through a release or hotfix pull request. Each release is tagged `vX.Y.Z`. |
-| `dev` | Integration branch: the default target of pull requests. Must always build and pass the tests. |
-| `feat/…`, `fix/…`, `docs/…`, `test/…`, `chore/…` | One topic per branch, created from `dev`, merged into `dev` by pull request once CI passes. |
-| `hotfix/…` | Urgent fix of the released version: created from `main`, merged into `main`, then `main` is merged back into `dev`. |
+GitHub flow: `main` is the only long-lived branch and must always build and pass the tests.
 
-- Never commit directly to `main` or `dev`.
-- CI (`.github/workflows/ci.yml`) runs the package tests, the app unit tests and an unsigned Release build on every pull request to `dev` or `main`. UI tests run locally (see the checks above).
-- Reference the issue in the pull request ("Closes #…"). GitHub closes it when the pull request is merged into the repository's default branch.
+- Work on a short branch from `main`, one topic each: `feat/…`, `fix/…`, `docs/…`, `test/…`, `chore/…`.
+- Open a pull request into `main` and reference the issue ("Closes #…"). It is merged once CI passes; the branch is then deleted.
+- Never commit directly to `main` (it is protected).
+- CI (`.github/workflows/ci.yml`) runs the package tests, the app unit tests and an unsigned Release build on every pull request and every push to `main`. UI tests run locally (see the checks above).
+- Each version sent to the App Store is a tag `vX.Y.Z` with a GitHub Release, so the tag shows exactly what users have.
 
 Release `X.Y.Z (N)`:
 
-1. On a `chore/release-X.Y.Z` branch from `dev`: set `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`, run `xcodegen generate`, update the expected version in `SwiftBoxTests/AppStoreTests.swift`, and add the "What's New" texts (English and French) to `docs/APP_REVIEW.md`. Pull request into `dev`.
-2. Pull request `dev` → `main` titled `release: X.Y.Z (N)`, merged once CI and the local checks (UI tests, archive) pass.
-3. Tag the merge commit on `main`: `git tag -a vX.Y.Z -m "X.Y.Z (N)"` and push the tag.
-4. Archive from that tag, upload the build, attach it to the App Store Connect version and submit it.
+1. On a `chore/release-X.Y.Z` branch: set `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`, run `xcodegen generate`, update the expected version in `SwiftBoxTests/AppStoreTests.swift`, move the "Unreleased" entries of `CHANGELOG.md` under the new version, and add the "What's New" texts (English and French) to `docs/APP_REVIEW.md`. Run the local checks (UI tests, archive), then merge the pull request.
+2. Tag the merge commit: `git tag -a vX.Y.Z -m "X.Y.Z (N)"` and push the tag.
+3. Archive from that tag, upload the build, attach it to the App Store Connect version and submit it.
+4. Create the GitHub Release from the tag with the `CHANGELOG.md` entry (as a draft until Apple approves the version).
+
+Hotfix of a released version when `main` already has unreleased changes: create `release/X.Y` from the tag `vX.Y.Z`, fix it there by pull request, release `X.Y.(Z+1)` from that branch, then bring the fix to `main` with a pull request.
 
 The build number always goes up, even when the marketing version does not change.
 

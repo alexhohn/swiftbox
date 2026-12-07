@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem with the Homebox server itself
+    url: https://github.com/sysadminsmedia/homebox/issues
+    about: Bugs of the server or its web interface belong to the Homebox project.
+  - name: Security problem
+    url: https://github.com/alexhohn/swiftbox/security/advisories/new
+    about: Report it privately, not in a public issue.
