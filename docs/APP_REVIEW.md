@@ -40,7 +40,7 @@ SwiftBox est un client pour **Homebox**, un serveur d'inventaire domestique libr
 
 ## App Store copy · Textes à coller
 
-Name / Nom : **SwiftBox** (fr-FR) · **SwiftBox Inventory** (en-US, le nom « SwiftBox » est déjà pris sur l'App Store américain) · Category / Catégorie : **Productivity / Productivité** · Age rating : **4+** (already set). No “What's New” text needed for the 1.0.0 initial release.
+Name / Nom : **SwiftBox** (fr-FR) · **SwiftBox Inventory** (en-US, le nom « SwiftBox » est déjà pris sur l'App Store américain) · Category / Catégorie : **Productivity / Productivité** · Age rating : **4+** (already set). Version 1.0 (build 10) is live on the App Store: `https://apps.apple.com/app/id6840762310`. The “What's New” texts of each update are below.
 
 ### English
 
@@ -132,6 +132,22 @@ Nécessite un serveur Homebox (v0.26+).
 Mots-clés (96/100) :
 ```
 homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etiquette,garantie,csv
+```
+
+## What's New · Nouveautés
+
+### 1.0.1 (11)
+
+English:
+```
+• Faster launch: SwiftBox now opens straight on your saved inventory and checks your server in the background. No more waiting on a loading screen when the server is slow or your VPN is still connecting.
+• The demo inventory now follows your iPhone's language (English or French).
+```
+
+Français :
+```
+• Lancement plus rapide : SwiftBox s'ouvre directement sur votre inventaire enregistré et contacte le serveur en arrière-plan. Plus d'attente sur un écran de chargement quand le serveur est lent ou que le VPN se connecte encore.
+• L'inventaire de démonstration suit maintenant la langue de l'iPhone (français ou anglais).
 ```
 
 ## URLs to enter in App Store Connect
