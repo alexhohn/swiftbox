@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in SwiftBox does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please don't include your server address, passwords, tokens or personal data.
+        A security problem? Use [a private report](https://github.com/alexhohn/swiftbox/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. …
+  - type: input
+    id: app-version
+    attributes:
+      label: SwiftBox version
+      description: Settings, at the bottom (for example 1.0.1 (11)).
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: iPhone model and iOS version
+      placeholder: iPhone 17 Pro, iOS 26.1
+    validations:
+      required: true
+  - type: input
+    id: homebox-version
+    attributes:
+      label: Homebox version
+      description: Settings › Server › Homebox Version, or the server's web interface.
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the app reaches the server
+      options:
+        - Local network (HTTP)
+        - Local network (HTTPS)
+        - Tailscale
+        - Reverse proxy over the internet (HTTPS)
+        - Other VPN
+        - Demo mode (no server)
+        - Other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: offline
+    attributes:
+      label: Was the offline banner showing?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure

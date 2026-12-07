@@ -1,0 +1,25 @@
+name: Feature request
+description: An idea to make SwiftBox better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task or problem, in your own words. What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could SwiftBox help?
+      description: Your idea of the feature, if you have one.
+  - type: dropdown
+    id: web
+    attributes:
+      label: Does Homebox's web interface already do it?
+      description: SwiftBox can only use what the Homebox server offers.
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
