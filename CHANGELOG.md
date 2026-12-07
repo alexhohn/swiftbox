@@ -4,7 +4,7 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
-## [1.0.1] (build 11) — submitted to the App Store on 2026-12-07
+## [1.0.1] (build 11) — 2026-12-07
 
 ### Added
 - Settings › Language: choose English, French or the iPhone's language. The choice is shared with iOS Settings › SwiftBox › Language and applies when the app is reopened.
