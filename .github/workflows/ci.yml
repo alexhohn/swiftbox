@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'release/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and Release build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - name: HomeboxKit tests
+        working-directory: HomeboxKit
+        run: swift test
+
+      # UI tests stay local (AGENTS.md): they drive the simulator and are slow on CI.
+      - name: App unit tests
+        run: >
+          xcodebuild test -scheme SwiftBox
+          -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest'
+          -only-testing:SwiftBoxTests
+
+      - name: Release build (unsigned)
+        run: >
+          xcodebuild build -scheme SwiftBox -configuration Release
+          -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
