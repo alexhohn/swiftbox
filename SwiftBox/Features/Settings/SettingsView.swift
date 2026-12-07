@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var accountToRemove: SavedAccount?
     @State private var isSwitching = false
     @State private var switchError: String?
+    @State private var language = AppLanguageStore().selection
 
     var body: some View {
         NavigationStack {
@@ -135,6 +136,26 @@ struct SettingsView: View {
                 } footer: {
                     if !session.isDemo {
                         Text("Logging out deletes the session token stored in the Keychain.")
+                    }
+                }
+                Section {
+                    Picker("Language", selection: $language) {
+                        ForEach(AppLanguage.allCases) { option in
+                            if let name = option.nativeName {
+                                Text(verbatim: name).tag(option)
+                            } else {
+                                Text("Same as iPhone").tag(option)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("settings.language")
+                    .onChange(of: language) { _, newValue in
+                        AppLanguageStore().selection = newValue
+                    }
+                } footer: {
+                    if language != AppLanguageStore.atLaunch {
+                        Text("Close and reopen SwiftBox to apply the new language.")
+                            .accessibilityIdentifier("settings.language.restart")
                     }
                 }
                 Section {

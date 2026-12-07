@@ -4696,6 +4696,36 @@
           }
         }
       }
+    },
+    "Language": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue"
+          }
+        }
+      }
+    },
+    "Same as iPhone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme l'iPhone"
+          }
+        }
+      }
+    },
+    "Close and reopen SwiftBox to apply the new language.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermez puis rouvrez SwiftBox pour appliquer la nouvelle langue."
+          }
+        }
+      }
     }
   }
 }
