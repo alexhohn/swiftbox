@@ -86,5 +86,5 @@ These tests create data. Only run them against a throwaway server, never against
 
 - Never commit credentials, tokens, keys, certificates, real server addresses or personal data. `test-server-credentials.txt`, `testflight-credentials.env` and `*.p8` are ignored by git; keep them that way.
 - Commit messages in English, conventional style (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- No AI attribution: no `Co-Authored-By` line for an AI assistant, no session links and no "Generated with …" footer in commits, pull requests, issues or release notes.
+- No AI attribution: no `Co-Authored-By` line for an AI assistant, no session links and no "Generated with …" footer in commits, pull requests, issues or release notes. The "No AI attribution" CI job rejects a pull request whose commits or description contain one.
 - Keep personal or machine-specific notes in `AGENTS.local.md`, which is ignored by git.
