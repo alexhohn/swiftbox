@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Collections and templates")
@@ -18,7 +19,7 @@ struct CollectionTemplateTests {
         let summary = try #require(templates.first)
         let template = try await api.itemTemplate(id: summary.id)
         #expect(template.defaultManufacturer == "Makita")
-        #expect(template.defaultLocation?.name == "Établi")
+        #expect(template.defaultLocation?.name == Demo.workbench)
 
         let creation = TemplateItemCreation(name: "Nouvelle perceuse", parentId: Sample.workbenchID)
         let created = try await api.createItem(from: summary.id, creation: creation)

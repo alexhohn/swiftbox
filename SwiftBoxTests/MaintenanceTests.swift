@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Maintenance")
@@ -70,8 +71,8 @@ struct MaintenanceTests {
         let model = UpcomingMaintenanceModel()
         try await model.load(api: api)
         let realToday = CalendarDay.today()
-        #expect(model.overdue(today: realToday).map(\.name) == ["Révision annuelle"])
-        #expect(model.later(today: realToday).map(\.name) == ["Affûter la lame", "Changer les charbons"])
+        #expect(model.overdue(today: realToday).map(\.name) == [Demo.annualService])
+        #expect(model.later(today: realToday).map(\.name) == [Demo.sharpenBlade, Demo.replaceBrushes])
         #expect(model.entries.allSatisfy { $0.itemID != nil && $0.itemName != nil })
         #expect(!model.entries.contains { $0.name == "Vidange" }) // done
 
