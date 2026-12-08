@@ -2,7 +2,7 @@
 
 A free, native iPhone app for [Homebox](https://github.com/sysadminsmedia/homebox), the self-hosted home inventory.
 
-[Download on the App Store](https://apps.apple.com/app/id6840762310) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/alexhohn/swiftbox/issues/new/choose) · [En français](#en-français)
+[Download on the App Store](https://apps.apple.com/app/id6840762310) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/alexhohn/swiftbox/issues/new/choose) · [Homebox discussion](https://github.com/sysadminsmedia/homebox/discussions/1878) · [En français](#en-français)
 
 > Community project, not affiliated with the Homebox team.
 
