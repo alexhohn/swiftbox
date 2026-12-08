@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Server features")
@@ -15,7 +16,7 @@ struct ServerFeaturesTests {
     @Test func productLookupAndQRCodeAreRecorded() async throws {
         let api = MockInventoryAPI()
         let products = try await api.productSearch(barcode: Sample.productBarcode)
-        #expect(products.first?.item.name == "Shampoing réparateur")
+        #expect(products.first?.item.name == Demo.shampoo)
         #expect(api.productSearches == [Sample.productBarcode])
 
         let image = try await api.qrcode(data: "http://homebox.test/item/\(Sample.drillID.uuidString)")

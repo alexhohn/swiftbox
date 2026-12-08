@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Purchase and warranty")
@@ -91,16 +92,16 @@ struct WarrantyPurchaseTests {
     @Test func warrantyEndingSoonList() async throws {
         let api = MockInventoryAPI()
         let today = CalendarDay.today()
-        let index = try #require(api.items.firstIndex { $0.name == "Rallonge 10 m" })
+        let index = try #require(api.items.firstIndex { $0.name == Demo.extensionCord })
         api.items[index].warrantyExpires = today.adding(days: 3)              // soonest
-        let robot = try #require(api.items.firstIndex { $0.name == "Robot pâtissier" })
+        let robot = try #require(api.items.firstIndex { $0.name == Demo.standMixer })
         api.items[robot].warrantyExpires = today.adding(days: 45)             // too far
-        let screws = try #require(api.items.firstIndex { $0.name.hasPrefix("Boîte") })
+        let screws = try #require(api.items.firstIndex { $0.name == Demo.screwsBox })
         api.items[screws].warrantyExpires = today.adding(days: -2)            // expired
         let model = WarrantyReminderModel()
         try await model.load(api: api, today: today)
         // The drill expires in 12 days (sample data).
-        #expect(model.rows.map(\.name) == ["Rallonge 10 m", "Perceuse sans fil"])
+        #expect(model.rows.map(\.name) == [Demo.extensionCord, Demo.drill])
         #expect(WarrantyReminderModel.daysLeft(until: try #require(today.adding(days: 3)), today: today) == 3)
     }
 

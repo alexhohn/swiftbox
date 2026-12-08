@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Tags")
@@ -17,8 +18,8 @@ struct TagTests {
 
     @Test func createOnTheFlyReusesExistingNames() async throws {
         let (api, store) = try await loaded()
-        let existing = try await store.createTag(name: "  outils ", api: api)
-        #expect(existing.id == Sample.toolsTag.id) // "Outils" already exists
+        let existing = try await store.createTag(name: "  \(Demo.tools.lowercased()) ", api: api)
+        #expect(existing.id == Sample.toolsTag.id) // the demo "Tools" tag already exists
         let created = try await store.createTag(name: "Électricité", color: "#2563EB", api: api)
         #expect(store.tags.contains { $0.id == created.id })
         #expect(created.color == "#2563EB")
@@ -56,20 +57,20 @@ struct TagTests {
         let (api, _) = try await loaded()
         let model = ItemListModel()
         try await model.reload(api: api, filter: .init(tagIDs: [Sample.warrantyTag.id]))
-        #expect(model.items.map(\.name) == ["Perceuse sans fil"])
+        #expect(model.items.map(\.name) == [Demo.drill])
         #expect(api.queries.last?.tagIDs == [Sample.warrantyTag.id])
         try await model.reload(api: api, filter: .init(tagIDs: [Sample.toolsTag.id]))
-        #expect(Set(model.items.map(\.name)) == ["Perceuse sans fil", "Boîte de vis 4×40"])
+        #expect(Set(model.items.map(\.name)) == [Demo.drill, Demo.screwsBox])
     }
 
     @Test func searchMatchesTagNames() async throws {
         let (api, store) = try await loaded()
         let model = ItemListModel()
-        try await model.reload(api: api, filter: .init(search: "garantie"))
-        #expect(model.items.map(\.name) == ["Perceuse sans fil"])
+        try await model.reload(api: api, filter: .init(search: Demo.underWarranty.lowercased()))
+        #expect(model.items.map(\.name) == [Demo.drill])
         // Suggestions turn the text into a tag filter, prefix matches first.
-        #expect(TagSearch.suggestions(for: "gar", in: store.tags).map(\.name) == ["Sous garantie"])
-        #expect(TagSearch.suggestions(for: "out", in: store.tags).first?.name == "Outils")
+        #expect(TagSearch.suggestions(for: String(Demo.underWarranty.prefix(3)), in: store.tags).map(\.name) == [Demo.underWarranty])
+        #expect(TagSearch.suggestions(for: String(Demo.tools.prefix(3)).lowercased(), in: store.tags).first?.name == Demo.tools)
         #expect(TagSearch.suggestions(for: " ", in: store.tags).isEmpty)
     }
 
