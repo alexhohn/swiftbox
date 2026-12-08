@@ -14,6 +14,35 @@ permissions:
   contents: read
 
 jobs:
+  attribution:
+    name: No AI attribution
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # AGENTS.md: no Co-Authored-By line for an AI assistant, no session links, no "Generated with" footer.
+      - name: Commit messages and pull request description
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*(claude|anthropic|openai|copilot|gemini)|claude-session:|claude\.ai/code|generated with \[?(claude|chatgpt|copilot|gemini)'
+          found=0
+          if git log --format='%h %B' "$BASE..$HEAD" | grep -inE "$pattern"; then
+            echo "::error::A commit message contains an AI attribution line. Remove it (git rebase) and push again."
+            found=1
+          fi
+          if printf '%s' "$PR_BODY" | grep -inE "$pattern"; then
+            echo "::error::The pull request description contains an AI attribution line."
+            found=1
+          fi
+          exit $found
+
   test:
     name: Tests and Release build
     runs-on: macos-26
