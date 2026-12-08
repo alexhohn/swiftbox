@@ -1,70 +1,89 @@
 # SwiftBox
 
-**FR** · Application iOS native et libre pour [Homebox](https://github.com/sysadminsmedia/homebox), l'inventaire domestique auto-hébergé.
-**EN** · A free, native iOS app for [Homebox](https://github.com/sysadminsmedia/homebox), the self-hosted home inventory.
+A free, native iPhone app for [Homebox](https://github.com/sysadminsmedia/homebox), the self-hosted home inventory.
 
-> Projet communautaire, non affilié à l'équipe Homebox. · Community project, not affiliated with the Homebox team.
+[Download on the App Store](https://apps.apple.com/app/id6840762310) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/alexhohn/swiftbox/issues/new/choose) · [En français](#en-français)
 
-## Français
+> Community project, not affiliated with the Homebox team.
 
-- SwiftUI, iOS 17 minimum, compilé avec le SDK iOS 26 (Liquid Glass automatique sur iOS 26).
-- Aucune dépendance tierce : `URLSession`, `Codable`, Keychain.
-- Compatible avec Homebox **0.26 ou plus récent** (API « entities »).
+<p>
+  <img src="docs/screenshots/en/6.3/01-items.png" width="19%" alt="Items">
+  <img src="docs/screenshots/en/6.3/02-item.png" width="19%" alt="Item">
+  <img src="docs/screenshots/en/6.3/03-edit-photos.png" width="19%" alt="Editing with photos">
+  <img src="docs/screenshots/en/6.3/04-locations.png" width="19%" alt="Locations">
+  <img src="docs/screenshots/en/6.3/05-tags.png" width="19%" alt="Tag filter">
+</p>
 
-Structure :
+SwiftBox is a client only: no SwiftBox account, no cloud, no analytics. The app talks to your own Homebox server and nothing else.
 
-| Dossier | Contenu |
-|---|---|
-| `HomeboxKit/` | Package Swift : client API async/await, modèles, authentification, jeton dans le Keychain |
-| `SwiftBox/` | Application SwiftUI (connexion, objets, emplacements, réglages) |
-| `project.yml` | Définition [XcodeGen](https://github.com/yonaskolb/XcodeGen) du projet `SwiftBox.xcodeproj` |
-| `scripts/capture-fixtures.py` | Capture anonymisée des réponses de votre serveur pour les tests |
+## Features
 
-Lancer :
+- Items, locations and sub-locations, tags, custom fields, quantities, purchase and warranty details, maintenance.
+- Photos from the camera or library, and documents (receipts, manuals, warranties), including scanned ones.
+- Scan a Homebox QR label to open the item, or a barcode to find the item or look up the product by EAN.
+- Item QR codes generated on the phone, label preview and printing.
+- **Offline mode**: items, locations and the items you have opened stay cached. When the server cannot be reached you can still browse, and +/− quantity changes are queued and sent when it is back.
+- Several servers and accounts, and the collections (groups) of each account.
+- CSV import with a preview, CSV export, item templates, statistics and purchase price history, members and invitations, notifiers, collection backup.
+- English and French, chosen in Settings › Language.
+- A demo mode ("Try with Demo Data") to look around without a server.
+
+## Requirements
+
+- iPhone with **iOS 17** or later.
+- **Homebox 0.26** or newer (the "entities" API).
+
+## Connecting to your server
+
+- **Local network**: plain HTTP works for `.local` names and IP addresses (`NSAllowsLocalNetworking`).
+- **Tailscale**: `http://100.x.y.z:7745` and `http://<machine>.<tailnet>.ts.net:7745` both work. `project.yml` adds a single ATS exception for `ts.net`; traffic inside a tailnet is encrypted by WireGuard. Even better, `tailscale serve` publishes Homebox over HTTPS with no exception at all.
+- **Anywhere else**: HTTPS is required. There is no `NSAllowsArbitraryLoads`.
+- **Umbrel**: Umbrel's authentication proxy sits in front of the app's port, so a third-party app cannot reach the API without bypassing it (see the issues).
+
+The **Test** button on the login screen and in Settings calls `/api/v1/status` and shows the server version.
+
+## Building from source
+
+Requirements: Xcode with the iOS 26 SDK or newer, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) if you add or remove files.
 
 ```bash
 open SwiftBox.xcodeproj
 ```
 
-Tests du package :
+| Folder | Contents |
+|---|---|
+| `HomeboxKit/` | Swift package: async/await API client, models, authentication (token in the Keychain), CSV import, statistics, maintenance |
+| `SwiftBox/` | The SwiftUI app |
+| `project.yml` | [XcodeGen](https://github.com/yonaskolb/XcodeGen) definition of `SwiftBox.xcodeproj`; run `xcodegen generate` after changing it |
+| `docs/API-NOTES.md` | Notes on the Homebox API and its quirks |
+
+SwiftUI only, no third-party dependencies: `URLSession`, `Codable`, Keychain, Swift Charts.
+
+Tests:
 
 ```bash
-cd HomeboxKit && swift test
+(cd HomeboxKit && swift test)
+xcodebuild test -scheme SwiftBox -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-Tests de l'app (view models) :
+Launch the app with the `-demo` argument to use the demo inventory without a server.
 
-```bash
-xcodebuild test -project SwiftBox.xcodeproj -scheme SwiftBox -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
-```
+## Contributing
 
-Mode démo (build Debug) : lancer l'app avec l'argument `-demo` pour parcourir des données factices sans serveur.
+Bug reports, feature requests and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for security problems.
 
-Après modification de `project.yml` : `xcodegen generate`.
+## En français
 
-Serveur en HTTP sur le réseau local (`.local`, adresse IP) : autorisé par `NSAllowsLocalNetworking`. Pour un accès hors du réseau local, utilisez HTTPS ou Tailscale.
+SwiftBox est une application iPhone native et libre pour [Homebox](https://github.com/sysadminsmedia/homebox), l'inventaire domestique auto-hébergé. C'est un projet communautaire, non affilié à l'équipe Homebox.
 
-Umbrel : le proxy d'authentification d'Umbrel se place devant le port de l'app ; l'API n'est pas joignable directement par une app tierce sans le contourner (voir les issues).
+- Disponible gratuitement sur l'[App Store](https://apps.apple.com/app/id6840762310), en français et en anglais.
+- Nécessite iOS 17 ou plus récent et Homebox 0.26 ou plus récent.
+- Aucun compte SwiftBox, aucun cloud, aucune mesure d'audience : l'app ne parle qu'à votre serveur Homebox.
+- Objets, emplacements, étiquettes, champs personnalisés, photos et documents, scan des étiquettes QR et des codes-barres, mode hors ligne, plusieurs serveurs, comptes et collections, import et export CSV, statistiques.
+- Fonctionne en HTTP sur le réseau local et via Tailscale ; HTTPS obligatoire partout ailleurs.
 
-### Accès à distance avec Tailscale
+Les problèmes et suggestions sont les bienvenus dans les [issues](https://github.com/alexhohn/swiftbox/issues), en français ou en anglais.
 
-- Adresse du serveur : `http://<machine>.<tailnet>.ts.net:7745` (MagicDNS) ou `http://100.x.y.z:7745`.
-- Les adresses IP `100.x` sont déjà couvertes par `NSAllowsLocalNetworking`. Les noms `*.ts.net` ne le sont pas : `project.yml` ajoute donc une seule exception ATS, `NSExceptionDomains` → `ts.net` (sous-domaines inclus, HTTP autorisé). Le trafic dans un tailnet est chiffré par WireGuard. Aucun `NSAllowsArbitraryLoads` : tout autre domaine reste en HTTPS obligatoire.
-- Encore mieux : `tailscale serve` publie Homebox en HTTPS (`https://<machine>.<tailnet>.ts.net`), sans exception ATS.
-- Le bouton **Tester** (écran de connexion et Réglages) appelle `/api/v1/status` et affiche la version du serveur.
+## License
 
-### Hors ligne
-
-Les objets, emplacements, étiquettes, fiches consultées et miniatures sont gardés dans `Application Support/SwiftBoxCache/<serveur>/` (exclu des sauvegardes iCloud). Au lancement, l'app affiche ce cache puis rafraîchit. Si le serveur est injoignable, un bandeau « Hors ligne — données du … » s'affiche et les modifications sont désactivées. Les changements de quantité (− / +) sont mis en file et envoyés au retour du réseau : la dernière valeur l'emporte. Le cache est effacé à la déconnexion.
-
-## English
-
-- SwiftUI, iOS 17+, built with the iOS 26 SDK (Liquid Glass on iOS 26).
-- No third-party dependencies: `URLSession`, `Codable`, Keychain.
-- Works with Homebox **0.26 or newer** (the "entities" API).
-
-`HomeboxKit/` is the networking package (API client, models, auth, Keychain token storage), `SwiftBox/` the app. Open `SwiftBox.xcodeproj`, run package tests with `cd HomeboxKit && swift test`, regenerate the project with `xcodegen generate`.
-
-## Licence · License
-
-GPL-3.0 — voir / see [LICENSE](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE).
