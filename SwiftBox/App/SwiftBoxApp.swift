@@ -107,6 +107,8 @@ struct MainTabView: View {
                 ItemEditorView(mode: .create(locationID: locationID, barcode: barcode))
             case .location(let parentID):
                 LocationEditorView(parentID: parentID)
+            case .photoIntake(let locationID):
+                PhotoIntakeView(locationID: locationID)
             }
         }
         .environment(store)

@@ -14,6 +14,7 @@ struct ItemListView: View {
     @State private var showScanner = false
     @State private var isResolving = false
     @State private var scanMessage: String?
+    @AppStorage(PhotoIntake.enabledKey) private var photoIntakeEnabled = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,6 +37,14 @@ struct ItemListView: View {
                 ToolbarItem(id: "items.scan", placement: .topBarLeading) {
                     Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
                         .disabled(isResolving)
+                }
+                if photoIntakeEnabled, PhotoIntake.isOffered(isDemo: session.isDemo) {
+                    ToolbarItem(id: "items.photoIntake", placement: .primaryAction) {
+                        Button("Add from Photos", systemImage: "sparkles") {
+                            presenter.present(.photoIntake(locationID: nil))
+                        }
+                        .disabledWhenOffline()
+                    }
                 }
                 ToolbarItem(id: "items.add", placement: .primaryAction) {
                     Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
