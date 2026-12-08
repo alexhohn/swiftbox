@@ -50,6 +50,9 @@ struct PhotoIntakeView: View {
                         Button("Back to Photos", systemImage: "arrow.uturn.backward") { model.startOver() }
                     }
                 }
+                if let diagnostics = model.diagnostics, model.phase != .analyzing {
+                    diagnosticsSection(diagnostics)
+                }
             }
             .navigationTitle("Add from Photos")
             .navigationBarTitleDisplayMode(.inline)
@@ -213,6 +216,23 @@ struct PhotoIntakeView: View {
             Text("Check each item before adding it: Apple Intelligence can miss objects or get them wrong.")
         }
         .disabled(model.isSaving)
+    }
+
+    /// The last analysis in plain text, to copy into a bug report.
+    private func diagnosticsSection(_ diagnostics: PhotoIntakeDiagnostics) -> some View {
+        Section {
+            DisclosureGroup("Diagnostics") {
+                Text(verbatim: diagnostics.report)
+                    .font(.caption.monospaced())
+                    .textSelection(.enabled)
+                Button("Copy Diagnostics", systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = diagnostics.report
+                }
+            }
+            .accessibilityIdentifier("photoIntake.diagnostics")
+        } footer: {
+            Text("Includes the names of the objects found. Nothing is sent unless you paste it somewhere.")
+        }
     }
 
     private var locationName: String {

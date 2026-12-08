@@ -38,17 +38,18 @@ struct PhotoIntakeTests {
 
     // MARK: Cleaning and type matching
 
-    @Test func cleaningDropsEmptyAndRepeatedNamesAndClampsValues() {
+    @Test func cleaningMergesRepeatedNamesAndClampsValues() {
         let cleaned = PhotoIntake.cleaned([
             item("  Pliers "),
             item(""),
-            item("pliers"),
+            item("pliers", quantity: 2, photo: 1),
             item("Pliérs"),
             item("Knife", quantity: 0, photo: 7),
+            item("knife", quantity: 998),
         ], photoCount: 2)
         #expect(cleaned.map(\.name) == ["Pliers", "Knife"])
-        #expect(cleaned[1].quantity == 1)
-        #expect(cleaned[1].photoIndex == 1)
+        #expect(cleaned.map(\.quantity) == [4, 999])
+        #expect(cleaned.map(\.photoIndex) == [0, 1])
     }
 
     @Test func typeMatchingIgnoresCaseAndAccentsAndSkipsLocations() {
@@ -71,7 +72,7 @@ struct PhotoIntakeTests {
         await model.analyze(with: analyzer, itemTypes: [Sample.itemType], outputLanguage: "English")
         #expect(model.phase == .reviewing)
         #expect(model.rows.map(\.name) == ["Hammer"])
-        #expect(model.rows.first?.quantity == 2)
+        #expect(model.rows.first?.quantity == 3)
         #expect(model.rows.first?.typeID == Sample.itemType.id)
         #expect(model.errorMessage == nil)
     }
@@ -83,6 +84,24 @@ struct PhotoIntakeTests {
         #expect(model.phase == .choosingPhotos)
         #expect(model.photos.count == 1)
         #expect(model.errorMessage == PhotoIntakeError.tooMuchContent.errorDescription)
+    }
+
+    @Test func diagnosticsKeepTheRawAnswerAndTheUnderlyingError() async throws {
+        let model = PhotoIntakeModel(locationID: nil, lastLocation: lastLocation())
+        model.addPhoto(photo())
+        await model.analyze(with: StubAnalyzer(items: [item("Pliers"), item("pliers")]), itemTypes: [], outputLanguage: "French")
+        let first = try #require(model.diagnostics)
+        #expect(first.rawItems.count == 2 && first.keptCount == 1)
+        #expect(first.photoSizes == ["40×30"])
+        #expect(first.report.contains("Items: 2 returned, 1 kept"))
+        #expect(first.report.contains("language: French"))
+
+        model.startOver()
+        let failure = PhotoIntakeAnalysisError(reason: .refused, underlying: "guardrailViolation(…)")
+        await model.analyze(with: StubAnalyzer(error: failure), itemTypes: [], outputLanguage: "French")
+        #expect(model.errorMessage == PhotoIntakeError.refused.errorDescription)
+        #expect(model.diagnostics?.error == "guardrailViolation(…)")
+        #expect(model.diagnostics?.report.contains("Error: guardrailViolation(…)") == true)
     }
 
     @Test func nothingRecognizedSaysSo() async {

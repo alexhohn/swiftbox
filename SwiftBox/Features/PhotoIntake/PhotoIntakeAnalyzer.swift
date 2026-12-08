@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import os
 #if canImport(FoundationModels)
 import FoundationModels
 #endif
@@ -45,6 +46,10 @@ enum PhotoIntakeAvailability: Equatable {
 }
 
 enum PhotoIntake {
+    /// Console.app: subsystem `app.swiftbox.ios`, category `PhotoIntake`.
+    /// Counts, timings and errors are public; item names stay `<private>`.
+    static let log = Logger(subsystem: "app.swiftbox.ios", category: "PhotoIntake")
+
     /// `UserDefaults` key of the Settings › Experimental switch.
     static let enabledKey = "experimental.photoIntake"
     /// Photos sent in one analysis: each one takes room in the model's context.
@@ -86,24 +91,39 @@ enum PhotoIntake {
         return Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
     }
 
-    /// Drops empty names and repeated entries (small models sometimes loop),
-    /// and keeps quantities and photo indices in range.
+    /// Drops empty names and keeps quantities and photo indices in range.
+    /// The model often lists identical objects once each ("spoon" seven
+    /// times): entries with the same name are merged and their quantities
+    /// added, keeping the first description and photo.
     static func cleaned(_ items: [SuggestedItem], photoCount: Int) -> [SuggestedItem] {
-        var seen = Set<String>()
+        var indexByKey: [String: Int] = [:]
         var result: [SuggestedItem] = []
         for var item in items {
             item.name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
             item.description = item.description.trimmingCharacters(in: .whitespacesAndNewlines)
             item.category = item.category.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !item.name.isEmpty else { continue }
-            let key = item.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            guard seen.insert(key).inserted else { continue }
             item.quantity = min(max(item.quantity, 1), 999)
+            let key = item.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            if let index = indexByKey[key] {
+                result[index].quantity = min(result[index].quantity + item.quantity, 999)
+                continue
+            }
             item.photoIndex = min(max(item.photoIndex, 0), max(photoCount - 1, 0))
+            indexByKey[key] = result.count
             result.append(item)
         }
         return result
     }
+}
+
+/// A failure of the on-device model: the message shown to the user, and
+/// the model's own error for the diagnostics.
+struct PhotoIntakeAnalysisError: LocalizedError {
+    let reason: PhotoIntakeError
+    let underlying: String
+
+    var errorDescription: String? { reason.errorDescription }
 }
 
 enum PhotoIntakeError: LocalizedError {
@@ -158,7 +178,7 @@ struct DemoPhotoIntakeAnalyzer: PhotoIntakeAnalyzer {
 @available(iOS 27.0, *)
 @Generable
 struct PhotoIntakeResponse {
-    @Guide(description: "Each distinct kind of object visible, listed once. Identical objects are one entry with a quantity.", .maximumCount(15))
+    @Guide(description: "Each distinct kind of object visible, listed once. Identical objects are one entry with a quantity.", .maximumCount(12))
     var items: [PhotoIntakeEntry]
 }
 
@@ -173,48 +193,70 @@ struct PhotoIntakeEntry {
     var description: String
     @Guide(description: "A short general category in English, such as Kitchen, Tools, Electronics or Books")
     var category: String
-    @Guide(description: "The number of the photo that shows this object best, starting at 1", .range(1...3))
-    var photoNumber: Int
 }
 
 /// Apple Intelligence on the iPhone: no network, no account.
+/// Keep the instructions and prompt in sync with `scripts/photo-intake-probe.swift`.
 @available(iOS 27.0, *)
 struct OnDevicePhotoIntakeAnalyzer: PhotoIntakeAnalyzer {
     func suggestItems(in photos: [CGImage], outputLanguage: String) async throws -> [SuggestedItem] {
-        guard PhotoIntake.availability == .available else { throw PhotoIntakeError.unavailable }
-        let session = LanguageModelSession(instructions: """
-            You catalog objects for a home inventory app. Only list objects you can actually see; never invent any. \
-            Write the name and description in \(outputLanguage).
-            """)
+        let availability = PhotoIntake.availability
+        guard availability == .available else {
+            PhotoIntake.log.error("Model unavailable: \(String(describing: availability), privacy: .public)")
+            throw PhotoIntakeAnalysisError(reason: .unavailable, underlying: String(describing: availability))
+        }
+        let sizes = photos.map { "\($0.width)×\($0.height)" }.joined(separator: ", ")
+        PhotoIntake.log.info("Analyzing \(photos.count) photo(s) [\(sizes, privacy: .public)] in \(outputLanguage, privacy: .public)")
         do {
-            let response = try await session.respond(
-                generating: PhotoIntakeResponse.self,
-                options: GenerationOptions(sampling: .greedy)
-            ) {
-                "List the objects in these photos for a home inventory. Group identical objects into one entry with a quantity. Never repeat an entry."
-                for (index, photo) in photos.enumerated() {
-                    "Photo \(index + 1):"
+            // One photo per request, each in a fresh session: asking which
+            // photo shows an object, or sending several photos at once, made
+            // the small model loop on a single object.
+            var items: [SuggestedItem] = []
+            for (index, photo) in photos.enumerated() {
+                let session = LanguageModelSession(instructions: """
+                    You catalog objects for a home inventory app. Only list objects you can actually see; never invent any. \
+                    Write the name and description in \(outputLanguage).
+                    """)
+                let response = try await session.respond(
+                    generating: PhotoIntakeResponse.self,
+                    options: GenerationOptions(sampling: .greedy)
+                ) {
+                    "List the objects in this photo for a home inventory. Group identical objects into one entry with a quantity. Never repeat an entry."
                     Attachment(photo)
                 }
+                PhotoIntake.log.info("Photo \(index + 1): \(response.content.items.count) item(s)")
+                // Raw answer: PhotoIntakeModel cleans it and shows both
+                // counts in the diagnostics.
+                items += response.content.items.map {
+                    SuggestedItem(
+                        name: $0.name,
+                        quantity: $0.quantity,
+                        description: $0.description,
+                        category: $0.category,
+                        photoIndex: index
+                    )
+                }
             }
-            let items = response.content.items.map {
-                SuggestedItem(
-                    name: $0.name,
-                    quantity: $0.quantity,
-                    description: $0.description,
-                    category: $0.category,
-                    photoIndex: $0.photoNumber - 1
-                )
+            PhotoIntake.log.info("Model returned \(items.count) item(s)")
+            for item in items {
+                PhotoIntake.log.debug("× \(item.quantity) \(item.name, privacy: .private) [\(item.category, privacy: .public)] photo \(item.photoIndex + 1)")
             }
-            return PhotoIntake.cleaned(items, photoCount: photos.count)
+            return items
         } catch let error as LanguageModelSession.GenerationError {
+            let underlying = String(describing: error)
+            PhotoIntake.log.error("Generation failed: \(underlying, privacy: .public)")
+            let reason: PhotoIntakeError
             switch error {
-            case .guardrailViolation, .refusal: throw PhotoIntakeError.refused
-            case .exceededContextWindowSize: throw PhotoIntakeError.tooMuchContent
-            case .unsupportedLanguageOrLocale: throw PhotoIntakeError.unsupportedLanguage
-            case .assetsUnavailable: throw PhotoIntakeError.unavailable
-            default: throw PhotoIntakeError.failed
+            case .guardrailViolation, .refusal: reason = .refused
+            case .exceededContextWindowSize: reason = .tooMuchContent
+            case .unsupportedLanguageOrLocale: reason = .unsupportedLanguage
+            case .assetsUnavailable: reason = .unavailable
+            default: reason = .failed
             }
+            throw PhotoIntakeAnalysisError(reason: reason, underlying: underlying)
+        } catch {
+            PhotoIntake.log.error("Analysis failed: \(String(describing: error), privacy: .public)")
+            throw PhotoIntakeAnalysisError(reason: .failed, underlying: String(describing: error))
         }
     }
 }

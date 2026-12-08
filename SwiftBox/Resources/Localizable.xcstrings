@@ -5078,6 +5078,36 @@
           }
         }
       }
+    },
+    "Diagnostics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic"
+          }
+        }
+      }
+    },
+    "Copy Diagnostics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le diagnostic"
+          }
+        }
+      }
+    },
+    "Includes the names of the objects found. Nothing is sent unless you paste it somewhere.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contient les noms des objets trouvés. Rien n'est envoyé, sauf si vous le collez quelque part."
+          }
+        }
+      }
     }
   }
 }

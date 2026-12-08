@@ -38,6 +38,8 @@ final class PhotoIntakeModel {
     private(set) var phase: Phase = .choosingPhotos
     private(set) var isSaving = false
     var errorMessage: String?
+    /// What the last analysis sent and got back, for debugging on a device.
+    private(set) var diagnostics: PhotoIntakeDiagnostics?
 
     private let lastLocation: LastLocationStore
 
@@ -75,9 +77,24 @@ final class PhotoIntakeModel {
         guard !images.isEmpty else { return }
         phase = .analyzing
         errorMessage = nil
+        var report = PhotoIntakeDiagnostics(
+            analyzer: String(describing: type(of: analyzer)),
+            availability: String(describing: PhotoIntake.availability),
+            outputLanguage: outputLanguage,
+            photoSizes: images.map { "\($0.width)×\($0.height)" }
+        )
+        let start = ContinuousClock.now
+        defer {
+            report.duration = ContinuousClock.now - start
+            diagnostics = report
+            PhotoIntake.log.info("Analysis finished in \(report.duration.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1))), privacy: .public): \(report.rawItems.count) returned, \(report.keptCount) kept")
+        }
         do {
             let suggestions = try await analyzer.suggestItems(in: images, outputLanguage: outputLanguage)
-            rows = PhotoIntake.cleaned(suggestions, photoCount: images.count).map { item in
+            report.rawItems = suggestions
+            let cleaned = PhotoIntake.cleaned(suggestions, photoCount: images.count)
+            report.keptCount = cleaned.count
+            rows = cleaned.map { item in
                 Row(
                     name: item.name,
                     quantity: item.quantity,
@@ -93,6 +110,7 @@ final class PhotoIntakeModel {
         } catch {
             phase = .choosingPhotos
             errorMessage = (error as? LocalizedError)?.errorDescription ?? PhotoIntakeError.failed.errorDescription
+            report.error = (error as? PhotoIntakeAnalysisError)?.underlying ?? String(describing: error)
         }
     }
 
@@ -168,5 +186,46 @@ struct PhotoIntakeSaveError: LocalizedError {
 
     var errorDescription: String? {
         String(localized: "\(result.created) item(s) were added, then Homebox refused the next one. The remaining items are still listed.")
+    }
+}
+
+/// The last analysis, as plain English text to copy into a bug report.
+/// Item names appear here (not in the system log): the user chooses to share them.
+struct PhotoIntakeDiagnostics: Equatable {
+    var date = Date.now
+    var analyzer: String
+    var availability: String
+    var outputLanguage: String
+    var photoSizes: [String]
+    var duration: Duration = .zero
+    var rawItems: [SuggestedItem] = []
+    var keptCount = 0
+    var error: String?
+
+    var report: String {
+        let device = UIDevice.current
+        var lines = [
+            "SwiftBox \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"))",
+            "\(device.systemName) \(device.systemVersion), \(Self.modelIdentifier)",
+            "Date: \(date.formatted(.iso8601))",
+            "Analyzer: \(analyzer), availability: \(availability), language: \(outputLanguage)",
+            "Photos: \(photoSizes.count) [\(photoSizes.joined(separator: ", "))]",
+            "Duration: \(duration.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1))))",
+            "Items: \(rawItems.count) returned, \(keptCount) kept",
+        ]
+        if let error { lines.append("Error: \(error)") }
+        for item in rawItems {
+            lines.append("- \(item.quantity) × \(item.name) | \(item.category) | photo \(item.photoIndex + 1) | \(item.description)")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// "iPhone17,1" rather than the marketing name, like crash reports.
+    private static var modelIdentifier: String {
+        var info = utsname()
+        uname(&info)
+        return withUnsafeBytes(of: &info.machine) { buffer in
+            String(decoding: buffer.prefix { $0 != 0 }, as: UTF8.self)
+        }
     }
 }
