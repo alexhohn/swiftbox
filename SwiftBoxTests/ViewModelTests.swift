@@ -5,6 +5,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 private func isolatedDefaults() -> LastLocationStore {
     let name = "SwiftBoxTests-\(UUID().uuidString)"
@@ -47,7 +48,7 @@ struct ItemListModelTests {
         let ids = store.locations.locationIDs(inSubtreeOf: Sample.garageID)
         try await model.reload(api: api, filter: .init(locationIDs: ids))
         // Two items on the workbench, one directly in the garage; not the kitchen one.
-        #expect(Set(model.items.map(\.name)) == ["Perceuse sans fil", "Boîte de vis 4×40", "Rallonge 10 m"])
+        #expect(Set(model.items.map(\.name)) == [Demo.drill, Demo.screwsBox, Demo.extensionCord])
     }
 
     @Test func errorsPropagate() async {
@@ -69,8 +70,8 @@ struct InventoryStoreTests {
         let store = InventoryStore()
         try await store.load(api: api)
         let drill = try #require(api.items.first { $0.id == Sample.drillID })
-        #expect(store.path(for: drill.summary) == "Garage › Établi")
-        #expect(store.path(for: drill) == "Garage › Établi")
+        #expect(store.path(for: drill.summary) == "Garage › \(Demo.workbench)")
+        #expect(store.path(for: drill) == "Garage › \(Demo.workbench)")
         #expect(store.locations.itemCount(in: Sample.garageID) == 3)
         #expect(store.locations.itemCount(in: Sample.workbenchID) == 2)
         #expect(store.locationTypeID == Sample.locationType.id)
@@ -81,10 +82,12 @@ struct InventoryStoreTests {
         let store = InventoryStore()
         try await store.load(api: MockInventoryAPI())
         let tree = LocationNode.tree(from: store.locations)
-        #expect(tree.map(\.name) == ["Cuisine", "Garage"])
-        #expect(tree.map(\.itemCount) == [1, 3])
-        let garage = try #require(tree.last)
-        #expect(garage.children?.map(\.name) == ["Établi"])
+        let names = ["Garage", Demo.kitchen]
+        #expect(tree.map(\.name) == names.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+        #expect(tree.first { $0.name == Demo.kitchen }?.itemCount == 1)
+        let garage = try #require(tree.first { $0.name == "Garage" })
+        #expect(garage.itemCount == 3)
+        #expect(garage.children?.map(\.name) == [Demo.workbench])
         #expect(garage.children?.first?.children == nil) // leaf: no disclosure arrow
     }
 }

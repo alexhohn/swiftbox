@@ -95,10 +95,9 @@ schemes:
         SwiftBoxTests: [test]
         SwiftBoxUITests: [test]
     test:
-      # The demo data and the tests that read it are in French: tests must not
-      # depend on the language of the Mac or simulator (CI runs in English).
-      language: fr
-      region: CH
+      # No language here: it would also be passed to the app in UI tests and
+      # override the language chosen in Settings. The unit tests read the demo
+      # names through MockInventoryAPI.DemoText, so they pass in any language.
       targets:
         - SwiftBoxTests
         - SwiftBoxUITests

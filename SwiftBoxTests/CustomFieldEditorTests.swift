@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 
 @MainActor
 @Suite("Custom fields in the editor")
@@ -17,7 +18,7 @@ struct CustomFieldEditorTests {
         let api = MockInventoryAPI()
         let drill = try await api.entity(id: Sample.drillID)
         let model = ItemEditorModel(mode: .edit(drill), lastLocation: defaults())
-        #expect(model.fields.map(\.name) == ["Tension", "Batteries", "Prêtée", "Prochaine révision"])
+        #expect(model.fields.map(\.name) == [Demo.voltage, Demo.batteries, Demo.lentOut, Demo.nextService])
         #expect(model.fields[1].value == .number(2))
         #expect(model.fields[2].value == .boolean(false))
         #expect(model.fields.allSatisfy { $0.serverID != nil })
@@ -43,10 +44,10 @@ struct CustomFieldEditorTests {
         let drill = try await api.entity(id: Sample.drillID)
         let model = ItemEditorModel(mode: .edit(drill), lastLocation: defaults())
         model.moveFields(from: [3], to: 0)   // date first
-        model.deleteFields(at: [1])          // remove "Tension"
+        model.deleteFields(at: [1])          // remove the voltage
         _ = try await model.save(api: api)
         let sent = try #require(api.updates.last).fields
-        #expect(sent.map(\.name) == ["Prochaine révision", "Batteries", "Prêtée"])
+        #expect(sent.map(\.name) == [Demo.nextService, Demo.batteries, Demo.lentOut])
         #expect(sent.allSatisfy { $0.id == nil }) // server keeps creation order
         #expect(sent[0].type == "time")
     }

@@ -4,6 +4,7 @@ import Testing
 @testable import SwiftBox
 
 private typealias Sample = MockInventoryAPI.Sample
+private typealias Demo = MockInventoryAPI.DemoText
 private let offline = HomeboxError.network(code: URLError.notConnectedToInternet.rawValue, details: "offline")
 
 @MainActor
@@ -58,8 +59,8 @@ struct OfflineTests {
         try await model.reload(api: api, filter: .init())
         base.error = offline
         let searching = ItemListModel()
-        try await searching.reload(api: api, filter: .init(search: "perceuse"))
-        #expect(searching.items.map(\.name) == ["Perceuse sans fil"])
+        try await searching.reload(api: api, filter: .init(search: String(Demo.drill.prefix(5)).lowercased()))
+        #expect(searching.items.map(\.name) == [Demo.drill])
     }
 
     @Test func cachedDataIsShownBeforeTheNetwork() async throws {
@@ -182,7 +183,7 @@ struct OfflineTests {
         connectivity.networkChanged(available: true)
         let options = DuplicateOptions(copyAttachments: false, copyPrefix: "Copie ")
         let copy = try await api.duplicateEntity(id: Sample.drillID, options: options)
-        #expect(copy.name == "Copie Perceuse sans fil")
+        #expect(copy.name == "Copie \(Demo.drill)")
         #expect(base.duplicates.count == 1)
         #expect(base.duplicates.first?.1 == options)
         #expect(cache.load(Entity.self, key: OfflineCache.key(entity: copy.id))?.value.name == copy.name)

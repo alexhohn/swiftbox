@@ -3,6 +3,8 @@ import HomeboxKit
 import Testing
 @testable import SwiftBox
 
+private typealias Demo = MockInventoryAPI.DemoText
+
 @MainActor
 @Suite("CSV import and export")
 struct CSVTransferTests {
@@ -81,9 +83,9 @@ struct CSVTransferTests {
         let stats = try await api.statistics()
         #expect(stats.totalItems == api.items.count)
         #expect(stats.totalLocations == 3)
-        // Drill: 189.90 × 1, in Établi.
+        // Drill: 189.90 × 1, on the workbench.
         #expect(stats.totalItemPrice == 189.9)
-        #expect(try await api.locationTotals().map(\.name) == ["Établi"])
+        #expect(try await api.locationTotals().map(\.name) == [Demo.workbench])
         #expect(try await api.tagTotals().count == 2)
     }
 }
