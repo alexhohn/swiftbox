@@ -15,7 +15,7 @@ The feature is **off by default**: Settings › Experimental › Add from Photos
 
 `FoundationModels` is weak-linked, so the app still runs on iOS 17 to 26.
 
-The footer under the switch in Settings, and under "Find Items", says which requirement is missing:
+The ✨ button shows as soon as the switch is on. When a requirement is missing, the sheet says which one in orange at the top, "Find Items" stays disabled, and the footer under the switch in Settings shows the same text:
 
 | Shown text | `PhotoIntakeAvailability` | What to do |
 |---|---|---|

@@ -38,7 +38,8 @@ struct ItemListView: View {
                     Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
                         .disabled(isResolving)
                 }
-                if photoIntakeEnabled, PhotoIntake.isOffered(isDemo: session.isDemo) {
+                // Shown even when Apple Intelligence cannot run: the sheet says why.
+                if photoIntakeEnabled {
                     ToolbarItem(id: "items.photoIntake", placement: .primaryAction) {
                         Button("Add from Photos", systemImage: "sparkles") {
                             presenter.present(.photoIntake(locationID: nil))

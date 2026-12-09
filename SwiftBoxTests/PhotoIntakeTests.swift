@@ -207,11 +207,4 @@ struct PhotoIntakeTests {
         #expect(items.count == 3)
         #expect(items.allSatisfy { $0.photoIndex == 0 })
     }
-
-    @Test func offeredOnlyWhenSwitchedOn() {
-        let defaults = UserDefaults(suiteName: UUID().uuidString)!
-        #expect(!PhotoIntake.isOffered(isDemo: true, defaults: defaults))
-        defaults.set(true, forKey: PhotoIntake.enabledKey)
-        #expect(PhotoIntake.isOffered(isDemo: true, defaults: defaults))
-    }
 }

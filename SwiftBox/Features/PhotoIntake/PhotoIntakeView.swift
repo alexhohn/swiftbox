@@ -2,15 +2,6 @@ import HomeboxKit
 import PhotosUI
 import SwiftUI
 
-/// Settings › Experimental switch for "Add from Photos".
-extension PhotoIntake {
-    /// Shown in the Items toolbar: switched on, and something can analyze.
-    @MainActor
-    static func isOffered(isDemo: Bool, defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: enabledKey) && (isDemo || availability == .available)
-    }
-}
-
 /// Take or pick photos, let Apple Intelligence list the objects, review them,
 /// then create the items in one go.
 struct PhotoIntakeView: View {
@@ -27,10 +18,23 @@ struct PhotoIntakeView: View {
     }
 
     private var itemTypes: [EntityType] { store.entityTypes.filter { !$0.isLocation } }
+    /// `nil` when neither Apple Intelligence nor demo mode can analyze.
+    private var analyzer: (any PhotoIntakeAnalyzer)? { PhotoIntake.analyzer(isDemo: session.isDemo) }
 
     var body: some View {
         NavigationStack {
             Form {
+                if analyzer == nil {
+                    Section {
+                        Label {
+                            Text(PhotoIntake.availability.explanation)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle")
+                        }
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("photoIntake.unavailable")
+                    }
+                }
                 if let message = model.errorMessage {
                     Section {
                         Label(message, systemImage: "exclamationmark.triangle")
@@ -175,7 +179,7 @@ struct PhotoIntakeView: View {
                     if model.phase == .analyzing { ProgressView() }
                 }
             }
-            .disabled(!model.canAnalyze)
+            .disabled(!model.canAnalyze || analyzer == nil)
             .accessibilityIdentifier("photoIntake.analyze")
         } footer: {
             Text(PhotoIntake.availability.explanation)
@@ -263,7 +267,7 @@ struct PhotoIntakeView: View {
     // MARK: Actions
 
     private func analyze() {
-        guard let analyzer = PhotoIntake.analyzer(isDemo: session.isDemo) else {
+        guard let analyzer else {
             model.errorMessage = PhotoIntakeError.unavailable.errorDescription
             return
         }
