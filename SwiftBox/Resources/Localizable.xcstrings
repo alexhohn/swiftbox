@@ -4726,6 +4726,388 @@
           }
         }
       }
+    },
+    "%lld item(s) added, but %lld photo(s) could not be sent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld item(s) added, but %2$lld photo(s) could not be sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld objet(s) ajouté(s), mais %2$lld photo(s) n'ont pas pu être envoyée(s)."
+          }
+        }
+      }
+    },
+    "%lld item(s) were added, then Homebox refused the next one. The remaining items are still listed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld objet(s) ajouté(s), puis Homebox a refusé le suivant. Les objets restants sont toujours dans la liste."
+          }
+        }
+      }
+    },
+    "5 m, yellow case": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 m, boîtier jaune"
+          }
+        }
+      }
+    },
+    "Add %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter %lld"
+          }
+        }
+      }
+    },
+    "Add from Photos": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter depuis des photos"
+          }
+        }
+      }
+    },
+    "Adds a button to the Items tab: take photos and Apple Intelligence lists the objects it sees, on this iPhone. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un bouton dans l'onglet Objets : prenez des photos et Apple Intelligence liste les objets qu'elle voit, sur cet iPhone. %@"
+          }
+        }
+      }
+    },
+    "All the items found are added to this location.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les objets trouvés sont ajoutés à cet emplacement."
+          }
+        }
+      }
+    },
+    "Apple Intelligence declined to describe these photos.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence a refusé de décrire ces photos."
+          }
+        }
+      }
+    },
+    "Apple Intelligence does not support the app's language.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence ne prend pas en charge la langue de l'app."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not available on this iPhone right now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence n'est pas disponible sur cet iPhone pour le moment."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. Try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence est encore en préparation. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Apple Intelligence on this iPhone cannot read photos yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence ne sait pas encore lire les photos sur cet iPhone."
+          }
+        }
+      }
+    },
+    "Assorted sizes": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailles assorties"
+          }
+        }
+      }
+    },
+    "Attach the photo to each item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joindre la photo à chaque objet"
+          }
+        }
+      }
+    },
+    "Back to Photos": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir aux photos"
+          }
+        }
+      }
+    },
+    "Box of wood screws": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîte de vis à bois"
+          }
+        }
+      }
+    },
+    "Check each item before adding it: Apple Intelligence can miss objects or get them wrong.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez chaque objet avant de l'ajouter : Apple Intelligence peut en oublier ou se tromper."
+          }
+        }
+      }
+    },
+    "Claw hammer": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marteau arrache-clou"
+          }
+        }
+      }
+    },
+    "Experimental": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expérimental"
+          }
+        }
+      }
+    },
+    "Find Items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver les objets"
+          }
+        }
+      }
+    },
+    "Items Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objets trouvés"
+          }
+        }
+      }
+    },
+    "Keep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder"
+          }
+        }
+      }
+    },
+    "Keep %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder %@"
+          }
+        }
+      }
+    },
+    "No objects were recognized. Try a closer, brighter photo.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun objet reconnu. Essayez une photo plus proche et mieux éclairée."
+          }
+        }
+      }
+    },
+    "Photos are analyzed on this iPhone by Apple Intelligence. Nothing is sent to a server until you add the items.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les photos sont analysées sur cet iPhone par Apple Intelligence. Rien n'est envoyé à un serveur avant que vous ajoutiez les objets."
+          }
+        }
+      }
+    },
+    "Quantity: %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantité : %lld"
+          }
+        }
+      }
+    },
+    "Requires iOS 27 or later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite iOS 27 ou une version ultérieure."
+          }
+        }
+      }
+    },
+    "Steel head, wooden handle": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tête en acier, manche en bois"
+          }
+        }
+      }
+    },
+    "Tape measure": {
+      "comment": "Demo photo analysis result",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mètre ruban"
+          }
+        }
+      }
+    },
+    "The photos could not be analyzed. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les photos n'ont pas pu être analysées. Réessayez."
+          }
+        }
+      }
+    },
+    "This iPhone does not support Apple Intelligence.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet iPhone ne prend pas en charge Apple Intelligence."
+          }
+        }
+      }
+    },
+    "Too much to analyze at once. Try with fewer photos.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de choses à analyser d'un coup. Essayez avec moins de photos."
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in the iPhone's Settings to use this feature.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez Apple Intelligence dans les Réglages de l'iPhone pour utiliser cette fonction."
+          }
+        }
+      }
+    },
+    "Up to %lld photos of the same shelf, box or drawer. Close, well-lit photos give better results.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'à %lld photos d'une même étagère, boîte ou d'un même tiroir. Des photos proches et bien éclairées donnent de meilleurs résultats."
+          }
+        }
+      }
+    },
+    "Diagnostics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic"
+          }
+        }
+      }
+    },
+    "Copy Diagnostics": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le diagnostic"
+          }
+        }
+      }
+    },
+    "Includes the names of the objects found. Nothing is sent unless you paste it somewhere.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contient les noms des objets trouvés. Rien n'est envoyé, sauf si vous le collez quelque part."
+          }
+        }
+      }
     }
   }
 }

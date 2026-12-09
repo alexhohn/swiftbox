@@ -4,6 +4,9 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+- Experimental: Settings › Experimental › Add from Photos. Apple Intelligence lists the objects in up to three photos, on the iPhone (iOS 27 and later), and you review them before they are added. See `docs/PHOTO-INTAKE.md`.
+
 ## [1.0.1] (build 11) — 2026-12-07
 
 ### Added

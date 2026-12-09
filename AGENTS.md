@@ -23,6 +23,7 @@ SwiftBox is a native iOS client for [Homebox](https://github.com/sysadminsmedia/
 - **Accounts**: each account has its own Keychain item (service `app.swiftbox.session`) and its own cache folder (`SwiftBoxCache/accounts/<id>[/<collection>]`).
 - **Collections**: when a user belongs to several Homebox groups, the selected one is sent in the `X-Tenant` header (and `?tenant=` in photo URLs).
 - **Demo mode**: "Try with Demo Data" button, or the `-demo` launch argument. Add `-screenshots` to hide the demo badge.
+- **Add from Photos** (experimental, off by default): on-device Apple Intelligence (`FoundationModels`, iOS 27+), compiled only with Xcode 27. Design, prompt findings and debugging: `docs/PHOTO-INTAKE.md`. Keep `scripts/photo-intake-probe.swift` in sync with the prompt.
 - **Homebox API** (0.26+, "entities" API): see `docs/API-NOTES.md`. Known quirks:
   - empty dates are `""`;
   - maintenance cost is a string;

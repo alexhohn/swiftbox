@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var isSwitching = false
     @State private var switchError: String?
     @State private var language = AppLanguageStore().selection
+    @AppStorage(PhotoIntake.enabledKey) private var photoIntakeEnabled = false
 
     var body: some View {
         NavigationStack {
@@ -137,6 +138,16 @@ struct SettingsView: View {
                     if !session.isDemo {
                         Text("Logging out deletes the session token stored in the Keychain.")
                     }
+                }
+                Section {
+                    Toggle(isOn: $photoIntakeEnabled) {
+                        Label("Add from Photos", systemImage: "sparkles")
+                    }
+                    .accessibilityIdentifier("settings.photoIntake")
+                } header: {
+                    Text("Experimental")
+                } footer: {
+                    Text("Adds a button to the Items tab: take photos and Apple Intelligence lists the objects it sees, on this iPhone. \(Text(PhotoIntake.availability.explanation))")
                 }
                 Section {
                     Picker("Language", selection: $language) {
