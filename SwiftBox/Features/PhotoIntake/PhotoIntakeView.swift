@@ -184,31 +184,8 @@ struct PhotoIntakeView: View {
 
     private var reviewSection: some View {
         Section {
-            ForEach($model.rows) { $row in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Toggle("Keep", isOn: $row.isIncluded)
-                            .labelsHidden()
-                            .accessibilityLabel(Text("Keep \(row.name)"))
-                        TextField("Name", text: $row.name)
-                            .font(.headline)
-                    }
-                    if row.isIncluded {
-                        TextField("Description", text: $row.description, axis: .vertical)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Stepper(value: $row.quantity, in: 1...999) {
-                            Text("Quantity: \(row.quantity)")
-                        }
-                        Picker("Item Type", selection: $row.typeID) {
-                            Text("Default").tag(nil as UUID?)
-                            ForEach(itemTypes) { type in
-                                Label(type.name, systemImage: type.displayIcon).tag(type.id as UUID?)
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
+            ForEach(model.rows) { row in
+                reviewRow(binding(for: row))
             }
         } header: {
             Text("Items Found")
@@ -216,6 +193,48 @@ struct PhotoIntakeView: View {
             Text("Check each item before adding it: Apple Intelligence can miss objects or get them wrong.")
         }
         .disabled(model.isSaving)
+    }
+
+    /// A row found by its id, not its position: a control that SwiftUI
+    /// refreshes after the row left the list reads the last known value
+    /// instead of an index that no longer exists.
+    private func binding(for row: PhotoIntakeModel.Row) -> Binding<PhotoIntakeModel.Row> {
+        let model = model
+        return Binding(
+            get: { model.rows.first { $0.id == row.id } ?? row },
+            set: { newValue in
+                guard let index = model.rows.firstIndex(where: { $0.id == row.id }) else { return }
+                model.rows[index] = newValue
+            }
+        )
+    }
+
+    private func reviewRow(_ binding: Binding<PhotoIntakeModel.Row>) -> some View {
+        let row = binding.wrappedValue
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Toggle("Keep", isOn: binding.isIncluded)
+                    .labelsHidden()
+                    .accessibilityLabel(Text("Keep \(row.name)"))
+                TextField("Name", text: binding.name)
+                    .font(.headline)
+            }
+            if row.isIncluded {
+                TextField("Description", text: binding.description, axis: .vertical)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Stepper(value: binding.quantity, in: 1...999) {
+                    Text("Quantity: \(row.quantity)")
+                }
+                Picker("Item Type", selection: binding.typeID) {
+                    Text("Default").tag(nil as UUID?)
+                    ForEach(itemTypes) { type in
+                        Label(type.name, systemImage: type.displayIcon).tag(type.id as UUID?)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     /// The last analysis in plain text, to copy into a bug report.

@@ -144,6 +144,10 @@ final class PhotoIntakeModel {
         isSaving = true
         defer { isSaving = false }
         var result = SaveResult(created: 0, failedPhotos: 0)
+        // `rows` must not change while the review list is on screen: its
+        // toggles are bound to the rows, and SwiftUI crashed reading a row
+        // that had been removed (TestFlight 1.1.0 (13)).
+        var createdIDs: Set<Row.ID> = []
         for row in includedRows {
             let entity: Entity
             do {
@@ -156,10 +160,12 @@ final class PhotoIntakeModel {
                 ))
             } catch {
                 if result.created == 0 { throw error }
+                // Leave only the items not created yet, in one change.
+                rows = rows.filter { !createdIDs.contains($0.id) }
                 throw PhotoIntakeSaveError(result: result, underlying: error)
             }
             result.created += 1
-            rows.removeAll { $0.id == row.id }
+            createdIDs.insert(row.id)
             if attachPhotos, photos.indices.contains(row.photoIndex) {
                 let upload = AttachmentUpload.jpegPhoto(photos[row.photoIndex].jpegData, name: "photo", primary: true)
                 do {

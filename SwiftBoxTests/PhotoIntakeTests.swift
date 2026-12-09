@@ -145,8 +145,49 @@ struct PhotoIntakeTests {
         #expect(api.uploads.count == 2)
         #expect(api.uploads.allSatisfy { $0.1.primary && $0.1.type == "photo" })
         #expect(api.uploads[1].1.data == model.photos[1].jpegData)
-        #expect(model.rows.map(\.name) == ["Mystery"])
+        // The list stays as it was: the sheet closes right after.
+        #expect(model.rows.map(\.name) == ["Hammer", "  Tape measure 5 m ", "Mystery"])
         #expect(store.locationID == Sample.workbenchID)
+    }
+
+    /// The review list is bound to the rows: changing them while it is on
+    /// screen crashed SwiftUI (TestFlight 1.1.0 (13)).
+    @Test func rowsDoNotChangeWhileSaving() async throws {
+        let api = MockInventoryAPI()
+        let model = PhotoIntakeModel(locationID: nil, lastLocation: lastLocation())
+        model.addPhoto(photo())
+        await model.analyze(with: StubAnalyzer(items: [item("Hammer"), item("Saw"), item("Drill")]), itemTypes: [], outputLanguage: "English")
+        let before = model.rows
+        var seen: [[PhotoIntakeModel.Row]] = []
+        api.willCreateEntity = { _ in seen.append(model.rows) }
+
+        let result = try await model.save(api: api)
+
+        #expect(result.created == 3)
+        #expect(seen.count == 3)
+        #expect(seen.allSatisfy { $0 == before })
+        #expect(model.rows == before)
+    }
+
+    @Test func partialFailureLeavesOnlyTheItemsNotCreated() async throws {
+        let api = MockInventoryAPI()
+        let model = PhotoIntakeModel(locationID: nil, lastLocation: lastLocation())
+        model.addPhoto(photo())
+        await model.analyze(
+            with: StubAnalyzer(items: [item("Hammer"), item("Saw"), item("Drill"), item("Mystery")]),
+            itemTypes: [],
+            outputLanguage: "English"
+        )
+        model.rows[3].isIncluded = false
+        api.willCreateEntity = { body in
+            if body.name == "Drill" { throw HomeboxError.server(status: 500, message: "refused") }
+        }
+
+        await #expect(throws: PhotoIntakeSaveError.self) { try await model.save(api: api) }
+
+        #expect(api.created.map(\.name) == ["Hammer", "Saw"])
+        #expect(model.rows.map(\.name) == ["Drill", "Mystery"])
+        #expect(!model.isSaving)
     }
 
     @Test func savingWithoutPhotos() async throws {

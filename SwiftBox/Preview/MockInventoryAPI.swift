@@ -76,6 +76,8 @@ final class MockInventoryAPI: InventoryAPI {
     var items: [Entity]
     var failUploads = false
     var error: Error?
+    /// Called before each item is created; throw to make that one fail (tests).
+    var willCreateEntity: ((EntityCreate) throws -> Void)?
     /// Delay before each response, to see loading states in previews.
     var latency: Duration = .zero
 
@@ -781,6 +783,7 @@ final class MockInventoryAPI: InventoryAPI {
     }
 
     func createEntity(_ body: EntityCreate) async throws -> Entity {
+        try willCreateEntity?(body)
         created.append(body)
         let parent = body.parentId.flatMap { id in items.first { $0.id == id } }
         let type = types.first { $0.id == body.entityTypeId } ?? Sample.itemType
