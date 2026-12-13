@@ -73,8 +73,12 @@ struct DeviceFamilyTests {
     }
 
     @Test func iPadSupportsEveryOrientation() {
-        // Required for Split View and Slide Over on iPad.
-        let orientations = Bundle.main.object(forInfoDictionaryKey: "UISupportedInterfaceOrientations~ipad") as? [String] ?? []
+        // Required for Split View and Slide Over on iPad. Read the file itself:
+        // on an iPhone, Bundle.main hides the "~ipad" keys.
+        let url = Bundle.main.bundleURL.appendingPathComponent("Info.plist")
+        let plist = (try? Data(contentsOf: url))
+            .flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) as? [String: Any] }
+        let orientations = plist?["UISupportedInterfaceOrientations~ipad"] as? [String] ?? []
         #expect(Set(orientations) == [
             "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
             "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight",

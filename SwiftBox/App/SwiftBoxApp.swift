@@ -143,7 +143,8 @@ extension MainTabView {
                 if isWideiPad, !store.locations.roots.isEmpty {
                     // Sidebar shortcuts to each room; hidden from the compact tab bar.
                     TabSection("Locations") {
-                        ForEach(store.locations.roots) { root in
+                        // Same order as the Locations tree.
+                        ForEach(LocationNode.tree(from: store.locations)) { root in
                             Tab(root.name, systemImage: "mappin.and.ellipse", value: AppTab.room(root.id)) {
                                 NavigationStack {
                                     LocationDetailView(id: root.id)

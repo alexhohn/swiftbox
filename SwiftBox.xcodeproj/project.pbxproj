@@ -33,6 +33,7 @@
 		4FC8374D70A6D8D38964C225 /* ScanResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8369EAD77B6C1D399065B956 /* ScanResolverTests.swift */; };
 		503456562519C62D29129E40 /* QRCodeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A52D41C303ED9BE78494C7C /* QRCodeUITests.swift */; };
 		50AF16F4462DB512F1D10CD9 /* AppLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9F71214C9E30182A8616D3 /* AppLanguageTests.swift */; };
+		7A1C3E5D9B2F4A6C8E0D1F23 /* InventorySplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5F7A9C1E2B4D6F8A0C2E45 /* InventorySplitView.swift */; };
 		526D9F6F463651433C7941D2 /* InventoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F00E29CD436F401BA39CFE /* InventoryStore.swift */; };
 		53C1DB9101223F8DFF352EF3 /* StoreScreenshotsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E881685F2D9C6976AF122018 /* StoreScreenshotsUITests.swift */; };
 		545A4D557521B682B6491136 /* LabelPrintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C21AE75BCC59DFB8E9C8BEE /* LabelPrintView.swift */; };
@@ -126,6 +127,7 @@
 		368DE7B40D49F3FFBA77A71D /* CollectionMembersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionMembersView.swift; sourceTree = "<group>"; };
 		39798FB3076ADE2822145CE1 /* OfflineCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineCache.swift; sourceTree = "<group>"; };
 		3E8BE586FCACF9A77361FE68 /* AddSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddSheetTests.swift; sourceTree = "<group>"; };
+		3D5F7A9C1E2B4D6F8A0C2E45 /* InventorySplitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventorySplitView.swift; sourceTree = "<group>"; };
 		45F00E29CD436F401BA39CFE /* InventoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryStore.swift; sourceTree = "<group>"; };
 		47D0ACE79623439C17CD80E9 /* Connectivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connectivity.swift; sourceTree = "<group>"; };
 		4A07A58C58BE034A8E854863 /* CachedAttachmentImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedAttachmentImage.swift; sourceTree = "<group>"; };
@@ -425,6 +427,7 @@
 				F25F3D322880061110EBD7AD /* Formatting.swift */,
 				693B7C581A232816BF0BF255 /* ImageProcessing.swift */,
 				5009DC6C592694B7C0B5B029 /* InventoryAPI.swift */,
+				3D5F7A9C1E2B4D6F8A0C2E45 /* InventorySplitView.swift */,
 				45F00E29CD436F401BA39CFE /* InventoryStore.swift */,
 				19D11FD30DEE85E125FC4216 /* LastLocationStore.swift */,
 				39798FB3076ADE2822145CE1 /* OfflineCache.swift */,
@@ -634,6 +637,7 @@
 				E44941D622E403EA06A50261 /* Glass.swift in Sources */,
 				5A3EFCA2A976939486F75B8B /* ImageProcessing.swift in Sources */,
 				4F1A54D4E422B3F52483D705 /* InventoryAPI.swift in Sources */,
+				7A1C3E5D9B2F4A6C8E0D1F23 /* InventorySplitView.swift in Sources */,
 				526D9F6F463651433C7941D2 /* InventoryStore.swift in Sources */,
 				DADC7900F918BE6443E02E8D /* ItemDetailModel.swift in Sources */,
 				D9E6AC66255FB70BD7BE8035 /* ItemDetailView.swift in Sources */,
@@ -766,7 +770,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.uitests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = SwiftBox;
 			};
 			name = Debug;
@@ -855,6 +859,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -862,7 +867,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -878,7 +883,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.uitests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = SwiftBox;
 			};
 			name = Release;
@@ -895,7 +900,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftBox";
 			};
 			name = Debug;
@@ -912,7 +917,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftBox";
 			};
 			name = Release;
@@ -934,6 +939,7 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -941,7 +947,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.swiftbox.ios;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
