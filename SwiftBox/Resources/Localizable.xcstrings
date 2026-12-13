@@ -1185,6 +1185,26 @@
         }
       }
     },
+    "Select a location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez un emplacement"
+          }
+        }
+      }
+    },
+    "Select an item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez un objet"
+          }
+        }
+      }
+    },
     "Several items contain this barcode. Here are the matches.": {
       "localizations": {
         "fr": {

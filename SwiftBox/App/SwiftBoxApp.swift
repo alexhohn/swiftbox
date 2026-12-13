@@ -83,23 +83,13 @@ private struct StatusBanners: ViewModifier {
 
 struct MainTabView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var store = InventoryStore()
     @State private var presenter = AddSheetPresenter()
     @State private var tab: AppTab = .items
 
     var body: some View {
-        // `.tabItem` keeps iOS 17 support; on iOS 26 the tab bar gets Liquid Glass automatically.
-        TabView(selection: $tab) {
-            ItemListView()
-                .tabItem { Label("Items", systemImage: "shippingbox") }
-                .tag(AppTab.items)
-            LocationsView()
-                .tabItem { Label("Locations", systemImage: "mappin.and.ellipse") }
-                .tag(AppTab.locations)
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(AppTab.settings)
-        }
+        tabs
         // One sheet for the whole app: each + says what it creates.
         .sheet(item: $presenter.sheet) { sheet in
             switch sheet {
@@ -126,5 +116,63 @@ struct MainTabView: View {
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { Text($0) }
+    }
+}
+
+extension MainTabView {
+    /// iPad in a wide window: Statistics and the top-level locations get
+    /// their own entries in the sidebar. (Not on a large iPhone in landscape,
+    /// which is also "regular".)
+    private var isWideiPad: Bool {
+        sizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    @ViewBuilder private var tabs: some View {
+        if #available(iOS 18, *) {
+            // iPad: tab bar at the top that turns into a sidebar.
+            // iPhone: the usual tab bar (Liquid Glass on iOS 26).
+            TabView(selection: $tab) {
+                Tab("Items", systemImage: "shippingbox", value: AppTab.items) { ItemListView() }
+                Tab("Locations", systemImage: "mappin.and.ellipse", value: AppTab.locations) { LocationsView() }
+                if isWideiPad {
+                    Tab("Statistics", systemImage: "chart.bar.xaxis", value: AppTab.statistics) {
+                        NavigationStack { StatisticsView().statusBanners() }
+                    }
+                }
+                Tab("Settings", systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
+                if isWideiPad, !store.locations.roots.isEmpty {
+                    // Sidebar shortcuts to each room; hidden from the compact tab bar.
+                    TabSection("Locations") {
+                        ForEach(store.locations.roots) { root in
+                            Tab(root.name, systemImage: "mappin.and.ellipse", value: AppTab.room(root.id)) {
+                                NavigationStack {
+                                    LocationDetailView(id: root.id)
+                                        .statusBanners()
+                                        .inventoryDestinations()
+                                }
+                            }
+                            .defaultVisibility(.hidden, for: .tabBar)
+                        }
+                    }
+                }
+            }
+            .tabViewStyle(.sidebarAdaptable)
+            .onChange(of: isWideiPad) { _, shows in
+                if !shows, tab != .items, tab != .locations, tab != .settings { tab = .items }
+            }
+        } else {
+            // `.tabItem` keeps iOS 17 support.
+            TabView(selection: $tab) {
+                ItemListView()
+                    .tabItem { Label("Items", systemImage: "shippingbox") }
+                    .tag(AppTab.items)
+                LocationsView()
+                    .tabItem { Label("Locations", systemImage: "mappin.and.ellipse") }
+                    .tag(AppTab.locations)
+                SettingsView()
+                    .tabItem { Label("Settings", systemImage: "gearshape") }
+                    .tag(AppTab.settings)
+            }
+        }
     }
 }

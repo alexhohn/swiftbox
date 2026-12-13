@@ -67,8 +67,17 @@ struct DemoModeTests {
 
 @Suite("Devices")
 struct DeviceFamilyTests {
-    @Test func iPhoneOnly() {
-        // UIDeviceFamily 1 = iPhone; 2 (iPad) is not shipped in 1.0.
-        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1])
+    @Test func iPhoneAndiPad() {
+        // UIDeviceFamily 1 = iPhone, 2 = iPad.
+        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1, 2])
+    }
+
+    @Test func iPadSupportsEveryOrientation() {
+        // Required for Split View and Slide Over on iPad.
+        let orientations = Bundle.main.object(forInfoDictionaryKey: "UISupportedInterfaceOrientations~ipad") as? [String] ?? []
+        #expect(Set(orientations) == [
+            "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+            "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight",
+        ])
     }
 }

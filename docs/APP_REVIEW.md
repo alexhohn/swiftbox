@@ -169,5 +169,6 @@ The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVA
 - [x] Publish `docs/privacy.html` via GitHub Pages (live at the URL above)
 - [x] Set the Support URL above (the GitHub Issues page is live)
 - [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode, in French and in English for the en-US listing — see `docs/screenshots/`
+- [ ] iPad (next release): 13" iPad screenshots (2064 × 2752 or 2752 × 2064) are required once the build supports iPad, in French and in English.
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
 - [x] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project (stated in `README.md`)
