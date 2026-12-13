@@ -9,8 +9,8 @@ struct AppStoreTests {
 
     @Test func infoPlist() {
         #expect(info("CFBundleDisplayName") as? String == "SwiftBox")
-        #expect(info("CFBundleShortVersionString") as? String == "1.0.1") // 1.0 (10) is on the App Store
-        #expect(info("CFBundleVersion") as? String == "11")
+        #expect(info("CFBundleShortVersionString") as? String == "1.1.0") // iPad support
+        #expect(info("CFBundleVersion") as? String == "15")
         #expect(info("ITSAppUsesNonExemptEncryption") as? Bool == false)
         #expect(info("LSApplicationCategoryType") as? String == "public.app-category.productivity")
         #expect((info("NSCameraUsageDescription") as? String)?.isEmpty == false)
@@ -67,8 +67,21 @@ struct DemoModeTests {
 
 @Suite("Devices")
 struct DeviceFamilyTests {
-    @Test func iPhoneOnly() {
-        // UIDeviceFamily 1 = iPhone; 2 (iPad) is not shipped in 1.0.
-        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1])
+    @Test func iPhoneAndiPad() {
+        // UIDeviceFamily 1 = iPhone, 2 = iPad.
+        #expect(Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] == [1, 2])
+    }
+
+    @Test func iPadSupportsEveryOrientation() {
+        // Required for Split View and Slide Over on iPad. Read the file itself:
+        // on an iPhone, Bundle.main hides the "~ipad" keys.
+        let url = Bundle.main.bundleURL.appendingPathComponent("Info.plist")
+        let plist = (try? Data(contentsOf: url))
+            .flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) as? [String: Any] }
+        let orientations = plist?["UISupportedInterfaceOrientations~ipad"] as? [String] ?? []
+        #expect(Set(orientations) == [
+            "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+            "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight",
+        ])
     }
 }

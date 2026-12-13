@@ -11,54 +11,73 @@ struct ItemListView: View {
     @State private var warrantyFilter = false
     @State private var search = ""
     @State private var path: [Route] = []
+    /// iPad: the item or location shown next to the list.
+    @State private var selection: Route?
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showScanner = false
     @State private var isResolving = false
     @State private var scanMessage: String?
 
     var body: some View {
-        NavigationStack(path: $path) {
-            Group {
-                if warrantyFilter {
-                    ExpiringWarrantyList(isOn: $warrantyFilter)
-                } else {
-                    ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter, search: $search) {
-                        if !store.locations.roots.isEmpty {
-                            LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
-                        }
-                        TagFilterBar(selection: $tagFilter, tags: store.sortedTags, warrantyFilter: $warrantyFilter)
+        Group {
+            if sizeClass == .regular {
+                // iPad: list on the left, the selected item on the right.
+                InventorySplitView(selection: $selection, placeholder: "Select an item") {
+                    content(selection: $selection)
+                }
+            } else {
+                NavigationStack(path: $path) {
+                    content(selection: nil)
+                        .inventoryDestinations()
+                }
+            }
+        }
+        .sheet(isPresented: $showScanner) {
+            ScannerView { code in Task { await open(code) } }
+        }
+        .alert(
+            "Scan",
+            isPresented: Binding(get: { scanMessage != nil }, set: { if !$0 { scanMessage = nil } }),
+            presenting: scanMessage
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { Text($0) }
+    }
+
+    /// The list with its filters and toolbar. `selection` is set in a split
+    /// view (iPad), nil in a navigation stack (iPhone).
+    private func content(selection: Binding<Route?>?) -> some View {
+        Group {
+            if warrantyFilter {
+                ExpiringWarrantyList(isOn: $warrantyFilter, selection: selection)
+            } else {
+                ItemsList(locationScope: rootFilter.map { .subtree($0) } ?? .everywhere, tagFilter: $tagFilter, search: $search, selection: selection) {
+                    if !store.locations.roots.isEmpty {
+                        LocationFilterBar(selection: $rootFilter, roots: store.locations.roots)
                     }
+                    TagFilterBar(selection: $tagFilter, tags: store.sortedTags, warrantyFilter: $warrantyFilter)
                 }
             }
-            .statusBanners()
-            .navigationTitle("Items")
-            .inventoryDestinations()
-            .toolbar {
-                ToolbarItem(id: "items.scan", placement: .topBarLeading) {
-                    Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
-                        .disabled(isResolving)
-                }
-                ToolbarItem(id: "items.add", placement: .primaryAction) {
-                    Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
-                        .disabledWhenOffline()
-                }
+        }
+        .statusBanners()
+        .navigationTitle("Items")
+        .toolbar {
+            ToolbarItem(id: "items.scan", placement: .topBarLeading) {
+                Button("Scan", systemImage: "qrcode.viewfinder") { showScanner = true }
+                    .disabled(isResolving)
             }
-            .overlay {
-                if isResolving {
-                    ProgressView("Looking up…")
-                        .padding()
-                        .glassBackground(in: .rect(cornerRadius: 16))
-                }
+            ToolbarItem(id: "items.add", placement: .primaryAction) {
+                Button("Add Item", systemImage: "plus") { presenter.presentAdd(for: .items) }
+                    .keyboardShortcut("n", modifiers: .command)
+                    .disabledWhenOffline()
             }
-            .sheet(isPresented: $showScanner) {
-                ScannerView { code in Task { await open(code) } }
+        }
+        .overlay {
+            if isResolving {
+                ProgressView("Looking up…")
+                    .padding()
+                    .glassBackground(in: .rect(cornerRadius: 16))
             }
-            .alert(
-                "Scan",
-                isPresented: Binding(get: { scanMessage != nil }, set: { if !$0 { scanMessage = nil } }),
-                presenting: scanMessage
-            ) { _ in
-                Button("OK", role: .cancel) {}
-            } message: { Text($0) }
         }
     }
 }
@@ -75,7 +94,7 @@ extension ItemListView {
         }
         switch outcome {
         case .open(let route):
-            path = [route]
+            if sizeClass == .regular { selection = route } else { path = [route] }
         case .createItem(let barcode):
             // Let the scanner sheet finish closing before presenting the editor.
             try? await Task.sleep(for: .milliseconds(400))
@@ -108,6 +127,8 @@ struct ItemsList<Header: View>: View {
     var tagFilter: Binding<UUID?> = .constant(nil)
     /// Search shared with the parent (e.g. after a barcode scan).
     var search: Binding<String>? = nil
+    /// Set when the list drives a split view (iPad): rows select instead of pushing.
+    var selection: Binding<Route?>? = nil
     @ViewBuilder var header: () -> Header
 
     @Environment(SessionModel.self) private var session
@@ -128,20 +149,11 @@ struct ItemsList<Header: View>: View {
     }
 
     var body: some View {
-        List {
-            header()
-            ForEach(model.items) { item in
-                NavigationLink(value: Route.item(item.id)) {
-                    ItemRow(item: item, path: store.path(for: item))
-                }
-                .task {
-                    if item.id == model.items.last?.id {
-                        await report(session.run { try await model.loadMore(api: $0) })
-                    }
-                }
-            }
-            if model.isLoading && !model.items.isEmpty {
-                ProgressView().frame(maxWidth: .infinity)
+        Group {
+            if let selection {
+                List(selection: selection) { rows }
+            } else {
+                List { rows }
             }
         }
         .listStyle(.plain)
@@ -167,6 +179,23 @@ struct ItemsList<Header: View>: View {
         .refreshable {
             if let api = session.api { try? await store.load(api: api) }
             await reload()
+        }
+    }
+
+    @ViewBuilder private var rows: some View {
+        header()
+        ForEach(model.items) { item in
+            NavigationLink(value: Route.item(item.id)) {
+                ItemRow(item: item, path: store.path(for: item))
+            }
+            .task {
+                if item.id == model.items.last?.id {
+                    await report(session.run { try await model.loadMore(api: $0) })
+                }
+            }
+        }
+        if model.isLoading && !model.items.isEmpty {
+            ProgressView().frame(maxWidth: .infinity)
         }
     }
 
@@ -306,36 +335,46 @@ struct WarrantyFilterChip: View {
 /// Items whose warranty ends within 30 days, soonest first.
 struct ExpiringWarrantyList: View {
     @Binding var isOn: Bool
+    /// Set when the list drives a split view (iPad).
+    var selection: Binding<Route?>? = nil
     @Environment(SessionModel.self) private var session
     @State private var model = WarrantyReminderModel()
     private let today = CalendarDay.today()
 
-    var body: some View {
-        List {
-            HStack {
-                WarrantyFilterChip(isOn: $isOn)
-                Spacer()
-            }
-            .padding(.horizontal)
-            .listRowInsets(EdgeInsets())
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+    @ViewBuilder private var rows: some View {
+        HStack {
+            WarrantyFilterChip(isOn: $isOn)
+            Spacer()
+        }
+        .padding(.horizontal)
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
 
-            ForEach(model.rows) { row in
-                NavigationLink(value: Route.item(row.id)) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(row.name)
-                        if let end = row.expires {
-                            let left = WarrantyReminderModel.daysLeft(until: end, today: today)
-                            Text(left == 0 ? String(localized: "Last day today") : String(localized: "\(left) days left"))
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                            + Text(" · ") .font(.caption).foregroundStyle(.secondary)
-                            + Text(end.date ?? .now, format: .dateTime.day().month(.wide).year())
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
+        ForEach(model.rows) { row in
+            NavigationLink(value: Route.item(row.id)) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(row.name)
+                    if let end = row.expires {
+                        let left = WarrantyReminderModel.daysLeft(until: end, today: today)
+                        Text(left == 0 ? String(localized: "Last day today") : String(localized: "\(left) days left"))
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                        + Text(" · ") .font(.caption).foregroundStyle(.secondary)
+                        + Text(end.date ?? .now, format: .dateTime.day().month(.wide).year())
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let selection {
+                List(selection: selection) { rows }
+            } else {
+                List { rows }
             }
         }
         .listStyle(.plain)

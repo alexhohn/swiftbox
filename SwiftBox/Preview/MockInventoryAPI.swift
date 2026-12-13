@@ -8,8 +8,8 @@ import SwiftUI
 @MainActor
 final class MockInventoryAPI: InventoryAPI {
     enum Sample {
-        static let itemType = EntityType.sample(name: "Item", isLocation: false)
-        static let locationType = EntityType.sample(name: "Location", isLocation: true)
+        static let itemType = EntityType.sample(name: String(localized: "Item", comment: "Demo inventory item type"), isLocation: false)
+        static let locationType = EntityType.sample(name: String(localized: "Location", comment: "Demo inventory location type"), isLocation: true)
         static let garageID = UUID(uuidString: "2919AF6E-4D31-4A23-BF36-9547C8A8A450")!
         static let workbenchID = UUID(uuidString: "BC62163E-6101-4163-BB70-D2F9CE55AF3B")!
         static let kitchenID = UUID(uuidString: "843FACEE-A737-464D-902B-BC6A4D2D55EA")!

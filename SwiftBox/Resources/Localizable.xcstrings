@@ -562,6 +562,16 @@
         }
       }
     },
+    "Item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objet"
+          }
+        }
+      }
+    },
     "Name prefix": {
       "localizations": {
         "fr": {
@@ -1181,6 +1191,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun objet"
+          }
+        }
+      }
+    },
+    "Select a location": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez un emplacement"
+          }
+        }
+      }
+    },
+    "Select an item": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez un objet"
           }
         }
       }

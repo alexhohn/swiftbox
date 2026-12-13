@@ -4,13 +4,18 @@ import Observation
 /// The app's tabs.
 enum AppTab: Hashable {
     case items, locations, settings
+    /// iPad only: statistics get their own tab in the sidebar.
+    case statistics
+    /// iPad only: a top-level location (room) as a sidebar shortcut.
+    case room(UUID)
 
     /// What the tab's + button creates.
     var addSheet: AddSheet? {
         switch self {
         case .items: .item(locationID: nil)
         case .locations: .location(parentID: nil)
-        case .settings: nil
+        case .room(let id): .item(locationID: id)
+        case .settings, .statistics: nil
         }
     }
 }

@@ -7,29 +7,53 @@ struct LocationsView: View {
     @Environment(InventoryStore.self) private var store
     @Environment(AddSheetPresenter.self) private var presenter
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// iPad: the location shown next to the tree.
+    @State private var selection: Route?
+
     private var tree: [LocationNode] { LocationNode.tree(from: store.locations) }
 
     var body: some View {
-        NavigationStack {
-            List {
-                OutlineGroup(tree, children: \.children) { node in
-                    NavigationLink(value: Route.location(node.id)) {
-                        LocationRow(name: node.name, itemCount: node.itemCount)
-                    }
-                }
+        if sizeClass == .regular {
+            InventorySplitView(selection: $selection, placeholder: "Select a location") {
+                content(selection: $selection)
             }
-            .overlay { overlay }
-            .statusBanners()
-            .navigationTitle("Locations")
-            .inventoryDestinations()
-            .toolbar {
-                ToolbarItem(id: "locations.add", placement: .primaryAction) {
-                    Button("New Location", systemImage: "plus") { presenter.presentAdd(for: .locations) }
-                        .disabled(!store.hasLoaded)
-                        .disabledWhenOffline()
-                }
+        } else {
+            NavigationStack {
+                content(selection: nil)
+                    .inventoryDestinations()
             }
-            .refreshable { await load() }
+        }
+    }
+
+    /// `selection` is set in a split view (iPad), nil in a navigation stack (iPhone).
+    private func content(selection: Binding<Route?>?) -> some View {
+        Group {
+            if let selection {
+                List(selection: selection) { rows }
+            } else {
+                List { rows }
+            }
+        }
+        .overlay { overlay }
+        .statusBanners()
+        .navigationTitle("Locations")
+        .toolbar {
+            ToolbarItem(id: "locations.add", placement: .primaryAction) {
+                Button("New Location", systemImage: "plus") { presenter.presentAdd(for: .locations) }
+                    .keyboardShortcut("n", modifiers: [.command, .shift])
+                    .disabled(!store.hasLoaded)
+                    .disabledWhenOffline()
+            }
+        }
+        .refreshable { await load() }
+    }
+
+    private var rows: some View {
+        OutlineGroup(tree, children: \.children) { node in
+            NavigationLink(value: Route.location(node.id)) {
+                LocationRow(name: node.name, itemCount: node.itemCount)
+            }
         }
     }
 

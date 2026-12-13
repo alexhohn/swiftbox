@@ -4,6 +4,15 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.1.0] (build 15) — 2026-12-13
+
+### Added
+- iPad support. In a wide window the tabs become a sidebar (with Statistics and shortcuts to each top-level location), and Items and Locations show the list and the selected item or location side by side. Every orientation, Split View and Slide Over are supported; in a narrow window the app behaves as on iPhone.
+- Keyboard shortcuts: ⌘N adds an item, ⇧⌘N adds a location.
+
+### Fixed
+- "Item" was not translated in French (item templates and the demo inventory's item type).
+
 ## [1.0.1] (build 11) — 2026-12-07
 
 ### Added
@@ -28,6 +37,7 @@ First App Store release. Requires Homebox 0.26 or newer and iOS 17.
 - Plain HTTP on the local network and over Tailscale; HTTPS everywhere else.
 - Demo mode, with no server and no network request.
 
-[Unreleased]: https://github.com/alexhohn/swiftbox/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/alexhohn/swiftbox/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/alexhohn/swiftbox/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/alexhohn/swiftbox/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/alexhohn/swiftbox/releases/tag/v1.0.0
