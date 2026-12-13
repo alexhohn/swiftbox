@@ -155,6 +155,9 @@ extension MainTabView {
                             .defaultVisibility(.hidden, for: .tabBar)
                         }
                     }
+                    // Hide the section too, or the top tab bar shows an
+                    // overflow chevron in portrait.
+                    .defaultVisibility(.hidden, for: .tabBar)
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
