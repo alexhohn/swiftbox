@@ -136,6 +136,22 @@ homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etique
 
 ## What's New · Nouveautés
 
+### 1.1.0 (15)
+
+English:
+```
+• SwiftBox now runs on iPad. In landscape, a sidebar gives you your items, locations, statistics and rooms, with the list and the item details side by side. Split View, Slide Over and every orientation are supported.
+• Keyboard shortcuts on iPad: ⌘N adds an item, ⇧⌘N adds a location.
+• Fixed: "Item" was not translated in French.
+```
+
+Français :
+```
+• SwiftBox fonctionne maintenant sur iPad. En paysage, une barre latérale donne accès aux objets, aux emplacements, aux statistiques et aux pièces, avec la liste et la fiche côte à côte. Split View, Slide Over et toutes les orientations sont pris en charge.
+• Raccourcis clavier sur iPad : ⌘N ajoute un objet, ⇧⌘N ajoute un emplacement.
+• Corrigé : « Item » n'était pas traduit en français.
+```
+
 ### 1.0.1 (11)
 
 English:
@@ -169,6 +185,6 @@ The privacy page is published from `docs/privacy.html` (same text as `docs/PRIVA
 - [x] Publish `docs/privacy.html` via GitHub Pages (live at the URL above)
 - [x] Set the Support URL above (the GitHub Issues page is live)
 - [x] Screenshots: iPhone 6.9", 6.5" and the required 6.3" Dynamic Island slot (iPhone only in 1.0, no iPad screenshots needed), taken in demo mode, in French and in English for the en-US listing — see `docs/screenshots/`
-- [ ] iPad (next release): 13" iPad screenshots (2064 × 2752 or 2752 × 2064) are required once the build supports iPad, in French and in English.
+- [x] iPad (1.1.0): 13" iPad screenshots, 2752 × 2064 landscape, in French and in English, taken in demo mode on the iPad Pro 13-inch (M5) simulator.
 - [ ] Xcode › Organizer › archive › "Generate Privacy Report" reviewed
 - [x] Name check: "Homebox" is used only to describe compatibility ("for Homebox"), the app is not affiliated with the Homebox project (stated in `README.md`)
