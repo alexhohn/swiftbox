@@ -8,6 +8,9 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 - iPad support. In a wide window the tabs become a sidebar (with Statistics and shortcuts to each top-level location), and Items and Locations show the list and the selected item or location side by side. Every orientation, Split View and Slide Over are supported; in a narrow window the app behaves as on iPhone.
 - Keyboard shortcuts: ⌘N adds an item, ⇧⌘N adds a location.
 
+### Fixed
+- "Item" was not translated in French (item templates and the demo inventory's item type).
+
 ## [1.0.1] (build 11) — 2026-12-07
 
 ### Added
