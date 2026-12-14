@@ -54,9 +54,9 @@ Promotional text (142/170):
 Your Homebox inventory, even offline. Scan labels and barcodes, print QR tags, track warranties and photos — all in sync with your own server.
 ```
 
-Description (1277/4000):
+Description (1368/4000):
 ```
-SwiftBox is an iPhone client for Homebox, the free, open-source home inventory server you host yourself. There is no SwiftBox account and no cloud service: your data stays between your device and your server.
+SwiftBox is an iPhone and iPad client for Homebox, the free, open-source home inventory server you host yourself. There is no SwiftBox account and no cloud service: your data stays between your device and your server.
 
 BROWSE AND ORGANIZE
 • Items, locations and sub-locations, tags, custom fields, quantities and purchase details
@@ -76,6 +76,7 @@ WORK OFFLINE
 MORE
 • Statistics, purchase price history, collection members and invitations
 • Notifiers, backup and restore, profile and API keys
+• iPad: sidebar, list and details side by side, Split View and keyboard shortcuts
 • Demo mode: try everything with no server and no network request
 
 Privacy: the app collects nothing. The session token is stored in the iOS Keychain; the offline cache is excluded from backups and deleted on logout.
@@ -100,9 +101,9 @@ Texte promotionnel (167/170) :
 Votre inventaire Homebox, même hors ligne. Scannez étiquettes et codes-barres, imprimez des QR, suivez garanties et photos — tout reste synchronisé avec votre serveur.
 ```
 
-Description (1414/4000) :
+Description (1510/4000) :
 ```
-SwiftBox est un client iPhone pour Homebox, le serveur d'inventaire domestique libre que vous hébergez vous-même. Il n'y a ni compte SwiftBox ni service cloud : vos données circulent uniquement entre votre iPhone et votre serveur.
+SwiftBox est un client iPhone et iPad pour Homebox, le serveur d'inventaire domestique libre que vous hébergez vous-même. Il n'y a ni compte SwiftBox ni service cloud : vos données circulent uniquement entre votre appareil et votre serveur.
 
 PARCOURIR ET ORGANISER
 • Objets, emplacements et sous-emplacements, étiquettes, champs personnalisés, quantités et détails d'achat
@@ -122,6 +123,7 @@ HORS LIGNE
 ET AUSSI
 • Statistiques, historique du prix d'achat, membres et invitations de la collection
 • Notificateurs, sauvegarde et restauration, profil et clés API
+• iPad : barre latérale, liste et fiche côte à côte, Split View et raccourcis clavier
 • Mode démo : tout essayer sans serveur et sans requête réseau
 
 Confidentialité : l'app ne collecte aucune donnée. Le jeton de session est dans le Trousseau d'iOS ; le cache hors ligne est exclu des sauvegardes et supprimé à la déconnexion.
@@ -135,6 +137,20 @@ homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etique
 ```
 
 ## What's New · Nouveautés
+
+### 1.1.1 (16)
+
+English:
+```
+• New iPad screenshots and an App Store description that covers iPad.
+• Small fixes.
+```
+
+Français :
+```
+• Nouvelles captures iPad et description de l'App Store mise à jour pour l'iPad.
+• Petites corrections.
+```
 
 ### 1.1.0 (15)
 
