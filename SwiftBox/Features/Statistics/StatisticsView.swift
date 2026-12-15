@@ -204,7 +204,7 @@ struct ValueBarChart: View {
             BarMark(
                 x: .value("Value", bar.total),
                 y: .value("Name", bar.name),
-                height: .ratio(0.6)
+                height: .ratio(0.5)
             )
             .foregroundStyle(bar.id == StatisticsModel.otherID ? AnyShapeStyle(.gray.opacity(0.5)) : AnyShapeStyle(Color.accentColor.gradient))
             .cornerRadius(6)
@@ -227,7 +227,10 @@ struct ValueBarChart: View {
         .chartXScale(domain: 0...(maxValue * 1.35))
         .chartYAxis(.hidden)
         .chartYScale(domain: bars.map(\.name))
-        .frame(height: CGFloat(bars.count) * 46)
+        .frame(height: CGFloat(bars.count) * 58)
+        // Each bar is centred in its row, so the last row leaves a quarter
+        // of its height empty under the bar.
+        .padding(.bottom, -12)
     }
 
     private var maxValue: Double { bars.map(\.total).max() ?? 1 }
@@ -239,6 +242,24 @@ struct PurchasePriceChart: View {
 
     private var sorted: [ValueOverTimeEntry] {
         entries.sorted { $0.date < $1.date }
+    }
+
+    /// At most four dates, always ending on the last one: Swift Charts
+    /// truncates a label wider than the gap between two ticks.
+    private var dateTicks: [Date] {
+        let dates = sorted.map(\.date)
+        guard !dates.isEmpty else { return [] }
+        let step = max(1, Int((Double(dates.count) / 4).rounded(.up)))
+        return stride(from: dates.count - 1, through: 0, by: -step).map { dates[$0] }.reversed()
+    }
+
+    /// Day and month, plus the year when the dates span about a year (the
+    /// first and last labels would otherwise read the same).
+    private var dateFormat: Date.FormatStyle {
+        let dates = sorted.map(\.date)
+        let span = (dates.last ?? .now).timeIntervalSince(dates.first ?? .now)
+        let base = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        return span > 330 * 86_400 ? base.year(.twoDigits) : base
     }
 
     var body: some View {
@@ -259,8 +280,10 @@ struct PurchasePriceChart: View {
         // Room after the last point, or Swift Charts cuts its date label.
         .chartXScale(range: .plotDimension(endPadding: 24))
         .chartXAxis {
-            AxisMarks { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+            AxisMarks(values: dateTicks) { value in
+                // The last date ends on its tick, so it stays inside the chart.
+                AxisValueLabel(format: dateFormat,
+                               anchor: value.index == value.count - 1 ? .topTrailing : nil)
             }
         }
         .chartYAxis {
