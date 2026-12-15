@@ -227,7 +227,7 @@ struct ValueBarChart: View {
         .chartXScale(domain: 0...(maxValue * 1.35))
         .chartYAxis(.hidden)
         .chartYScale(domain: bars.map(\.name))
-        .frame(height: CGFloat(bars.count) * 56 + 8)
+        .frame(height: CGFloat(bars.count) * 50)
     }
 
     private var maxValue: Double { bars.map(\.total).max() ?? 1 }
@@ -272,6 +272,8 @@ struct PurchasePriceChart: View {
         }
         .frame(height: 190)
         .padding(.vertical, 8)
+        // Room for the last date label, centred on the last point.
+        .padding(.trailing, 14)
         .accessibilityLabel(String(localized: "Purchase price over time"))
     }
 }

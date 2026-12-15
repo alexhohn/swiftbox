@@ -13,7 +13,7 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 ### Fixed
 - iPad in portrait: after showing and hiding the sidebar, the titles, buttons and search field slid under the tab bar (iPadOS 27).
 - iPad: a white strip at the top of the screen, and an overflow chevron in the tab bar in portrait.
-- Statistics: in the value-by-location and value-by-tag charts, names could overlap the bar of the row above; each name now sits above its own bar.
+- Statistics: in the value-by-location and value-by-tag charts, names could overlap the bar of the row above; each name now sits above its own bar. The last date of the purchase price chart is no longer cut off.
 
 ## [1.1.0] (build 15) — 2026-12-13
 
