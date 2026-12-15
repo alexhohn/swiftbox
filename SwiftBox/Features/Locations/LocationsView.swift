@@ -10,11 +10,16 @@ struct LocationsView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// iPad: the location shown next to the tree.
     @State private var selection: Route?
+    /// Wide iPad: the middle column of the app's 3-column split view, which
+    /// owns the selection.
+    var splitSelection: Binding<Route?>? = nil
 
     private var tree: [LocationNode] { LocationNode.tree(from: store.locations) }
 
     var body: some View {
-        if sizeClass == .regular {
+        if let splitSelection {
+            content(selection: splitSelection)
+        } else if sizeClass == .regular {
             InventorySplitView(selection: $selection, placeholder: "Select a location") {
                 content(selection: $selection)
             }

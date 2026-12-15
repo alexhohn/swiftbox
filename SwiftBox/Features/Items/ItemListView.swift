@@ -13,6 +13,9 @@ struct ItemListView: View {
     @State private var path: [Route] = []
     /// iPad: the item or location shown next to the list.
     @State private var selection: Route?
+    /// Wide iPad: the middle column of the app's 3-column split view, which
+    /// owns the selection.
+    var splitSelection: Binding<Route?>? = nil
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showScanner = false
     @State private var isResolving = false
@@ -20,7 +23,9 @@ struct ItemListView: View {
 
     var body: some View {
         Group {
-            if sizeClass == .regular {
+            if let splitSelection {
+                content(selection: splitSelection)
+            } else if sizeClass == .regular {
                 // iPad: list on the left, the selected item on the right.
                 InventorySplitView(selection: $selection, placeholder: "Select an item") {
                     content(selection: $selection)
@@ -94,7 +99,13 @@ extension ItemListView {
         }
         switch outcome {
         case .open(let route):
-            if sizeClass == .regular { selection = route } else { path = [route] }
+            if let splitSelection {
+                splitSelection.wrappedValue = route
+            } else if sizeClass == .regular {
+                selection = route
+            } else {
+                path = [route]
+            }
         case .createItem(let barcode):
             // Let the scanner sheet finish closing before presenting the editor.
             try? await Task.sleep(for: .milliseconds(400))

@@ -7,7 +7,12 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 ## [1.1.1] (build 16) — unreleased
 
 ### Changed
-- App Store listing: iPad screenshots without black corners, description that covers iPad. No change in the app.
+- iPad in a wide window: one 3-column view (sections and rooms, list, details) instead of a tab bar that turns into a sidebar.
+- App Store listing: iPad screenshots without black corners, description that covers iPad.
+
+### Fixed
+- iPad in portrait: after showing and hiding the sidebar, the titles, buttons and search field slid under the tab bar (iPadOS 27).
+- iPad: a white strip at the top of the screen, and an overflow chevron in the tab bar in portrait.
 
 ## [1.1.0] (build 15) — 2026-12-13
 

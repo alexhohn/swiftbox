@@ -142,14 +142,14 @@ homebox,inventaire,maison,organisateur,objet,barcode,qr,horsligne,serveur,etique
 
 English:
 ```
-• New iPad screenshots and an App Store description that covers iPad.
-• Small fixes.
+• iPad: a clearer layout in three columns (sections, list, details), in portrait and landscape.
+• iPad: fixed titles and buttons that could slide under the tab bar in portrait, and a white strip at the top of the screen.
 ```
 
 Français :
 ```
-• Nouvelles captures iPad et description de l'App Store mise à jour pour l'iPad.
-• Petites corrections.
+• iPad : une présentation plus claire en trois colonnes (rubriques, liste, détails), en portrait comme en paysage.
+• iPad : les titres et boutons ne passent plus sous la barre d'onglets en portrait, et la bande blanche en haut de l'écran a disparu.
 ```
 
 ### 1.1.0 (15)

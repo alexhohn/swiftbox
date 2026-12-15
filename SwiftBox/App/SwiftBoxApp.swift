@@ -90,6 +90,10 @@ struct MainTabView: View {
 
     var body: some View {
         tabs
+        // Back to a tab that exists when the window gets narrow.
+        .onChange(of: isWideiPad) { _, wide in
+            if !wide, tab != .items, tab != .locations, tab != .settings { tab = .items }
+        }
         // One sheet for the whole app: each + says what it creates.
         .sheet(item: $presenter.sheet) { sheet in
             switch sheet {
@@ -120,49 +124,24 @@ struct MainTabView: View {
 }
 
 extension MainTabView {
-    /// iPad in a wide window: Statistics and the top-level locations get
-    /// their own entries in the sidebar. (Not on a large iPhone in landscape,
-    /// which is also "regular".)
+    /// iPad in a wide window gets one 3-column split view instead of tabs.
+    /// (Not a large iPhone in landscape, which is also "regular".)
     private var isWideiPad: Bool {
         sizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad
     }
 
     @ViewBuilder private var tabs: some View {
-        if #available(iOS 18, *) {
-            // iPad: tab bar at the top that turns into a sidebar.
+        if isWideiPad {
+            // No floating tab bar: nesting a split view in a sidebar-adaptable
+            // TabView pushed the navigation bars under the tab bar after the
+            // sidebar was shown and hidden in portrait (iPadOS 27).
+            WideiPadView(tab: $tab)
+        } else if #available(iOS 18, *) {
             // iPhone: the usual tab bar (Liquid Glass on iOS 26).
             TabView(selection: $tab) {
                 Tab("Items", systemImage: "shippingbox", value: AppTab.items) { ItemListView() }
                 Tab("Locations", systemImage: "mappin.and.ellipse", value: AppTab.locations) { LocationsView() }
-                if isWideiPad {
-                    Tab("Statistics", systemImage: "chart.bar.xaxis", value: AppTab.statistics) {
-                        NavigationStack { StatisticsView().statusBanners() }
-                    }
-                }
                 Tab("Settings", systemImage: "gearshape", value: AppTab.settings) { SettingsView() }
-                if isWideiPad, !store.locations.roots.isEmpty {
-                    // Sidebar shortcuts to each room; hidden from the compact tab bar.
-                    TabSection("Locations") {
-                        // Same order as the Locations tree.
-                        ForEach(LocationNode.tree(from: store.locations)) { root in
-                            Tab(root.name, systemImage: "mappin.and.ellipse", value: AppTab.room(root.id)) {
-                                NavigationStack {
-                                    LocationDetailView(id: root.id)
-                                        .statusBanners()
-                                        .inventoryDestinations()
-                                }
-                            }
-                            .defaultVisibility(.hidden, for: .tabBar)
-                        }
-                    }
-                    // Hide the section too, or the top tab bar shows an
-                    // overflow chevron in portrait.
-                    .defaultVisibility(.hidden, for: .tabBar)
-                }
-            }
-            .tabViewStyle(.sidebarAdaptable)
-            .onChange(of: isWideiPad) { _, shows in
-                if !shows, tab != .items, tab != .locations, tab != .settings { tab = .items }
             }
         } else {
             // `.tabItem` keeps iOS 17 support.
@@ -177,6 +156,80 @@ extension MainTabView {
                     .tabItem { Label("Settings", systemImage: "gearshape") }
                     .tag(AppTab.settings)
             }
+        }
+    }
+}
+
+/// Wide iPad: sections and rooms on the left, the list in the middle, the
+/// selected item or location on the right.
+private struct WideiPadView: View {
+    @Binding var tab: AppTab
+    @Environment(InventoryStore.self) private var store
+    @State private var selection: Route?
+
+    var body: some View {
+        Group {
+            switch tab {
+            case .items, .locations:
+                NavigationSplitView {
+                    sidebar
+                } content: {
+                    if tab == .items {
+                        ItemListView(splitSelection: $selection)
+                    } else {
+                        LocationsView(splitSelection: $selection)
+                    }
+                } detail: {
+                    InventoryDetailColumn(
+                        selection: selection,
+                        placeholder: tab == .items ? "Select an item" : "Select a location"
+                    )
+                }
+            default:
+                NavigationSplitView {
+                    sidebar
+                } detail: {
+                    page
+                }
+            }
+        }
+        // A new section starts with nothing selected.
+        .onChange(of: tab) { selection = nil }
+    }
+
+    private var sidebar: some View {
+        List(selection: Binding<AppTab?>(get: { tab }, set: { if let new = $0 { tab = new } })) {
+            Label("Items", systemImage: "shippingbox").tag(AppTab.items)
+            Label("Locations", systemImage: "mappin.and.ellipse").tag(AppTab.locations)
+            Label("Statistics", systemImage: "chart.bar.xaxis").tag(AppTab.statistics)
+            Label("Settings", systemImage: "gearshape").tag(AppTab.settings)
+            if !store.locations.roots.isEmpty {
+                // Shortcuts to each room, in the same order as the Locations tree.
+                Section("Locations") {
+                    ForEach(LocationNode.tree(from: store.locations)) { root in
+                        Label(root.name, systemImage: "mappin.and.ellipse").tag(AppTab.room(root.id))
+                    }
+                }
+            }
+        }
+        .navigationTitle("SwiftBox")
+    }
+
+    @ViewBuilder private var page: some View {
+        switch tab {
+        case .statistics:
+            NavigationStack { StatisticsView().statusBanners() }
+        case .settings:
+            SettingsView()
+        case .room(let id):
+            NavigationStack {
+                LocationDetailView(id: id)
+                    .statusBanners()
+                    .inventoryDestinations()
+            }
+            .id(id)
+        case .items, .locations:
+            EmptyView()
         }
     }
 }
