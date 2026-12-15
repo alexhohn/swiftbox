@@ -4,6 +4,17 @@ All notable changes to SwiftBox are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.1.1] (build 16) — unreleased
+
+### Changed
+- iPad in a wide window: one 3-column view (sections and rooms, list, details) instead of a tab bar that turns into a sidebar.
+- App Store listing: iPad screenshots without black corners, description that covers iPad.
+
+### Fixed
+- iPad in portrait: after showing and hiding the sidebar, the titles, buttons and search field slid under the tab bar (iPadOS 27).
+- iPad: a white strip at the top of the screen, and an overflow chevron in the tab bar in portrait.
+- Statistics: in the value-by-location and value-by-tag charts, names could overlap the bar of the row above; each name now sits above its own bar. The last date of the purchase price chart is no longer cut off.
+
 ## [1.1.0] (build 15) — 2026-12-13
 
 ### Added
@@ -37,7 +48,8 @@ First App Store release. Requires Homebox 0.26 or newer and iOS 17.
 - Plain HTTP on the local network and over Tailscale; HTTPS everywhere else.
 - Demo mode, with no server and no network request.
 
-[Unreleased]: https://github.com/alexhohn/swiftbox/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/alexhohn/swiftbox/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/alexhohn/swiftbox/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/alexhohn/swiftbox/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/alexhohn/swiftbox/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/alexhohn/swiftbox/releases/tag/v1.0.0

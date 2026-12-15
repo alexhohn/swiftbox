@@ -23,3 +23,9 @@ scripts/capture-store-screenshots.py en --udid <UDID de l'iPhone 17 Pro>
 Le test et le script partagent la langue (`en`/`fr`), les libellés attendus et les noms de fichiers. La barre d'état et le mode démo sont posés par le script ; `xcrun simctl list devices` donne l'UDID. Les fichiers arrivent dans `docs/screenshots/6.3/` en français et dans `docs/screenshots/en/6.3/` en anglais.
 
 Pas de capture du scan : la caméra n'existe pas sur le simulateur ; à faire sur un iPhone réel.
+
+## iPad 13"
+
+`2752 × 2064` (paysage), iPad Pro 13 pouces (M5), mode démo, barre d'état 9:41. Comme pour l'iPhone : `simctl io screenshot` **sans** `--mask` (coins carrés, App Store Connect les arrondit ; le masque laisse des coins noirs). Simulateur en français pour les captures françaises, en anglais pour les anglaises, pour que la date de la barre d'état soit dans la bonne langue. 1. Objets avec fiche · 2. Achat et garantie · 3. Modification · 4. Emplacements · 5. Statistiques.
+
+Test : `testCaptureiPadStoreScreens` (`TEST_RUNNER_STORE_SCREENSHOTS=1`, `TEST_RUNNER_STORE_SCREENSHOT_LANGUAGE=fr|en`), sur iOS 27.2 (sur 26.3 l'app s'ouvre en petite fenêtre). Pendant la capture, garder l'écran du simulateur affiché en direct : un simulateur qui tourne sans affichage rend la ligne sélectionnée turquoise, et elle se reflète dans la barre latérale vitrée.
