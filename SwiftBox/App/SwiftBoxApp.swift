@@ -205,7 +205,7 @@ private struct WideiPadView: View {
             Label("Settings", systemImage: "gearshape").tag(AppTab.settings)
             if !store.locations.roots.isEmpty {
                 // Shortcuts to each room, in the same order as the Locations tree.
-                Section("Locations") {
+                Section("Rooms") {
                     ForEach(LocationNode.tree(from: store.locations)) { root in
                         Label(root.name, systemImage: "mappin.and.ellipse").tag(AppTab.room(root.id))
                     }

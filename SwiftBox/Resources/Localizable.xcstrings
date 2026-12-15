@@ -1035,6 +1035,16 @@
         }
       }
     },
+    "Rooms": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièces"
+          }
+        }
+      }
+    },
     "SF Symbol Name": {
       "localizations": {
         "fr": {
