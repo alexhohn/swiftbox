@@ -204,7 +204,7 @@ struct ValueBarChart: View {
             BarMark(
                 x: .value("Value", bar.total),
                 y: .value("Name", bar.name),
-                height: .ratio(0.45)
+                height: .ratio(0.6)
             )
             .foregroundStyle(bar.id == StatisticsModel.otherID ? AnyShapeStyle(.gray.opacity(0.5)) : AnyShapeStyle(Color.accentColor.gradient))
             .cornerRadius(6)
@@ -227,7 +227,7 @@ struct ValueBarChart: View {
         .chartXScale(domain: 0...(maxValue * 1.35))
         .chartYAxis(.hidden)
         .chartYScale(domain: bars.map(\.name))
-        .frame(height: CGFloat(bars.count) * 50)
+        .frame(height: CGFloat(bars.count) * 46)
     }
 
     private var maxValue: Double { bars.map(\.total).max() ?? 1 }
@@ -256,6 +256,8 @@ struct PurchasePriceChart: View {
             .foregroundStyle(Color.accentColor)
             .symbolSize(20)
         }
+        // Room after the last point, or Swift Charts cuts its date label.
+        .chartXScale(range: .plotDimension(endPadding: 24))
         .chartXAxis {
             AxisMarks { _ in
                 AxisValueLabel(format: .dateTime.month(.abbreviated).day())
@@ -272,8 +274,6 @@ struct PurchasePriceChart: View {
         }
         .frame(height: 190)
         .padding(.vertical, 8)
-        // Room for the last date label, centred on the last point.
-        .padding(.trailing, 14)
         .accessibilityLabel(String(localized: "Purchase price over time"))
     }
 }
