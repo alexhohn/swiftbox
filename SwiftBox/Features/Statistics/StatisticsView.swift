@@ -203,10 +203,18 @@ struct ValueBarChart: View {
         Chart(bars) { bar in
             BarMark(
                 x: .value("Value", bar.total),
-                y: .value("Name", bar.name)
+                y: .value("Name", bar.name),
+                height: .ratio(0.45)
             )
             .foregroundStyle(bar.id == StatisticsModel.otherID ? AnyShapeStyle(.gray.opacity(0.5)) : AnyShapeStyle(Color.accentColor.gradient))
             .cornerRadius(6)
+            // The name sits right above its own bar: as a y-axis label it
+            // could overlap the bar of the row above.
+            .annotation(position: .top, alignment: .leading, spacing: 4) {
+                Text(bar.name)
+                    .font(.subheadline)
+                    .lineLimit(1)
+            }
             .annotation(position: .trailing, alignment: .leading, spacing: 6) {
                 Text(Money.format(bar.total, currency: currency))
                     .font(.caption.monospacedDigit())
@@ -217,13 +225,9 @@ struct ValueBarChart: View {
         }
         .chartXAxis(.hidden)
         .chartXScale(domain: 0...(maxValue * 1.35))
-        .chartYAxis {
-            AxisMarks { _ in
-                AxisValueLabel().font(.subheadline)
-            }
-        }
+        .chartYAxis(.hidden)
         .chartYScale(domain: bars.map(\.name))
-        .frame(height: CGFloat(bars.count) * 38 + 8)
+        .frame(height: CGFloat(bars.count) * 56 + 8)
     }
 
     private var maxValue: Double { bars.map(\.total).max() ?? 1 }
